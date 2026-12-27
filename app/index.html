@@ -200,7 +200,7 @@
         </div>
         <div class="bg-white rounded-2xl border border-rose-100 p-4 shadow-sm">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-rose-700">غايب / متأخر</span>
+            <span class="text-xs font-bold text-rose-700">متأخر</span>
             <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-circle" class="lucide lucide-alert-circle w-4 h-4"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>
           </div>
           <div id="kpiAbsentLate" class="text-2xl sm:text-3xl font-extrabold text-rose-700">2</div>
@@ -300,7 +300,7 @@
                 <div class="text-[11px] text-slate-500 truncate">موارد بشرية</div>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-rose-50 text-rose-700 border-rose-200 shrink-0">غايب</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-600 border-slate-200 shrink-0">لسه</span>
           </div>
         </div>
         </div>
@@ -399,8 +399,7 @@
         <div class="mt-1">
           دوس على حالة كل موظف في عمود «تحديث الحالة»:
           <span class="font-extrabold">إجازة</span> ·
-          <span class="font-extrabold">راحة</span> يوم الراحة الأسبوعية، مش غياب ·
-          <span class="font-extrabold">غايب</span> منفصل عن الاتنين.
+          <span class="font-extrabold">راحة</span> يوم الراحة الأسبوعية، مش غياب.
           الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
         </div>
         <div id="leaveStartNote" class="mt-1.5 font-extrabold"></div>
@@ -416,7 +415,7 @@
             <option value="all">كل الحالات</option>
             <option value="present">حاضر</option>
             <option value="late">متأخر</option>
-            <option value="absent">غايب</option>
+            <option value="none">لسه</option>
             <option value="leave">إجازة</option>
             <option value="none">لسه ما سجّلش</option>
             <option value="off">راحة</option>
@@ -472,9 +471,7 @@
                   متأخر
                 </button>
               
-                <button type="button" data-emp-id="e1" data-set-status="absent" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  غايب
-                </button>
+                
               
                 <button type="button" data-emp-id="e1" data-set-status="leave" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
                   إجازة
@@ -512,9 +509,7 @@
                   متأخر
                 </button>
               
-                <button type="button" data-emp-id="e2" data-set-status="absent" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  غايب
-                </button>
+                
               
                 <button type="button" data-emp-id="e2" data-set-status="leave" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
                   إجازة
@@ -552,9 +547,7 @@
                   متأخر
                 </button>
               
-                <button type="button" data-emp-id="e3" data-set-status="absent" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  غايب
-                </button>
+                
               
                 <button type="button" data-emp-id="e3" data-set-status="leave" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
                   إجازة
@@ -592,9 +585,7 @@
                   متأخر
                 </button>
               
-                <button type="button" data-emp-id="e4" data-set-status="absent" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  غايب
-                </button>
+                
               
                 <button type="button" data-emp-id="e4" data-set-status="leave" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-sky-50 text-sky-700 border-sky-200 ring-1 ring-current">
                   إجازة
@@ -632,9 +623,7 @@
                   متأخر
                 </button>
               
-                <button type="button" data-emp-id="e5" data-set-status="absent" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  غايب
-                </button>
+                
               
                 <button type="button" data-emp-id="e5" data-set-status="leave" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
                   إجازة
@@ -655,9 +644,9 @@
             </td>
             <td class="px-4 py-3 hidden sm:table-cell text-slate-600 font-semibold">الموارد البشرية</td>
             <td class="px-4 py-3">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                غايب
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-slate-100 text-slate-600 border-slate-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                لسه
               </span>
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">—</td>
@@ -672,9 +661,7 @@
                   متأخر
                 </button>
               
-                <button type="button" data-emp-id="e6" data-set-status="absent" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-rose-50 text-rose-700 border-rose-200 ring-1 ring-current">
-                  غايب
-                </button>
+                
               
                 <button type="button" data-emp-id="e6" data-set-status="leave" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
                   إجازة
@@ -1301,7 +1288,7 @@
                   <div class="text-xs text-slate-500 truncate">موارد بشرية</div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-rose-50 text-rose-700 border-rose-200 shrink-0">غايب</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-600 border-slate-200 shrink-0">لسه</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs mb-3">
               <div class="bg-slate-50 rounded-xl p-2">
@@ -1523,7 +1510,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2110';
+    const BUILD_ID = '20261227-2115';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1572,7 +1559,6 @@
     const STATUS_META = {
       present: { label: 'حاضر',  badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
       late:    { label: 'متأخر', badge: 'bg-amber-50 text-amber-700 border-amber-200',       dot: 'bg-amber-500' },
-      absent:  { label: 'غايب',  badge: 'bg-rose-50 text-rose-700 border-rose-200',          dot: 'bg-rose-500' },
       leave:   { label: 'إجازة', badge: 'bg-sky-50 text-sky-700 border-sky-200',             dot: 'bg-sky-500' },
       none:    { label: 'لسه',   badge: 'bg-slate-100 text-slate-600 border-slate-200',       dot: 'bg-slate-400' },
       off:     { label: 'راحة',  badge: 'bg-zinc-100 text-zinc-700 border-zinc-300',          dot: 'bg-zinc-500' },
@@ -1619,7 +1605,7 @@
           },
           {
             id: 'e6', name: 'منى عادل', role: 'موارد بشرية', dept: 'الموارد البشرية', phone: '01187654321',
-            status: 'absent', checkIn: '—', rate: 89,
+            status: 'none', checkIn: '—', rate: 89,
             schedule: ['off', 'morning', 'remote', 'morning', 'remote', 'morning', 'off']
           }
         ],
@@ -1641,7 +1627,6 @@
           labels: ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'],
           present: [4, 5, 6, 5, 4, 5],
           late:    [1, 1, 0, 1, 1, 0],
-          absent:  [1, 0, 0, 0, 1, 1]
         }
       };
     }
@@ -1970,12 +1955,14 @@
     }
 
     // الجدول الأسبوعي مش داخل في الحساب خالص
+    // مفيش «غايب» في التطبيق: أي سجل قديم متحوّل لـ«لسه»
     function displayStatus(emp) {
       const att = emp.att || {};
       const t = isoDate();
-      if (att[t]) return att[t];
-      if (emp.status && emp.status !== 'none' && (!emp.statusDate || emp.statusDate === t)) return emp.status;
-      return 'none';
+      let raw = 'none';
+      if (att[t]) raw = att[t];
+      else if (emp.status && emp.status !== 'none' && (!emp.statusDate || emp.statusDate === t)) raw = emp.status;
+      return raw === 'absent' ? 'none' : raw;
     }
 
     // أيام الإجازة السنوية المستخدمة: طلبات مقبولة + أيام معلّمة «إجازة» في الحضور، من غير تكرار
@@ -2226,14 +2213,13 @@
       const total = state.employees.length;
       const present = state.employees.filter(e => displayStatus(e) === 'present').length;
       const late = state.employees.filter(e => displayStatus(e) === 'late').length;
-      const absent = state.employees.filter(e => displayStatus(e) === 'absent').length;
       const leave = state.employees.filter(e => displayStatus(e) === 'leave').length;
       const pending = state.leaves.filter(l => l.status === 'pending').length;
 
       document.getElementById('kpiTotal').textContent = total;
       document.getElementById('kpiPresent').textContent = present;
       document.getElementById('kpiPresentPct').textContent = total ? `${Math.round((present / total) * 100)}% من الفريق` : '0%';
-      document.getElementById('kpiAbsentLate').textContent = absent + late;
+      document.getElementById('kpiAbsentLate').textContent = late;
       document.getElementById('kpiLeaveCount').textContent = `إجازات اليوم: ${leave}`;
       document.getElementById('kpiPendingLeaves').textContent = pending;
 
@@ -2296,7 +2282,7 @@
     function renderOverviewLists() {
       const teamEl = document.getElementById('overviewTeamList');
       teamEl.innerHTML = state.employees.map((emp, idx) => {
-        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.absent;
+        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.none;
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
         return `
           <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
@@ -2354,12 +2340,12 @@
 
       tbody.innerHTML = rows.map(emp => {
         const idx = state.employees.findIndex(e => e.id === emp.id);
-        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.absent;
+        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.none;
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
         const controls = isManager
           ? `
             <div class="flex flex-wrap items-center gap-1">
-              ${['present', 'late', 'absent', 'leave', 'off'].map(k => `
+              ${['present', 'late', 'leave', 'off'].map(k => `
                 <button type="button" data-emp-id="${emp.id}" data-set-status="${k}"
                   class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${displayStatus(emp) === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">
                   ${STATUS_META[k].label}
@@ -2663,7 +2649,7 @@
       const grid = document.getElementById('employeesGrid');
       grid.innerHTML = state.employees.map((emp, idx) => {
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.absent;
+        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.none;
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-start justify-between gap-2 mb-3">
