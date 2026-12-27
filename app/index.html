@@ -1499,7 +1499,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2129';
+    const BUILD_ID = '20261227-2132';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2005,7 +2005,7 @@
         return;
       }
       geoSetLine('بنتأكد من مكانك…');
-      navigator.geolocation.getCurrentPosition(function (pos) {
+      navigator.geolocation.getCurrentPosition(async function (pos) {
         geoStore(GEO_PERM_KEY, 'granted');
         const d = geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG);
         const t = isoDate();
@@ -2022,11 +2022,25 @@
           geoSetLine('انت في مكان الشغل — «شغل» النهارده متسجل ✓');
           return;
         }
-        setAtt(emp, 'present');
-        attSrcOf(emp)[t] = 'geo';
-        saveState();
-        renderAll();
-        geoSetLine('انت في مكان الشغل — تم تسجيل «شغل» النهارده ✓');
+        geoSetLine('بنسجل حضورك…');
+        try {
+          const r = await apiRpc('app_att_geo', { p_team: TEAM_ID, p_code: sessionCode, p_emp: emp.id, p_date: t });
+          if (r && r.ok && r.recorded) {
+            setAtt(emp, 'present');
+            attSrcOf(emp)[t] = 'geo';
+            renderAll();
+            geoSetLine('انت في مكان الشغل — تم تسجيل «شغل» النهارده ✓');
+          } else if (r && r.ok) {
+            if (r.status) attOf(emp)[t] = r.status;
+            renderAll();
+            const lbl = (STATUS_META[r.status] || {}).label || 'حالة';
+            geoSetLine('النهارده متسجل «' + lbl + '» ومش هيتغير من الموقع.');
+          } else {
+            geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');
+          }
+        } catch (e) {
+          geoSetLine('مفيش نت كفاية لتسجيل الحضور — قول للمدير يسجله.');
+        }
       }, function (err) {
         if (err && err.code === 1) geoStore(GEO_PERM_KEY, 'denied');
         geoSetLine('من غير إذن الموقع مش هنقدر نسجل الحضور لوحده. سجّله مع المدير من شاشة الحضور.');
