@@ -1509,7 +1509,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2119';
+    const BUILD_ID = '20261227-2120';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2046,12 +2046,16 @@
       return !!emp && String(emp.role || '').indexOf('مدير') > -1;
     }
 
-    // أيام العمل في السنة: كل يوم معلّم حاضر أو متأخر = يوم، والإجازة والراحة والغياب مش أيام عمل
+    // أيام العمل في السنة: كل يوم معلّم حاضر أو متأخر = يوم، والإجازة والراحة مش أيام عمل
+    // العد بيبدأ 1 يناير 2027 زي رصيد الإجازات: أي يوم قبل كده بيتسجل بس مش بيتعد
+    const WORK_COUNT_START = '2027-01-01';
+    function workCountStarted() { return isoDate() >= WORK_COUNT_START; }
     function workDaysOf(emp) {
       const att = emp && emp.att ? emp.att : {};
-      const y = String(new Date().getFullYear());
+      const y = String(Math.max(new Date().getFullYear(), Number(WORK_COUNT_START.slice(0, 4))));
       let n = 0;
       Object.keys(att).forEach(function (d) {
+        if (d < WORK_COUNT_START) return;
         if (d.slice(0, 4) !== y) return;
         const st = att[d];
         if (st === 'present' || st === 'late') n += 1;
@@ -2671,7 +2675,7 @@
                 <div class="text-sm">${balanceCellHTML(emp)}</div>
               </div>
               ${(isManager && isOwnerEmp(emp)) ? `<div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2 col-span-2 flex items-center justify-between">
-                <div class="text-[10px] text-emerald-800 font-bold">أيام العمل في السنة</div>
+                <div class="text-[10px] text-emerald-800 font-bold">أيام العمل في السنة<span class="block text-[9px] font-bold text-emerald-600">${workCountStarted() ? 'من 1 يناير 2027' : 'العد بيبدأ 1 يناير 2027'}</span></div>
                 <div class="font-extrabold text-emerald-700 text-sm">${workDaysOf(emp)} يوم</div>
               </div>` : ''}
             </div>
