@@ -144,7 +144,7 @@
         </button>
         <button type="button" data-tab="attendance" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition inline-flex items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" class="lucide lucide-check-circle-2 w-4 h-4"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
-          الحضور والغياب
+          الحضور
         </button>
         <button type="button" data-tab="schedule" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition inline-flex items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calendar-days" class="lucide lucide-calendar-days w-4 h-4"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>
@@ -399,7 +399,7 @@
         <div class="mt-1">
           دوس على حالة كل موظف في عمود «تحديث الحالة»:
           <span class="font-extrabold">إجازة</span> ·
-          <span class="font-extrabold">راحة</span> يوم الراحة الأسبوعية، مش غياب.
+          <span class="font-extrabold">راحة</span> يوم الراحة الأسبوعية.
           الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
         </div>
         <div id="leaveStartNote" class="mt-1.5 font-extrabold"></div>
@@ -1509,7 +1509,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2116';
+    const BUILD_ID = '20261227-2119';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
