@@ -1499,7 +1499,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2132';
+    const BUILD_ID = '20261227-2133';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2889,6 +2889,7 @@
         if (emp) {
           const st = statusBtn.dataset.setStatus;
           setAtt(emp, st);
+          attSrcOf(emp)[isoDate()] = 'manual';
           emp.checkIn = (st === 'present') ? getNowTime() : '—';
           saveState();
           renderAll();
