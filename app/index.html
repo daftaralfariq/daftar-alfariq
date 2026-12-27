@@ -192,19 +192,19 @@
         </div>
         <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-sm">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-emerald-700">حاضر اليوم</span>
+            <span class="text-xs font-bold text-emerald-700">شغل النهارده</span>
             <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle" class="lucide lucide-check-circle w-4 h-4"><path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path></svg></span>
           </div>
           <div id="kpiPresent" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">3</div>
           <div id="kpiPresentPct" class="text-[11px] text-emerald-600 font-semibold mt-1">50% من الفريق</div>
         </div>
-        <div class="bg-white rounded-2xl border border-rose-100 p-4 shadow-sm">
+        <div class="bg-white rounded-2xl border border-indigo-100 p-4 shadow-sm">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-rose-700">متأخر</span>
+            <span class="text-xs font-bold text-indigo-700">إجازات اليوم</span>
             <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-circle" class="lucide lucide-alert-circle w-4 h-4"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>
           </div>
-          <div id="kpiAbsentLate" class="text-2xl sm:text-3xl font-extrabold text-rose-700">2</div>
-          <div id="kpiLeaveCount" class="text-[11px] text-slate-500 mt-1">إجازات اليوم: 1</div>
+          <div id="kpiLeaveToday" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">0</div>
+          <div id="kpiOffToday" class="text-[11px] text-slate-500 mt-1">راحة النهارده: 0</div>
         </div>
         <div class="bg-white rounded-2xl border border-amber-100 p-4 shadow-sm">
           <div class="flex items-center justify-between mb-2">
@@ -245,7 +245,7 @@
                 <div class="text-[11px] text-slate-500 truncate">مدير تشغيل</div>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">حاضر</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
           </div>
         
           <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
@@ -256,7 +256,7 @@
                 <div class="text-[11px] text-slate-500 truncate">مصممة جرافيك</div>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">حاضر</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
           </div>
         
           <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
@@ -267,7 +267,7 @@
                 <div class="text-[11px] text-slate-500 truncate">مسؤول مبيعات</div>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-50 text-amber-700 border-amber-200 shrink-0">متأخر</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-600 border-slate-200 shrink-0">لسه</span>
           </div>
         
           <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
@@ -289,7 +289,7 @@
                 <div class="text-[11px] text-slate-500 truncate">محاسب</div>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">حاضر</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
           </div>
         
           <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
@@ -413,8 +413,7 @@
           <select id="attDeptFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"><option value="all">كل الأقسام</option><option value="التشغيل">التشغيل</option><option value="التسويق">التسويق</option><option value="المبيعات">المبيعات</option><option value="المالية">المالية</option><option value="الموارد البشرية">الموارد البشرية</option></select>
           <select id="attStatusFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
             <option value="all">كل الحالات</option>
-            <option value="present">حاضر</option>
-            <option value="late">متأخر</option>
+            <option value="present">شغل</option>
              <option value="leave">إجازة</option>
             <option value="none">لسه ما سجّلش</option>
             <option value="off">راحة</option>
@@ -455,7 +454,7 @@
             <td class="px-4 py-3">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                حاضر
+                شغل
               </span>
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">08:52 ص</td>
@@ -463,12 +462,9 @@
             <div class="flex flex-wrap items-center gap-1">
               
                 <button type="button" data-emp-id="e1" data-set-status="present" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-200 ring-1 ring-current">
-                  حاضر
+                  شغل
                 </button>
               
-                <button type="button" data-emp-id="e1" data-set-status="late" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  متأخر
-                </button>
               
                 
               
@@ -493,7 +489,7 @@
             <td class="px-4 py-3">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                حاضر
+                شغل
               </span>
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">09:05 ص</td>
@@ -501,12 +497,9 @@
             <div class="flex flex-wrap items-center gap-1">
               
                 <button type="button" data-emp-id="e2" data-set-status="present" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-200 ring-1 ring-current">
-                  حاضر
+                  شغل
                 </button>
               
-                <button type="button" data-emp-id="e2" data-set-status="late" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  متأخر
-                </button>
               
                 
               
@@ -529,9 +522,9 @@
             </td>
             <td class="px-4 py-3 hidden sm:table-cell text-slate-600 font-semibold">المبيعات</td>
             <td class="px-4 py-3">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-amber-50 text-amber-700 border-amber-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                متأخر
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-slate-100 text-slate-600 border-slate-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                لسه
               </span>
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">09:38 ص</td>
@@ -539,12 +532,9 @@
             <div class="flex flex-wrap items-center gap-1">
               
                 <button type="button" data-emp-id="e3" data-set-status="present" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  حاضر
+                  شغل
                 </button>
               
-                <button type="button" data-emp-id="e3" data-set-status="late" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-amber-50 text-amber-700 border-amber-200 ring-1 ring-current">
-                  متأخر
-                </button>
               
                 
               
@@ -577,12 +567,9 @@
             <div class="flex flex-wrap items-center gap-1">
               
                 <button type="button" data-emp-id="e4" data-set-status="present" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  حاضر
+                  شغل
                 </button>
               
-                <button type="button" data-emp-id="e4" data-set-status="late" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  متأخر
-                </button>
               
                 
               
@@ -607,7 +594,7 @@
             <td class="px-4 py-3">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                حاضر
+                شغل
               </span>
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">08:58 ص</td>
@@ -615,12 +602,9 @@
             <div class="flex flex-wrap items-center gap-1">
               
                 <button type="button" data-emp-id="e5" data-set-status="present" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-200 ring-1 ring-current">
-                  حاضر
+                  شغل
                 </button>
               
-                <button type="button" data-emp-id="e5" data-set-status="late" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  متأخر
-                </button>
               
                 
               
@@ -653,12 +637,9 @@
             <div class="flex flex-wrap items-center gap-1">
               
                 <button type="button" data-emp-id="e6" data-set-status="present" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  حاضر
+                  شغل
                 </button>
               
-                <button type="button" data-emp-id="e6" data-set-status="late" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50">
-                  متأخر
-                </button>
               
                 
               
@@ -1152,7 +1133,7 @@
                   <div class="text-xs text-slate-500 truncate">مدير تشغيل</div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">حاضر</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs mb-3">
               <div class="bg-slate-50 rounded-xl p-2">
@@ -1179,7 +1160,7 @@
                   <div class="text-xs text-slate-500 truncate">مصممة جرافيك</div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">حاضر</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs mb-3">
               <div class="bg-slate-50 rounded-xl p-2">
@@ -1206,7 +1187,7 @@
                   <div class="text-xs text-slate-500 truncate">مسؤول مبيعات</div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-amber-50 text-amber-700 border-amber-200 shrink-0">متأخر</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-600 border-slate-200 shrink-0">لسه</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs mb-3">
               <div class="bg-slate-50 rounded-xl p-2">
@@ -1260,7 +1241,7 @@
                   <div class="text-xs text-slate-500 truncate">محاسب</div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">حاضر</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs mb-3">
               <div class="bg-slate-50 rounded-xl p-2">
@@ -1509,7 +1490,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2122';
+    const BUILD_ID = '20261227-2123';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1556,8 +1537,7 @@
       none:    { label: '—',            cls: 'bg-slate-50 text-slate-300 border-slate-100' },
     };
     const STATUS_META = {
-      present: { label: 'حاضر',  badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
-      late:    { label: 'متأخر', badge: 'bg-amber-50 text-amber-700 border-amber-200',       dot: 'bg-amber-500' },
+      present: { label: 'شغل',   badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
       leave:   { label: 'إجازة', badge: 'bg-sky-50 text-sky-700 border-sky-200',             dot: 'bg-sky-500' },
       none:    { label: 'لسه',   badge: 'bg-slate-100 text-slate-600 border-slate-200',       dot: 'bg-slate-400' },
       off:     { label: 'راحة',  badge: 'bg-zinc-100 text-zinc-700 border-zinc-300',          dot: 'bg-zinc-500' },
@@ -1589,7 +1569,7 @@
           },
           {
             id: 'e3', name: 'محمد حسن', role: 'مسؤول مبيعات', dept: 'المبيعات', phone: '01234567890',
-            status: 'late', checkIn: '09:38 ص', rate: 84,
+            status: 'none', checkIn: '—', rate: 84,
             schedule: ['morning', 'evening', 'evening', 'evening', 'morning', 'off', 'off']
           },
           {
@@ -1625,7 +1605,6 @@
         weeklyStats: {
           labels: ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'],
           present: [4, 5, 6, 5, 4, 5],
-          late:    [1, 1, 0, 1, 1, 0],
         }
       };
     }
@@ -1961,7 +1940,7 @@
       let raw = 'none';
       if (att[t]) raw = att[t];
       else if (emp.status && emp.status !== 'none' && (!emp.statusDate || emp.statusDate === t)) raw = emp.status;
-      return raw === 'absent' ? 'none' : raw;
+      return (raw === 'absent' || raw === 'late') ? 'none' : raw;
     }
 
     // أيام الإجازة السنوية المستخدمة: طلبات مقبولة + أيام معلّمة «إجازة» في الحضور، من غير تكرار
@@ -2046,7 +2025,7 @@
       return !!emp && String(emp.role || '').indexOf('مدير') > -1;
     }
 
-    // أيام العمل في السنة: كل يوم معلّم حاضر أو متأخر = يوم، والإجازة والراحة مش أيام عمل
+    // أيام العمل في السنة: كل يوم معلّم «شغل» = يوم، والإجازة والراحة مش أيام عمل
     // العد بيبدأ 1 يناير 2027 زي رصيد الإجازات: أي يوم قبل كده بيتسجل بس مش بيتعد
     const WORK_COUNT_START = '2027-01-01';
     function workCountStarted() { return isoDate() >= WORK_COUNT_START; }
@@ -2059,7 +2038,7 @@
         if (d < WORK_COUNT_START) return;
         if (d.slice(0, 4) !== y) return;
         const st = att[d];
-        if (st === 'present' || st === 'late') n += 1;
+        if (st === 'present') n += 1;
       });
       return n;
     }
@@ -2216,15 +2195,15 @@
     function renderKPIs() {
       const total = state.employees.length;
       const present = state.employees.filter(e => displayStatus(e) === 'present').length;
-      const late = state.employees.filter(e => displayStatus(e) === 'late').length;
       const leave = state.employees.filter(e => displayStatus(e) === 'leave').length;
+      const off = state.employees.filter(e => displayStatus(e) === 'off').length;
       const pending = state.leaves.filter(l => l.status === 'pending').length;
 
       document.getElementById('kpiTotal').textContent = total;
       document.getElementById('kpiPresent').textContent = present;
       document.getElementById('kpiPresentPct').textContent = total ? `${Math.round((present / total) * 100)}% من الفريق` : '0%';
-      document.getElementById('kpiAbsentLate').textContent = late;
-      document.getElementById('kpiLeaveCount').textContent = `إجازات اليوم: ${leave}`;
+      document.getElementById('kpiLeaveToday').textContent = leave;
+      document.getElementById('kpiOffToday').textContent = `راحة النهارده: ${off}`;
       document.getElementById('kpiPendingLeaves').textContent = pending;
 
       const badge = document.getElementById('pendingLeaveBadge');
@@ -2349,7 +2328,7 @@
         const controls = isManager
           ? `
             <div class="flex flex-wrap items-center gap-1">
-              ${['present', 'late', 'leave', 'off'].map(k => `
+              ${['present', 'leave', 'off'].map(k => `
                 <button type="button" data-emp-id="${emp.id}" data-set-status="${k}"
                   class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${displayStatus(emp) === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">
                   ${STATUS_META[k].label}
@@ -2788,7 +2767,7 @@
         if (emp) {
           const st = statusBtn.dataset.setStatus;
           setAtt(emp, st);
-          emp.checkIn = (st === 'present' || st === 'late') ? getNowTime() : '—';
+          emp.checkIn = (st === 'present') ? getNowTime() : '—';
           saveState();
           renderAll();
           let msg = `تم تحديث حالة ${emp.name} إلى ${STATUS_META[st].label}`;
