@@ -1523,7 +1523,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261228-0031';
+    const BUILD_ID = '20261228-0035';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2077,7 +2077,7 @@
             const lbl = (STATUS_META[r.status] || {}).label || 'حالة';
             geoSetLine('النهارده متسجل «' + lbl + '» ومش هيتغير من الموقع.');
           } else if (r && r.error === 'locked') {
-            geoSetLine('محاولات غلط كتير على الكود — استنى دقيقتين وجرّب تاني.');
+            geoSetLine('محاولات غلط كتير على الكود — استنى دقيقة وجرّب تاني.');
           } else {
             geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');
           }
@@ -2306,7 +2306,7 @@
     }
 
     let codeEmpId = null;
-    const LOCK_MSG = 'محاولات غلط كتير على الكود — استنى دقيقتين وجرّب تاني';
+    const LOCK_MSG = 'محاولات غلط كتير على الكود — استنى دقيقة وجرّب تاني';
     function empCodeInfo(id) { return (state.empCodes || {})[id] || null; }
     function empCodeLabel(id) {
       const c = empCodeInfo(id);

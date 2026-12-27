@@ -24,7 +24,7 @@ returns boolean language sql security definer set search_path = public, extensio
 $$;
 
 -- 4) التحقق من الكود + القفل
---    القاعدة: 5 محاولات غلط في 10 دقايق => قفل دقيقتين.
+--    القاعدة: 10 محاولات غلط في 10 دقايق => قفل دقيقة واحدة.
 --    الكود الغلط الواحد بيتحسب مرة واحدة لكل نداء (RPC).
 --    الكود الصح بيصفّر العداد.
 create or replace function public._role_for(p_team text, p_code text)
@@ -81,9 +81,9 @@ begin
     updated_at = now()
   returning fails, window_start into v_fails, v_win;
 
-  if v_fails >= 5 then
+  if v_fails >= 10 then
     update public.auth_throttle
-      set locked_until = now() + interval '2 minutes', fails = 0, window_start = now(), updated_at = now()
+      set locked_until = now() + interval '1 minute', fails = 0, window_start = now(), updated_at = now()
       where team_id = p_team;
   end if;
 

@@ -2635,7 +2635,7 @@ rep("""    document.getElementById('logoutBtn').addEventListener('click', logout
 
 rep("""    let codeEmpId = null;""",
 """    let codeEmpId = null;
-    const LOCK_MSG = 'محاولات غلط كتير على الكود — استنى دقيقتين وجرّب تاني';""", 'lock message const')
+    const LOCK_MSG = 'محاولات غلط كتير على الكود — استنى دقيقة وجرّب تاني';""", 'lock message const')
 
 rep("""      if (v.length < 4) { showToast('الكود لازم 4 أرقام على الأقل'); return; }""",
 """      if (!/^[0-9]+$/.test(v)) { showToast('الكود أرقام بس'); return; }
@@ -2666,7 +2666,7 @@ rep("""      document.getElementById('empCodeState').textContent = c ? (c.disabl
 rep("""          } else {
             geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');""",
 """          } else if (r && r.error === 'locked') {
-            geoSetLine('محاولات غلط كتير على الكود — استنى دقيقتين وجرّب تاني.');
+            geoSetLine('محاولات غلط كتير على الكود — استنى دقيقة وجرّب تاني.');
           } else {
             geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');""", 'geo: locked message')
 
