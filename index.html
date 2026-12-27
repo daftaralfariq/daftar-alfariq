@@ -31,7 +31,12 @@
     }
   </script>
   <style>
+    /* شاشة الكود بتحجب التطبيق قبل الدخول — CSS محلي، مش معتمد على أي CDN */
+    #authScreen { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: #f1f5f9; padding: 16px; overflow: auto; }
+    #authScreen.hidden { display: none; }
+    body:not(.authed) > *:not(#authScreen) { display: none !important; }
     body {
+
       font-family: 'Cairo', system-ui, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
@@ -1599,12 +1604,14 @@
     }
 
     function showAuth(msg) {
+      document.body.classList.remove('authed');
       document.getElementById('authScreen').classList.remove('hidden');
       document.getElementById('authMsg').textContent = msg || '';
     }
 
     function hideAuth() {
       document.getElementById('authScreen').classList.add('hidden');
+      document.body.classList.add('authed');
     }
 
     function applySession() {
@@ -1642,10 +1649,15 @@
 
     async function boot() {
       let setup = true;
+      let reachable = false;
       try {
         const st = await apiRpc('app_status', { p_team: TEAM_ID });
-        if (st && st.ok) setup = st.setup !== false;
+        if (st && st.ok) { setup = st.setup !== false; reachable = true; }
       } catch (e) {}
+      if (!reachable) {
+        showAuth('مفيش اتصال بالسيرفر — اتأكد من النت وافتح الصفحة تاني.');
+        return;
+      }
 
       if (!setup) {
         document.getElementById('loginForm').classList.add('hidden');
