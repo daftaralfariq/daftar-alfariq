@@ -2781,7 +2781,7 @@
     document.getElementById('loginForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const code = document.getElementById('loginCode').value.trim();
-      if (!code) return;
+      if (!code) { showAuth('اكتب الكود الأول'); return; }
       try {
         const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: code });
         if (!res || res.ok !== true) { showAuth('الكود مش صح — جرّب تاني'); return; }
