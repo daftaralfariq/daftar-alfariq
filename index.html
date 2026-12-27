@@ -2501,7 +2501,6 @@
     });
 
     function logout() {
-      if (!confirm('هتقفل الجلسة على الجهاز ده، وهتحتاج تدخل الكود تاني عشان تدخل. تكمل؟')) return;
       sessionCode = '';
       sessionRole = 'staff';
       localStorage.removeItem(CODE_KEY);
@@ -2512,7 +2511,7 @@
       lastUpdatedAt = null;
       const codeInput = document.getElementById('loginCode');
       if (codeInput) codeInput.value = '';
-      showAuth('');
+      showAuth('اتقفلت الجلسة على الجهاز ده — ادخل الكود تاني.');
       boot();
     }
 
