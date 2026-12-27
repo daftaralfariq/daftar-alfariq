@@ -392,6 +392,15 @@
 
     <!-- ATTENDANCE TAB -->
     <section id="tab-attendance" class="tab-panel hidden fade-in space-y-4">
+      <div id="geoBox" class="hidden bg-white rounded-2xl border border-emerald-200 p-3 shadow-sm">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-extrabold text-slate-700">حضورك من الموقع</span>
+          <select id="geoWho" class="flex-1 min-w-[8rem] px-2 py-1.5 rounded-lg border border-slate-200 text-[11px] font-bold">
+            <option value="">اختار اسمك…</option>
+          </select>
+        </div>
+        <div id="geoLine" class="text-[11px] font-bold text-slate-500 mt-1.5">—</div>
+      </div>
       <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3 text-[11px] sm:text-xs text-indigo-900 leading-relaxed">
         <span class="font-extrabold">حالة اليوم بتتحدد من هنا بس</span>
         <span class="text-indigo-500 font-bold">·</span>
@@ -1490,7 +1499,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2123';
+    const BUILD_ID = '20261227-2126';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1932,6 +1941,98 @@
       emp.statusDate = t;
     }
 
+    // ====== الحضور من الموقع ======
+    // قراءة واحدة بس للمكان لما التطبيق يفتح، ومفيش تخزين لأي مسار مواقع.
+    const GEO_LAT = 30.1217, GEO_LNG = 31.4005, GEO_RADIUS = 300;
+    const GEO_PERM_KEY = 'geo_att_perm_v1', GEO_WHO_KEY = 'geo_att_who_v1';
+    let geoRan = false;
+    let geoMsg = '';
+
+    function geoMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000, toR = Math.PI / 180;
+      const dLat = (lat2 - lat1) * toR, dLon = (lon2 - lon1) * toR;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * toR) * Math.cos(lat2 * toR) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function attSrcOf(emp) {
+      if (!emp.attSrc || typeof emp.attSrc !== 'object') emp.attSrc = {};
+      return emp.attSrc;
+    }
+
+    function geoStore(key, val) { try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {} }
+    function geoLoad(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+    function geoWhoId() { return geoLoad(GEO_WHO_KEY); }
+
+    function geoSetLine(txt) {
+      geoMsg = txt;
+      const l = document.getElementById('geoLine');
+      if (l) l.textContent = txt;
+    }
+
+    function geoRender() {
+      const box = document.getElementById('geoBox');
+      if (!box) return;
+      const isEmp = state.role !== 'manager';
+      box.classList.toggle('hidden', !isEmp);
+      if (!isEmp) return;
+      const sel = document.getElementById('geoWho');
+      const cur = geoWhoId();
+      const sig = state.employees.map(function (e) { return e.id; }).join(',') + '|' + cur;
+      if (sel.getAttribute('data-sig') !== sig) {
+        sel.innerHTML = '<option value="">اختار اسمك…</option>' + state.employees.map(function (e) {
+          return '<option value="' + e.id + '"' + (e.id === cur ? ' selected' : '') + '>' + e.name + '</option>';
+        }).join('');
+        sel.setAttribute('data-sig', sig);
+      }
+      if (geoMsg) geoSetLine(geoMsg);
+      if (!geoRan) { geoRan = true; geoMaybe(); }
+    }
+
+    function geoMaybe() {
+      if (state.role === 'manager') return;
+      const empId = geoWhoId();
+      if (!empId) { geoSetLine('اختار اسمك فوق عشان الحضور يتسجل لوحده من مكان الشغل.'); return; }
+      const emp = getEmp(empId);
+      if (!emp) return;
+      if (geoLoad(GEO_PERM_KEY) === 'denied') {
+        geoSetLine('من غير إذن الموقع مش هنقدر نسجل الحضور لوحده. سجّله مع المدير من شاشة الحضور.');
+        return;
+      }
+      if (!navigator.geolocation) {
+        geoSetLine('الموبايل ده مش بيدعم تحديد المكان — سجّل الحضور مع المدير.');
+        return;
+      }
+      geoSetLine('بنتأكد من مكانك…');
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        geoStore(GEO_PERM_KEY, 'granted');
+        const d = geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG);
+        const t = isoDate();
+        const cur = (emp.att || {})[t] || 'none';
+        if (d > GEO_RADIUS) {
+          geoSetLine('انت مش في مكان الشغل دلوقتي — مش هيتسجل حضور تلقائي.');
+          return;
+        }
+        if (cur === 'leave' || cur === 'off') {
+          geoSetLine('النهارده متسجل «' + STATUS_META[cur].label + '» ومش هيتغير من الموقع.');
+          return;
+        }
+        if (cur === 'present') {
+          geoSetLine('انت في مكان الشغل — «شغل» النهارده متسجل ✓');
+          return;
+        }
+        setAtt(emp, 'present');
+        attSrcOf(emp)[t] = 'geo';
+        saveState();
+        renderAll();
+        geoSetLine('انت في مكان الشغل — تم تسجيل «شغل» النهارده ✓');
+      }, function (err) {
+        if (err && err.code === 1) geoStore(GEO_PERM_KEY, 'denied');
+        geoSetLine('من غير إذن الموقع مش هنقدر نسجل الحضور لوحده. سجّله مع المدير من شاشة الحضور.');
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    }
+
     // الجدول الأسبوعي مش داخل في الحساب خالص
     // مفيش «غايب» في التطبيق: أي سجل قديم متحوّل لـ«لسه»
     function displayStatus(emp) {
@@ -2354,6 +2455,7 @@
                 <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
                 ${meta.label}
               </span>
+              ${(emp.att && emp.att[isoDate()]) ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[isoDate()] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[isoDate()] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
@@ -2721,6 +2823,7 @@
       renderEmployees();
       populateLeaveEmpSelect();
       if (state.activeTab === 'overview') renderChart();
+      geoRender();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2747,6 +2850,11 @@
 
     // Event Listeners
     document.getElementById('roleManagerBtn').addEventListener('click', () => setRole('manager'));
+    document.getElementById('geoWho').addEventListener('change', function () {
+      geoStore(GEO_WHO_KEY, this.value || null);
+      geoMsg = '';
+      geoMaybe();
+    });
     document.getElementById('roleEmployeeBtn').addEventListener('click', () => setRole('employee'));
     document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
 
