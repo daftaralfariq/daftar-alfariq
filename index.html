@@ -415,6 +415,7 @@
                 <th class="px-4 py-3 hidden sm:table-cell">القسم</th>
                 <th class="px-4 py-3">الحالة اليوم</th>
                 <th class="px-4 py-3 hidden md:table-cell">وقت الحضور</th>
+                <th class="px-4 py-3 hidden sm:table-cell">رصيد الإجازة السنوية</th>
                 <th class="px-4 py-3">تحديث الحالة</th>
               </tr>
             </thead>
@@ -1361,11 +1362,48 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل</label>
           <input id="empPhone" type="text" placeholder="010xxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
         </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">استحقاق الإجازة (يوم)</label>
+            <input id="empEnt" type="number" min="0" max="365" value="21" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رصيد مرحّل</label>
+            <input id="empCarry" type="number" min="0" max="365" placeholder="مش متحدد" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+        </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" data-close-modal="empModal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">إلغاء</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">حفظ الموظف</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Leave Balance -->
+  <div id="balanceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">رصيد الإجازات — <span id="balEmpName"></span></h3>
+        <button type="button" data-close-modal="balanceModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">استحقاق السنة (بالأيام)</label>
+          <input id="balEnt" type="number" min="0" max="365" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رصيد مرحّل من السنة اللي فاتت</label>
+          <input id="balCarry" type="number" min="0" max="365" placeholder="سيبه فاضي لو لسه مش متحدد" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+          <p class="text-[11px] text-slate-500 mt-1">لو سبته فاضي هيظهر «لسه» بدل رقم، لحد ما تحدده.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="balanceModal" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">إلغاء</button>
+          <button type="button" id="balSaveBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">حفظ</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1702,6 +1740,102 @@
       return state.employees.find(e => e.id === id);
     }
 
+    // ====== رصيد الإجازات ======
+    const LEAVE_ANNUAL = 'سنوية';
+    const DEFAULT_ENTITLEMENT = 21;
+    let currentBalanceEmp = null;
+
+    function entitlementOf(emp) {
+      const v = Number(emp.ent);
+      return Number.isFinite(v) && v >= 0 ? v : DEFAULT_ENTITLEMENT;
+    }
+
+    function carryOf(emp) {
+      if (emp.carry === null || emp.carry === undefined || emp.carry === '') return null;
+      const v = Number(emp.carry);
+      return Number.isFinite(v) ? v : null;
+    }
+
+    function yearStartMs() { return Date.parse(new Date().getFullYear() + '-01-01T00:00:00Z'); }
+    function yearEndMs() { return Date.parse(new Date().getFullYear() + '-12-31T00:00:00Z'); }
+
+    function daysInYear(leave) {
+      const from = Math.max(Date.parse(leave.from + 'T00:00:00Z'), yearStartMs());
+      const to = Math.min(Date.parse(leave.to + 'T00:00:00Z'), yearEndMs());
+      if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return 0;
+      return Math.round((to - from) / 86400000) + 1;
+    }
+
+    function leaveSummary(empId) {
+      const byType = {};
+      let annualUsed = 0;
+      state.leaves.forEach(function (l) {
+        if (l.empId !== empId || l.status !== 'approved') return;
+        const d = daysInYear(l);
+        if (!d) return;
+        byType[l.type] = (byType[l.type] || 0) + d;
+        if (l.type === LEAVE_ANNUAL) annualUsed += d;
+      });
+      return { byType: byType, annualUsed: annualUsed };
+    }
+
+    function balanceOf(emp) {
+      const ent = entitlementOf(emp);
+      const carry = carryOf(emp);
+      const sum = leaveSummary(emp.id);
+      const base = ent + (carry === null ? 0 : carry);
+      return {
+        ent: ent, carry: carry, base: base,
+        annualUsed: sum.annualUsed, byType: sum.byType,
+        remaining: base - sum.annualUsed,
+        known: carry !== null
+      };
+    }
+
+    function balanceCellHTML(emp, compact) {
+      const b = balanceOf(emp);
+      if (!b.known) {
+        return '<span class="inline-flex flex-col leading-tight"><span class="font-extrabold text-slate-400">لسه</span>'
+          + '<span class="text-[10px] font-bold text-amber-600">الرصيد الافتتاحي مش متحدد</span></span>';
+      }
+      const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
+      const txt = '<span class="font-extrabold ' + cls + '">' + b.remaining + '</span>'
+        + '<span class="text-[10px] text-slate-400 font-bold"> من ' + b.base + '</span>';
+      return compact ? txt : '<span class="inline-flex flex-col leading-tight">' + txt + '</span>';
+    }
+
+    function balanceDetailText(emp) {
+      const b = balanceOf(emp);
+      const parts = ['سنوية مستخدمة ' + b.annualUsed + ' من ' + b.base];
+      ['عارضة', 'مرضية', 'بدون أجر'].forEach(function (t) {
+        if (b.byType[t]) parts.push(t + ' ' + b.byType[t]);
+      });
+      if (b.carry !== null && b.carry !== 0) parts.push('مرحّل ' + b.carry);
+      return parts.join(' · ');
+    }
+
+    function leaveDaysLine(leave) {
+      const d = daysInYear(leave);
+      if (!d) return '';
+      const emp = getEmp(leave.empId);
+      let txt = d + ' يوم';
+      if (leave.type === LEAVE_ANNUAL && emp) {
+        const b = balanceOf(emp);
+        if (!b.known) {
+          txt += ' · الرصيد الافتتاحي مش متحدد';
+        } else if (leave.status === 'approved') {
+          txt += ' · المتبقي بعد الخصم: ' + b.remaining + ' من ' + b.base;
+        } else if (leave.status === 'pending') {
+          txt += ' · لو اتوافق: ' + (b.remaining - d) + ' متبقي من ' + b.base;
+        } else {
+          txt += ' · الرصيد الحالي: ' + b.remaining + ' من ' + b.base;
+        }
+      } else if (leave.type !== LEAVE_ANNUAL) {
+        txt += ' (' + leave.type + '، مش من الرصيد السنوي)';
+      }
+      return '<div class="text-[11px] font-bold text-slate-600 bg-indigo-50/60 border border-indigo-100 rounded-xl px-3 py-1.5 mb-1.5">' + txt + '</div>';
+    }
+
     function getNowTime() {
       const d = new Date();
       let h = d.getHours();
@@ -1892,7 +2026,7 @@
 
       const tbody = document.getElementById('attendanceTableBody');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-xs text-slate-400">لا توجد نتائج مطابقة للبحث</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-xs text-slate-400">لا توجد نتائج مطابقة للبحث</td></tr>';
         return;
       }
 
@@ -1931,6 +2065,7 @@
               </span>
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>
+            <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
             <td class="px-4 py-3">${controls}</td>
           </tr>
         `;
@@ -2010,6 +2145,7 @@
               <span class="text-slate-400">إلى</span>
               <span>${leave.to}</span>
             </div>
+            ${leaveDaysLine(leave)}
             ${leave.reason ? `<p class="text-xs text-slate-500 bg-slate-50 rounded-xl px-3 py-2">${leave.reason}</p>` : ''}
           </div>
           ${actions}
@@ -2059,17 +2195,29 @@
                 <div class="font-bold text-slate-700 truncate">${emp.dept}</div>
               </div>
               <div class="bg-slate-50 rounded-xl p-2">
-                <div class="text-[10px] text-slate-400 font-bold">نسبة الالتزام</div>
-                <div class="font-extrabold text-indigo-700">${emp.rate}%</div>
+                <div class="text-[10px] text-slate-400 font-bold">رصيد الإجازة السنوية</div>
+                <div class="text-sm">${balanceCellHTML(emp)}</div>
               </div>
             </div>
+            <div class="text-[11px] text-slate-500 mb-2">${balanceDetailText(emp)}</div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
               <span class="text-slate-500 font-semibold dir-ltr">${emp.phone || 'بدون رقم'}</span>
-              ${isManager ? `<button type="button" data-delete-emp="${emp.id}" class="text-rose-500 hover:text-rose-700 font-bold text-[11px]">حذف</button>` : ''}
+              ${isManager ? `<span class="flex items-center gap-3"><button type="button" data-edit-balance="${emp.id}" class="text-indigo-600 hover:text-indigo-800 font-bold text-[11px]">تعديل الرصيد</button><button type="button" data-delete-emp="${emp.id}" class="text-rose-500 hover:text-rose-700 font-bold text-[11px]">حذف</button></span>` : ''}
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function openBalanceModal(empId) {
+      const emp = getEmp(empId);
+      if (!emp) return;
+      currentBalanceEmp = empId;
+      document.getElementById('balEmpName').textContent = emp.name;
+      document.getElementById('balEnt').value = entitlementOf(emp);
+      const c = carryOf(emp);
+      document.getElementById('balCarry').value = c === null ? '' : c;
+      openModal('balanceModal');
     }
 
     function populateLeaveEmpSelect() {
@@ -2092,11 +2240,12 @@
     }
 
     function exportCSV() {
-      const headers = ['الاسم', 'الوظيفة', 'القسم', 'الحالة اليوم', 'وقت الحضور', 'نسبة الالتزام', 'الموبايل'];
+      const headers = ['الاسم', 'الوظيفة', 'القسم', 'الحالة اليوم', 'وقت الحضور', 'رصيد الإجازة السنوية', 'سنوية مستخدمة', 'الموبايل'];
       const lines = [headers.join(',')];
       state.employees.forEach(e => {
         const label = (STATUS_META[e.status] || {}).label || e.status;
-        lines.push([e.name, e.role, e.dept, label, e.checkIn || '', `${e.rate}%`, e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        const bal = balanceOf(e);
+        lines.push([e.name, e.role, e.dept, label, e.checkIn || '', bal.known ? String(bal.remaining) : 'غير محدد', String(bal.annualUsed), e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       });
       const csv = '\uFEFF' + lines.join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -2175,6 +2324,17 @@
       if (leaveAction && state.role === 'manager') {
         const leave = state.leaves.find(l => l.id === leaveAction.dataset.leaveId);
         if (leave) {
+          if (leaveAction.dataset.leaveAction === 'approved' && leave.type === LEAVE_ANNUAL) {
+            const empBal = getEmp(leave.empId);
+            if (empBal) {
+              const b = balanceOf(empBal);
+              const d = daysInYear(leave);
+              if (b.known && d > b.remaining) {
+                const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + empBal.name + ' ' + b.remaining + ' يوم بس.\nتحب توافق برضه؟');
+                if (!go) return;
+              }
+            }
+          }
           leave.status = leaveAction.dataset.leaveAction;
           if (leave.status === 'approved') {
             const emp = getEmp(leave.empId);
@@ -2190,6 +2350,12 @@
           renderAll();
           showToast(leave.status === 'approved' ? 'تمت الموافقة على طلب الإجازة' : 'تم رفض طلب الإجازة');
         }
+        return;
+      }
+
+      const editBal = e.target.closest('[data-edit-balance]');
+      if (editBal && state.role === 'manager') {
+        openBalanceModal(editBal.dataset.editBalance);
         return;
       }
 
@@ -2266,13 +2432,17 @@
       const dept = document.getElementById('empDept').value.trim();
       const phone = document.getElementById('empPhone').value.trim();
       if (!name || !role || !dept) return;
+      const entRaw = Number(document.getElementById('empEnt').value);
+      const carryRaw = document.getElementById('empCarry').value.trim();
       state.employees.push({
-        id: 'e' + Date.now(),
+        id: 'm' + Date.now(),
         name, role, dept, phone,
         status: 'present',
         checkIn: getNowTime(),
         rate: 100,
-        schedule: ['off', 'morning', 'morning', 'morning', 'morning', 'morning', 'off']
+        ent: Number.isFinite(entRaw) && entRaw >= 0 ? entRaw : DEFAULT_ENTITLEMENT,
+        carry: carryRaw === '' ? null : Math.max(0, Number(carryRaw) || 0),
+        schedule: ['none', 'none', 'none', 'none', 'none', 'none', 'none']
       });
       e.target.reset();
       closeModal('empModal');
@@ -2325,6 +2495,24 @@
         showAuth('مفيش اتصال بالنت. جرّب تاني بعد شوية.');
       }
     });
+
+    document.getElementById('balSaveBtn').addEventListener('click', function () {
+      if (state.role !== 'manager' || !currentBalanceEmp) return;
+      const emp = getEmp(currentBalanceEmp);
+      if (!emp) return;
+      const entRaw = document.getElementById('balEnt').value.trim();
+      const carryRaw = document.getElementById('balCarry').value.trim();
+      const ent = Number(entRaw);
+      emp.ent = Number.isFinite(ent) && ent >= 0 ? ent : DEFAULT_ENTITLEMENT;
+      emp.carry = carryRaw === '' ? null : Math.max(0, Number(carryRaw) || 0);
+      saveState();
+      closeModal('balanceModal');
+      currentEmpRenderSafe();
+      showToast('تم حفظ رصيد ' + emp.name);
+      currentBalanceEmp = null;
+    });
+
+    function currentEmpRenderSafe() { renderAll(); }
 
     document.getElementById('clearDemoBtn').addEventListener('click', function () {
       if (sessionRole !== 'manager') return;
