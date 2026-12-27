@@ -1523,7 +1523,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-1906';
+    const BUILD_ID = '20261227-2110';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2053,6 +2053,24 @@
         if (l.type === LEAVE_ANNUAL) annualUsed += d;
       });
       return { byType: byType, annualUsed: annualUsed };
+    }
+
+    // صاحب الحساب = الموظف اللي وظيفته مدير (سجل مينا)
+    function isOwnerEmp(emp) {
+      return !!emp && String(emp.role || '').indexOf('مدير') > -1;
+    }
+
+    // أيام العمل في السنة: كل يوم معلّم حاضر أو متأخر = يوم، والإجازة والراحة والغياب مش أيام عمل
+    function workDaysOf(emp) {
+      const att = emp && emp.att ? emp.att : {};
+      const y = String(new Date().getFullYear());
+      let n = 0;
+      Object.keys(att).forEach(function (d) {
+        if (d.slice(0, 4) !== y) return;
+        const st = att[d];
+        if (st === 'present' || st === 'late') n += 1;
+      });
+      return n;
     }
 
     function balanceOf(emp) {
@@ -2667,6 +2685,10 @@
                 <div class="text-[10px] text-slate-400 font-bold">رصيد الإجازة السنوية</div>
                 <div class="text-sm">${balanceCellHTML(emp)}</div>
               </div>
+              ${(isManager && isOwnerEmp(emp)) ? `<div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2 col-span-2 flex items-center justify-between">
+                <div class="text-[10px] text-emerald-800 font-bold">أيام العمل في السنة</div>
+                <div class="font-extrabold text-emerald-700 text-sm">${workDaysOf(emp)} يوم</div>
+              </div>` : ''}
             </div>
             <div class="text-[11px] text-slate-500 mb-2">${balanceDetailText(emp)}</div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
