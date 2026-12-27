@@ -45,3 +45,16 @@
   - a Supabase **personal access token** for the project owner (management API, can run SQL), or
   - a **team code** (the staff code is enough: `app_get` with the publishable key returns pending leaves).
 - Neither may travel through a chat message. Collect them through the vault, or have the owner put them in the agent's environment.
+
+## Handover to the next agent (27 Dec 2026, 23:25 — new owner agent)
+
+- Working clone: `/workspace/daftar-alfariq` (workspace box). Local secrets, both mode 600 and gitignored, never in a chat:
+  - `.sb_gh` — GitHub fine-grained PAT, contents read+write on `daftaralfariq/daftar-alfariq` only, expires 27 Mar 2027. Push with:
+    `git -c credential.helper='!f() { echo username=daftaralfariq; echo password=$(cat /workspace/daftar-alfariq/.sb_gh); }; f' push origin main`
+  - `.sb_pat` — Supabase scoped PAT (project `room-service-team`, read-only, 90 days, expires 27 Mar 2027). Read-only SQL:
+    `curl -s -X POST "https://api.supabase.com/v1/projects/fwsyhjtuippyvfoyvxen/database/query/read-only" -H "Authorization: Bearer $(cat .sb_pat)" -H "Content-Type: application/json" -d '{"query":"..."}'`
+    (the old `instinct-setup` account token still exists until 3 Jan 2027; delete it once the new one is proven).
+- Deploy verified end to end: commit `e085540` → Pages rebuilt → `app/version.txt` = `20261227-2320` and the live page carries the same BUILD_ID.
+- Leave monitor no longer drives the browser: it runs `pending_check.sql` through the read-only SQL API every 30 minutes, compares ids with `reported_leaves.json`, reports new ones to the parent agent only, then commits the updated json. No trigger, so a quiet cycle costs one query.
+- Layout checks before a deploy: headless Chrome is available in the workspace box, e.g.
+  `google-chrome --headless=new --disable-gpu --no-sandbox --window-size=400,900 --virtual-time-budget=8000 --screenshot=/tmp/x.png "https://daftaralfariq.github.io/daftar-alfariq/app/"`, then view the PNG.
