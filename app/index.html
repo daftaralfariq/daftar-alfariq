@@ -1499,7 +1499,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2126';
+    const BUILD_ID = '20261227-2129';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1943,7 +1943,7 @@
 
     // ====== الحضور من الموقع ======
     // قراءة واحدة بس للمكان لما التطبيق يفتح، ومفيش تخزين لأي مسار مواقع.
-    const GEO_LAT = 30.1217, GEO_LNG = 31.4005, GEO_RADIUS = 300;
+    const GEO_LAT = 30.1217, GEO_LNG = 31.4005, GEO_RADIUS = 100;
     const GEO_PERM_KEY = 'geo_att_perm_v1', GEO_WHO_KEY = 'geo_att_who_v1';
     let geoRan = false;
     let geoMsg = '';
@@ -2455,7 +2455,7 @@
                 <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
                 ${meta.label}
               </span>
-              ${(emp.att && emp.att[isoDate()]) ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[isoDate()] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[isoDate()] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}
+              ${displayStatus(emp) !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[isoDate()] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[isoDate()] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
