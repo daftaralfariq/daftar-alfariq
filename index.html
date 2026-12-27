@@ -1409,6 +1409,17 @@
         </button>
       </div>
       <div class="space-y-3">
+        <div class="flex items-center gap-3 bg-slate-50 rounded-xl p-2.5">
+          <div id="editPhotoPreview" class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <label for="editPhotoInput" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer">اختيار صورة</label>
+              <button type="button" id="editPhotoRemove" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold">مسح الصورة</button>
+            </div>
+            <input id="editPhotoInput" type="file" accept="image/*" class="hidden" />
+            <div class="text-[10px] text-slate-400 mt-1">الصورة بتتصغّر على الموبايل قبل الرفع</div>
+          </div>
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">الاسم بالكامل</label>
           <input id="editName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
@@ -1749,6 +1760,7 @@
       }
       applySession();
       hideAuth();
+      loadPhotos();
       setTab(state.activeTab || 'overview');
       renderAll();
       startPolling();
@@ -1798,6 +1810,78 @@
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // ====== صور الموظفين ======
+    let photos = {};
+    let currentEditPhoto;   // undefined = مفيش تغيير، '' = اتمسحت
+
+    function avatarHTML(emp, idx, sizeCls, radiusCls, textCls) {
+      const p = photos[emp.id];
+      if (p) {
+        return '<img src="' + p + '" alt="" class="' + sizeCls + ' ' + radiusCls + ' object-cover shrink-0 border border-slate-200">';
+      }
+      return '<div class="' + sizeCls + ' ' + radiusCls + ' ' + AVATAR_COLORS[idx % AVATAR_COLORS.length] + ' font-extrabold ' + textCls + ' flex items-center justify-center shrink-0">' + getInitials(emp.name) + '</div>';
+    }
+
+    async function loadPhotos() {
+      if (!sessionCode) return;
+      try {
+        const res = await apiRpc('app_photos', { p_team: TEAM_ID, p_code: sessionCode });
+        if (res && res.ok === true) { photos = res.photos || {}; renderAll(); }
+      } catch (e) {}
+    }
+
+    async function savePhoto(empId, dataUrl) {
+      try {
+        const res = await apiRpc('app_photo_set', { p_team: TEAM_ID, p_code: sessionCode, p_emp: empId, p_data: dataUrl || '' });
+        if (res && res.ok === true) {
+          if (dataUrl) photos[empId] = dataUrl; else delete photos[empId];
+          return true;
+        }
+        showToast(res && res.error === 'too_large' ? 'الصورة كبيرة أوي — جرّب صورة تانية' : 'الصورة ما اتحفظتش');
+      } catch (e) {
+        showToast('مفيش نت — الصورة ما اتحفظتش');
+      }
+      return false;
+    }
+
+    // تصغير الصورة على الموبايل قبل الرفع
+    function shrinkImage(file, maxSide) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = function () {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = function () {
+            const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+            const w = Math.max(1, Math.round((img.width || 1) * scale));
+            const h = Math.max(1, Math.round((img.height || 1) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            let q = 0.75;
+            let out = canvas.toDataURL('image/jpeg', q);
+            while (out.length > 60000 && q > 0.35) { q -= 0.1; out = canvas.toDataURL('image/jpeg', q); }
+            resolve(out);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderEditPhoto() {
+      const box = document.getElementById('editPhotoPreview');
+      if (!box) return;
+      const emp = currentEditEmp ? getEmp(currentEditEmp) : null;
+      const src = currentEditPhoto === undefined ? (emp ? photos[emp.id] : null) : (currentEditPhoto || null);
+      if (src) {
+        box.innerHTML = '<img src="' + src + '" alt="" class="w-full h-full object-cover">';
+      } else {
+        box.innerHTML = '<span class="text-slate-400 font-extrabold text-base">' + (emp ? getInitials(emp.name) : '؟') + '</span>';
+      }
     }
 
     function getInitials(name) {
@@ -2199,7 +2283,7 @@
           <tr class="hover:bg-slate-50/70 transition">
             <td class="px-4 py-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full ${avatarCls} font-extrabold text-xs flex items-center justify-center shrink-0">${getInitials(emp.name)}</div>
+                ${avatarHTML(emp, idx, 'w-8 h-8', 'rounded-full', 'text-xs')}
                 <div>
                   <div class="font-extrabold text-slate-900">${emp.name}</div>
                   <div class="text-[11px] text-slate-500">${emp.role}</div>
@@ -2362,7 +2446,7 @@
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-start justify-between gap-2 mb-3">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl ${avatarCls} font-extrabold text-sm flex items-center justify-center shrink-0">${getInitials(emp.name)}</div>
+                ${avatarHTML(emp, idx, 'w-11 h-11', 'rounded-2xl', 'text-sm')}
                 <div class="min-w-0">
                   <div class="text-sm font-extrabold text-slate-900 truncate">${emp.name}</div>
                   <div class="text-xs text-slate-500 truncate">${emp.role}</div>
@@ -2401,6 +2485,8 @@
       document.getElementById('editEnt').value = entitlementOf(emp);
       const c = carryOf(emp);
       document.getElementById('editCarry').value = c === null ? '' : c;
+      currentEditPhoto = undefined;
+      renderEditPhoto();
       openModal('empEditModal');
     }
 
@@ -2581,6 +2667,7 @@
         const emp = getEmp(delEmp.dataset.deleteEmp);
         if (emp) {
           state.employees = state.employees.filter(x => x.id !== emp.id);
+          savePhoto(emp.id, '');
           saveState();
           renderAll();
           showToast(`تم حذف ${emp.name} من القائمة`);
@@ -2743,6 +2830,29 @@
 
     document.getElementById('logoutBtn').addEventListener('click', logout);
 
+    const photoInputEl = document.getElementById('editPhotoInput');
+    if (photoInputEl) {
+      photoInputEl.addEventListener('change', function () {
+        const f = photoInputEl.files && photoInputEl.files[0];
+        if (!f) return;
+        shrinkImage(f, 320).then(function (dataUrl) {
+          currentEditPhoto = dataUrl;
+          renderEditPhoto();
+          photoInputEl.value = '';
+        }).catch(function () {
+          showToast('الصورة ما اتعرفتش تتقرا');
+          photoInputEl.value = '';
+        });
+      });
+    }
+    const photoRemoveEl = document.getElementById('editPhotoRemove');
+    if (photoRemoveEl) {
+      photoRemoveEl.addEventListener('click', function () {
+        currentEditPhoto = '';
+        renderEditPhoto();
+      });
+    }
+
     document.getElementById('editSaveBtn').addEventListener('click', function () {
       if (state.role !== 'manager' || !currentEditEmp) return;
       const emp = getEmp(currentEditEmp);
@@ -2758,10 +2868,17 @@
       const carryRaw = document.getElementById('editCarry').value.trim();
       emp.carry = carryRaw === '' ? null : Math.max(0, Number(carryRaw) || 0);
       saveState();
+      const photoTarget = emp.id;
+      const photoValue = currentEditPhoto;
       closeModal('empEditModal');
       renderAll();
       showToast('تم حفظ بيانات ' + emp.name);
       currentEditEmp = null;
+      if (photoValue !== undefined) {
+        savePhoto(photoTarget, photoValue).then(function (ok) {
+          if (ok) { renderAll(); showToast(photoValue ? 'تم حفظ صورة ' + emp.name : 'تم مسح صورة ' + emp.name); }
+        });
+      }
     });
 
     document.getElementById('balSaveBtn').addEventListener('click', function () {
