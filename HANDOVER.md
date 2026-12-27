@@ -1,0 +1,47 @@
+# Handover — دفتر الفريق (staff app)
+
+## Live URL and how deploys happen
+- Live: https://daftaralfariq.github.io/daftar-alfariq/app/
+- Host: GitHub Pages on repo `daftaralfariq/daftar-alfariq`, branch `main`, Pages source = `/` (repo root). Free tier, nothing paid, no build server.
+- The repo root `index.html` is only a redirect to `./app/`. The real app is `app/index.html`.
+- **A deploy is a commit to `main`.** Pages rebuilds in about a minute and the new build is live. There is no other deploy path (Netlify was abandoned: its free credit ran out).
+- A private repo has no GitHub Pages on the free plan, so keep this repo public. (Learned the hard way: flipping it private 404s the site until it is made public again and Pages is re-enabled.)
+
+## Changing the app
+1. `src/app-gemini.html` is the original app. `build.py` takes it and applies ~200 labelled replacements, each one asserting it matched exactly once, then writes `app/index.html` + the version files. A broken assumption fails the build instead of shipping a half-patched page.
+2. Edit `src/app-gemini.html` for markup changes, or add a `rep(...)` block in `build.py` for behavioural patches (that is how every feature since 26 Dec was added; the file is one long, commented, ordered patch list).
+3. `python3 build.py` (Python 3 stdlib only, no packages).
+4. Commit `build.py`, `src/`, `app/index.html`, `app/version.txt`, `version.txt` and push to `main`.
+
+## Build / version mechanism
+- `BUILD_ID` is a timestamp `YYYYMMDD-HHMM` written to `app/version.txt` and `version.txt`.
+- The page fetches `version.txt` on load, on tab focus, and every 30 minutes; if it differs from the running build it reloads once with `?v=<id>`. This is what beats the 10-minute HTML cache on GitHub Pages, which had been leaving his phone on an old build.
+- The build id is shown in the manager banner and on the login card, so you can always tell which build a phone is running.
+
+## Supabase
+- Project ref `fwsyhjtuippyvfoyvxen`, URL `https://fwsyhjtuippyvfoyvxen.supabase.co`, free tier.
+- The **publishable (anon) key is public**: it is served inside the page and also sits in `build.py`. Every table has RLS on and is revoked from `anon`; all reads and writes go through `security definer` RPCs.
+- Tables that matter:
+  - `team_codes(team_id, manager_hash, staff_hash)` — bcrypt hashes of the two shared codes.
+  - `team_state(team_id, data jsonb)` — one row per team: `employees[]`, `leaves[]`, `meta`. This is the whole app state.
+  - `team_photos(team_id, emp_id, data)` — base64 photos, shrunk on the phone before upload.
+  - `emp_codes(team_id, emp_id, code_hash, disabled)` — one bcrypt code per employee.
+- Team id: `room-service` (13 employees, ids `m1`…`m13`).
+- SQL, in order: `schema.sql`, `photos.sql`, `emp_codes.sql`, `geo_attendance.sql`. `pending_check.sql` is the monitor query.
+- RPCs: `app_status`, `app_setup`, `app_get` (returns state; filters to one employee when the code is a personal code), `app_patch` (manager-only for employees/meta; forces `empId` + `pending` on a personal code's leave), `app_emp_code` (manager sets/disables/deletes a personal code), `app_shared_code` (manager switch for the shared staff code), `app_att_geo` (location check-in), `app_photos`, `app_photo_set`.
+- Status keys inside `att[date]`: `present` = «شغل», `leave` = «إجازة», `off` = «راحة»; no key = «لسه». Legacy `absent`/`late` values are displayed as «لسه» and never counted as leave or work.
+- Location flag: `employees[].attSrc[date] = 'geo'` (location) or `'manual'` (a human tap). The manager's row shows «من الموقع» / «بالإيد» from it. `app_att_geo` accepts only today's date in Africa/Cairo, only when the day is unmarked and not إجازة/راحة, and a personal code can only mark itself.
+
+## What is still open
+- **2026 carry-over balances per employee** — waiting on his paper sheet. Set them with «تعديل الرصيد» on the employee card (the carry field). Until set, carry reads 0.
+- **Shared-code switch** — built and currently ON (الموظفين tab → «الكود المشترك للفريق»). Turn it off once every employee has a personal code.
+- **Personal codes** — built; none set on his team yet. Each employee: card → «كود الموظف» → 4+ digits → save.
+- Leave deduction and the owner-only work-days counter both start **1 Jan 2027**; before that the app records days but counts nothing.
+- Not built, if he asks: payroll/hours worked, night-shift allowances, exporting the roster, SMS/push notifications.
+
+## Secrets — what a new agent needs and where to get it
+- To change or deploy the app: **a GitHub credential with write access to `daftaralfariq/daftar-alfariq`**. Nothing else. The app itself needs no secret to build.
+- To read data outside the app (the leave monitor, ad-hoc SQL): a Supabase credential. Two options, both secrets:
+  - a Supabase **personal access token** for the project owner (management API, can run SQL), or
+  - a **team code** (the staff code is enough: `app_get` with the publishable key returns pending leaves).
+- Neither may travel through a chat message. Collect them through the vault, or have the owner put them in the agent's environment.
