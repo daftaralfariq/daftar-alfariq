@@ -387,6 +387,18 @@
 
     <!-- ATTENDANCE TAB -->
     <section id="tab-attendance" class="tab-panel hidden fade-in space-y-4">
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3 text-[11px] sm:text-xs text-indigo-900 leading-relaxed">
+        <span class="font-extrabold">حالة اليوم بتتحدد من هنا بس</span>
+        <span class="text-indigo-500 font-bold">·</span>
+        <span id="attTodayLabel" class="font-extrabold"></span>
+        <div class="mt-1">
+          دوس على حالة كل موظف في عمود «تحديث الحالة»:
+          <span class="font-extrabold">إجازة</span> بتنقص يوم من رصيد الـ21 ·
+          <span class="font-extrabold">راحة</span> يوم الراحة الأسبوعية، مش بتنقص ومش غياب ·
+          <span class="font-extrabold">غايب</span> منفصل عن الاتنين.
+          الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
+        </div>
+      </div>
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 flex-1">
           <div class="relative flex-1 min-w-[180px] max-w-xs">
@@ -401,6 +413,7 @@
             <option value="absent">غايب</option>
             <option value="leave">إجازة</option>
             <option value="none">لسه ما سجّلش</option>
+            <option value="off">راحة</option>
           </select>
         </div>
         <div class="flex items-center gap-2 manager-only">
@@ -681,7 +694,8 @@
           <span class="px-2 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200">ميني بار M-B</span>
           <span class="px-2 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">أفترنون A</span>
           <span class="px-2 py-1 rounded-lg bg-slate-800 text-white border border-slate-700">نايت N</span>
-          <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">إجازة</span>
+          <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">راحة OFF</span>
+          <span class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">إجازة سنوية V</span>
         </div>
       </div>
 
@@ -1484,7 +1498,8 @@
       minibar: { label: 'ميني بار M-B', cls: 'bg-teal-50 text-teal-700 border-teal-200' },
       evening: { label: 'أفترنون A',    cls: 'bg-purple-50 text-purple-700 border-purple-200' },
       night:   { label: 'نايت N',       cls: 'bg-slate-800 text-white border-slate-700' },
-      off:     { label: 'إجازة',        cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      off:     { label: 'راحة OFF',     cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      vacation:{ label: 'إجازة سنوية V', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
       none:    { label: '—',            cls: 'bg-slate-50 text-slate-300 border-slate-100' },
     };
     const STATUS_META = {
@@ -1493,6 +1508,7 @@
       absent:  { label: 'غايب',  badge: 'bg-rose-50 text-rose-700 border-rose-200',          dot: 'bg-rose-500' },
       leave:   { label: 'إجازة', badge: 'bg-sky-50 text-sky-700 border-sky-200',             dot: 'bg-sky-500' },
       none:    { label: 'لسه',   badge: 'bg-slate-100 text-slate-600 border-slate-200',       dot: 'bg-slate-400' },
+      off:     { label: 'راحة',  badge: 'bg-zinc-100 text-zinc-700 border-zinc-300',          dot: 'bg-zinc-500' },
     };
     const AVATAR_COLORS = [
       'bg-indigo-100 text-indigo-700',
@@ -1786,6 +1802,63 @@
       return parts.length >= 2 ? (parts[0][0] + parts[1][0]) : (parts[0] ? parts[0].slice(0, 2) : '؟');
     }
 
+    function todayIdx() { return (new Date().getDay() + 1) % 7; }
+
+    function scheduledToday(emp) {
+      return (emp.schedule && emp.schedule[todayIdx()]) || 'none';
+    }
+
+    // الحالة المعروضة: لو محدش سجّل حاجة والنهارده راحته حسب الجدول تبقى راحة، مش غياب
+    function isoDate(d) {
+      d = d || new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    // سجل الحضور: يوم -> حالة. ده المصدر الوحيد لحالة اليوم وللرصيد.
+    function attOf(emp) {
+      if (!emp.att || typeof emp.att !== 'object') emp.att = {};
+      return emp.att;
+    }
+
+    function setAtt(emp, status) {
+      const t = isoDate();
+      attOf(emp)[t] = status;
+      emp.status = status;
+      emp.statusDate = t;
+    }
+
+    // الجدول الأسبوعي مش داخل في الحساب خالص
+    function displayStatus(emp) {
+      const att = emp.att || {};
+      const t = isoDate();
+      if (att[t]) return att[t];
+      if (emp.status && emp.status !== 'none' && (!emp.statusDate || emp.statusDate === t)) return emp.status;
+      return 'none';
+    }
+
+    // أيام الإجازة السنوية المستخدمة: طلبات مقبولة + أيام معلّمة «إجازة» في الحضور، من غير تكرار
+    function annualDatesUsed(emp) {
+      const set = new Set();
+      const yearStr = String(new Date().getFullYear());
+      state.leaves.forEach(function (l) {
+        if (l.empId !== emp.id || l.status !== 'approved' || l.type !== LEAVE_ANNUAL) return;
+        const from = Math.max(Date.parse(l.from + 'T00:00:00Z'), yearStartMs());
+        const to = Math.min(Date.parse(l.to + 'T00:00:00Z'), yearEndMs());
+        if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return;
+        for (let ms = from; ms <= to; ms += 86400000) {
+          const idx = (new Date(ms).getUTCDay() + 1) % 7;
+          const sched = emp.schedule ? emp.schedule[idx] : null;
+          if (sched === 'off') continue;
+          set.add(new Date(ms).toISOString().slice(0, 10));
+        }
+      });
+      const att = emp.att || {};
+      Object.keys(att).forEach(function (date) {
+        if (att[date] === 'leave' && date.slice(0, 4) === yearStr) set.add(date);
+      });
+      return set;
+    }
+
     function getEmp(id) {
       return state.employees.find(e => e.id === id);
     }
@@ -1810,11 +1883,18 @@
     function yearStartMs() { return Date.parse(new Date().getFullYear() + '-01-01T00:00:00Z'); }
     function yearEndMs() { return Date.parse(new Date().getFullYear() + '-12-31T00:00:00Z'); }
 
-    function daysInYear(leave) {
+    function daysInYear(leave, emp) {
       const from = Math.max(Date.parse(leave.from + 'T00:00:00Z'), yearStartMs());
       const to = Math.min(Date.parse(leave.to + 'T00:00:00Z'), yearEndMs());
       if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return 0;
-      return Math.round((to - from) / 86400000) + 1;
+      let count = 0;
+      for (let ms = from; ms <= to; ms += 86400000) {
+        const idx = (new Date(ms).getUTCDay() + 1) % 7;
+        const sched = emp && emp.schedule ? emp.schedule[idx] : null;
+        if (sched === 'off') continue; // يوم الراحة الأسبوعية مش إجازة
+        count++;
+      }
+      return count;
     }
 
     function leaveSummary(empId) {
@@ -1822,7 +1902,7 @@
       let annualUsed = 0;
       state.leaves.forEach(function (l) {
         if (l.empId !== empId || l.status !== 'approved') return;
-        const d = daysInYear(l);
+        const d = daysInYear(l, getEmp(empId));
         if (!d) return;
         byType[l.type] = (byType[l.type] || 0) + d;
         if (l.type === LEAVE_ANNUAL) annualUsed += d;
@@ -1834,11 +1914,12 @@
       const ent = entitlementOf(emp);
       const carry = carryOf(emp);
       const sum = leaveSummary(emp.id);
+      const annualUsed = annualDatesUsed(emp).size;
       const base = ent + (carry === null ? 0 : carry);
       return {
         ent: ent, carry: carry, base: base,
-        annualUsed: sum.annualUsed, byType: sum.byType,
-        remaining: base - sum.annualUsed,
+        annualUsed: annualUsed, byType: sum.byType,
+        remaining: base - annualUsed,
         known: carry !== null
       };
     }
@@ -1866,9 +1947,9 @@
     }
 
     function leaveDaysLine(leave) {
-      const d = daysInYear(leave);
-      if (!d) return '';
       const emp = getEmp(leave.empId);
+      const d = daysInYear(leave, emp);
+      if (!d) return '';
       let txt = d + ' يوم';
       if (leave.type === LEAVE_ANNUAL && emp) {
         const b = balanceOf(emp);
@@ -1957,10 +2038,10 @@
 
     function renderKPIs() {
       const total = state.employees.length;
-      const present = state.employees.filter(e => e.status === 'present').length;
-      const late = state.employees.filter(e => e.status === 'late').length;
-      const absent = state.employees.filter(e => e.status === 'absent').length;
-      const leave = state.employees.filter(e => e.status === 'leave').length;
+      const present = state.employees.filter(e => displayStatus(e) === 'present').length;
+      const late = state.employees.filter(e => displayStatus(e) === 'late').length;
+      const absent = state.employees.filter(e => displayStatus(e) === 'absent').length;
+      const leave = state.employees.filter(e => displayStatus(e) === 'leave').length;
       const pending = state.leaves.filter(l => l.status === 'pending').length;
 
       document.getElementById('kpiTotal').textContent = total;
@@ -2029,7 +2110,7 @@
     function renderOverviewLists() {
       const teamEl = document.getElementById('overviewTeamList');
       teamEl.innerHTML = state.employees.map((emp, idx) => {
-        const meta = STATUS_META[emp.status] || STATUS_META.absent;
+        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.absent;
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
         return `
           <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
@@ -2071,7 +2152,7 @@
       const rows = state.employees.filter(emp => {
         if (q && !emp.name.toLowerCase().includes(q) && !emp.role.toLowerCase().includes(q)) return false;
         if (dept !== 'all' && emp.dept !== dept) return false;
-        if (st !== 'all' && emp.status !== st) return false;
+        if (st !== 'all' && displayStatus(emp) !== st) return false;
         return true;
       });
 
@@ -2083,14 +2164,14 @@
 
       tbody.innerHTML = rows.map(emp => {
         const idx = state.employees.findIndex(e => e.id === emp.id);
-        const meta = STATUS_META[emp.status] || STATUS_META.absent;
+        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.absent;
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
         const controls = isManager
           ? `
             <div class="flex flex-wrap items-center gap-1">
-              ${['present', 'late', 'absent', 'leave'].map(k => `
+              ${['present', 'late', 'absent', 'leave', 'off'].map(k => `
                 <button type="button" data-emp-id="${emp.id}" data-set-status="${k}"
-                  class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${emp.status === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">
+                  class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${displayStatus(emp) === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">
                   ${STATUS_META[k].label}
                 </button>
               `).join('')}
@@ -2227,7 +2308,7 @@
       const grid = document.getElementById('employeesGrid');
       grid.innerHTML = state.employees.map((emp, idx) => {
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-        const meta = STATUS_META[emp.status] || STATUS_META.absent;
+        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.absent;
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-start justify-between gap-2 mb-3">
@@ -2308,7 +2389,7 @@
       const headers = ['الاسم', 'الوظيفة', 'القسم', 'الحالة اليوم', 'وقت الحضور', 'رصيد الإجازة السنوية', 'سنوية مستخدمة', 'الموبايل'];
       const lines = [headers.join(',')];
       state.employees.forEach(e => {
-        const label = (STATUS_META[e.status] || {}).label || e.status;
+        const label = (STATUS_META[displayStatus(e)] || {}).label || displayStatus(e);
         const bal = balanceOf(e);
         lines.push([e.name, e.role, e.dept, label, e.checkIn || '', bal.known ? String(bal.remaining) : 'غير محدد', String(bal.annualUsed), e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       });
@@ -2345,11 +2426,17 @@
       if (statusBtn && state.role === 'manager') {
         const emp = getEmp(statusBtn.dataset.empId);
         if (emp) {
-          emp.status = statusBtn.dataset.setStatus;
-          emp.checkIn = (emp.status === 'present' || emp.status === 'late') ? getNowTime() : '—';
+          const st = statusBtn.dataset.setStatus;
+          setAtt(emp, st);
+          emp.checkIn = (st === 'present' || st === 'late') ? getNowTime() : '—';
           saveState();
           renderAll();
-          showToast(`تم تحديث حالة ${emp.name} إلى ${STATUS_META[emp.status].label}`);
+          let msg = `تم تحديث حالة ${emp.name} إلى ${STATUS_META[st].label}`;
+          if (st === 'leave') {
+            const b = balanceOf(emp);
+            if (b.known && b.remaining < 0) msg += ' — تحذير: الرصيد خلص';
+          }
+          showToast(msg);
         }
         return;
       }
@@ -2377,7 +2464,7 @@
         if (emp) {
           emp.schedule[currentShiftEdit.dayIdx] = pickShift.dataset.pickShift;
           saveState();
-          renderSchedule();
+          renderAll();
           showToast(`تم تحديث شيفت ${emp.name}`);
         }
         closeModal('shiftModal');
@@ -2393,7 +2480,7 @@
             const empBal = getEmp(leave.empId);
             if (empBal) {
               const b = balanceOf(empBal);
-              const d = daysInYear(leave);
+              const d = daysInYear(leave, empBal);
               if (b.known && d > b.remaining) {
                 const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + empBal.name + ' ' + b.remaining + ' يوم بس.\nتحب توافق برضه؟');
                 if (!go) return;
@@ -2404,9 +2491,9 @@
           if (leave.status === 'approved') {
             const emp = getEmp(leave.empId);
             if (emp) {
-              const todayISO = new Date().toISOString().slice(0, 10);
+              const todayISO = isoDate();
               if (leave.from <= todayISO && leave.to >= todayISO) {
-                emp.status = 'leave';
+                setAtt(emp, 'leave');
                 emp.checkIn = '—';
               }
             }
@@ -2457,8 +2544,9 @@
       if (state.role !== 'manager') return;
       const now = getNowTime();
       state.employees.forEach(e => {
-        if (e.status !== 'leave') {
-          e.status = 'present';
+        const cur = displayStatus(e);
+        if (cur !== 'leave' && cur !== 'off') {
+          setAtt(e, 'present');
           e.checkIn = now;
         }
       });
@@ -2528,6 +2616,8 @@
     document.getElementById('leaveEndDate').value = todayStr;
     try {
       document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const attLbl = document.getElementById('attTodayLabel');
+      if (attLbl) attLbl.textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
     } catch (e) {}
 
     // ====== شاشة الدخول ======
