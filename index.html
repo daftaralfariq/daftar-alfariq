@@ -1522,21 +1522,19 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-1835';
+    const BUILD_ID = '20261227-1903';
 
-    // لو في نسخة أحدث على السيرفر نعمل ريلود مرة واحدة، عشان نسخة قديمة ما تعلقش على الموبايل
+    // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     (function checkFreshBuild() {
       try {
-        const tried = sessionStorage.getItem('build_tried');
-        if (tried === BUILD_ID) return;
-        fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' })
-          .then(function (r) { return r.text(); })
+        fetch('version.txt?_=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
           .then(function (t) {
-            const m = t.match(/BUILD_ID = '([^']+)'/);
-            if (m && m[1] && m[1] !== BUILD_ID) {
-              sessionStorage.setItem('build_tried', BUILD_ID);
-              location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
-            }
+            const latest = (t || '').trim();
+            if (!latest || latest === BUILD_ID) return;
+            if (sessionStorage.getItem('build_tried') === latest) return;
+            sessionStorage.setItem('build_tried', latest);
+            location.replace(location.pathname + '?v=' + encodeURIComponent(latest));
           })
           .catch(function () {});
       } catch (e) {}
