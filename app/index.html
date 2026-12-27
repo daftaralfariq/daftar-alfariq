@@ -1523,7 +1523,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2251';
+    const BUILD_ID = '20261227-2254';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -3088,6 +3088,12 @@
           renderAll();
           showToast(leave.status === 'approved' ? 'تمت الموافقة على طلب الإجازة' : 'تم رفض طلب الإجازة');
         }
+        return;
+      }
+
+      const codeBtn = e.target.closest('[data-emp-code]');
+      if (codeBtn && state.role === 'manager') {
+        openEmpCode(codeBtn.dataset.empCode);
         return;
       }
 
