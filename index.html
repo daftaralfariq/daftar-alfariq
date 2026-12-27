@@ -120,6 +120,10 @@
             موظف
           </button>
         </div>
+        <button id="logoutBtn" type="button" title="تغيير الكود / خروج" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-500 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
+          <span class="hidden sm:inline">تغيير الكود</span>
+        </button>
         <button id="exportCsvBtn" type="button" title="تصدير الحضور CSV" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
           <span>تصدير</span>
@@ -2495,6 +2499,24 @@
         showAuth('مفيش اتصال بالنت. جرّب تاني بعد شوية.');
       }
     });
+
+    function logout() {
+      if (!confirm('هتقفل الجلسة على الجهاز ده، وهتحتاج تدخل الكود تاني عشان تدخل. تكمل؟')) return;
+      sessionCode = '';
+      sessionRole = 'staff';
+      localStorage.removeItem(CODE_KEY);
+      if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+      state = getDefaultState();
+      serverSnapshot = { employees: [], leaves: [] };
+      lastUpdatedAt = null;
+      const codeInput = document.getElementById('loginCode');
+      if (codeInput) codeInput.value = '';
+      showAuth('');
+      boot();
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', logout);
 
     document.getElementById('balSaveBtn').addEventListener('click', function () {
       if (state.role !== 'manager' || !currentBalanceEmp) return;
