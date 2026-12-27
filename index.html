@@ -1688,6 +1688,7 @@
           const fresh = buildState(res.data);
           state.employees = fresh.employees;
           state.leaves = fresh.leaves;
+          applyOrder();
           takeSnapshot();
           renderAll();
           if (!silent) showToast('تم تحديث البيانات من السيرفر');
@@ -1738,6 +1739,7 @@
       localStorage.setItem(CODE_KEY, code);
       const data = res.data || {};
       state = buildState(data);
+      applyOrder();
       if (Array.isArray(data.employees)) {
         takeSnapshot();
       } else {
@@ -2318,6 +2320,38 @@
       container.innerHTML = filtered.map(renderLeaveCardHTML).join('');
     }
 
+    // ترتيب الموظفين: ord لكل واحد، والأقدم/الافتراضي هو ترتيب القائمة الحالي
+    function applyOrder() {
+      let maxOrd = -1;
+      state.employees.forEach(function (e) {
+        if (typeof e.ord === 'number' && Number.isFinite(e.ord)) maxOrd = Math.max(maxOrd, e.ord);
+      });
+      state.employees.forEach(function (e) {
+        if (typeof e.ord !== 'number' || !Number.isFinite(e.ord)) { maxOrd += 1; e.ord = maxOrd; }
+      });
+      state.employees.sort(function (a, b) { return a.ord - b.ord; });
+    }
+
+    function moveEmp(empId, dir) {
+      const list = state.employees;
+      const i = list.findIndex(function (e) { return e.id === empId; });
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= list.length) return;
+      list.forEach(function (e, k) {
+        if (typeof e.ord !== 'number' || !Number.isFinite(e.ord)) e.ord = k;
+      });
+      const t = list[i].ord;
+      list[i].ord = list[j].ord;
+      list[j].ord = t;
+      const moved = list[i];
+      applyOrder();
+      // نبعت ترتيب الكل: اللي ملهوش ord على السيرفر كان هاياخد رقم جديد بعد الريلود ويلخبط الترتيب
+      serverSnapshot.employees = [];
+      saveState();
+      renderAll();
+      showToast('تم نقل ' + moved.name + (dir < 0 ? ' لأعلى' : ' لأسفل'));
+    }
+
     function renderEmployees() {
       const isManager = state.role === 'manager';
       const grid = document.getElementById('employeesGrid');
@@ -2349,7 +2383,7 @@
             <div class="text-[11px] text-slate-500 mb-2">${balanceDetailText(emp)}</div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
               <span class="text-slate-500 font-semibold dir-ltr">${emp.phone || 'بدون رقم'}</span>
-              ${isManager ? `<span class="flex items-center gap-2.5 shrink-0"><button type="button" data-edit-emp="${emp.id}" class="text-slate-700 hover:text-slate-900 font-bold text-[11px]">تعديل</button><button type="button" data-edit-balance="${emp.id}" class="text-indigo-600 hover:text-indigo-800 font-bold text-[11px]">تعديل الرصيد</button><button type="button" data-delete-emp="${emp.id}" class="text-rose-500 hover:text-rose-700 font-bold text-[11px]">حذف</button></span>` : ''}
+              ${isManager ? `<span class="flex items-center gap-2 shrink-0"><span class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0"><button type="button" data-move-emp="${emp.id}" data-move-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="نقل لأعلى" title="نقل لأعلى" class="px-1.5 py-1.5 text-slate-600 hover:bg-slate-200 disabled:opacity-25 disabled:cursor-default"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button><button type="button" data-move-emp="${emp.id}" data-move-dir="1" ${idx === state.employees.length - 1 ? 'disabled' : ''} aria-label="نقل لأسفل" title="نقل لأسفل" class="px-1.5 py-1.5 text-slate-600 hover:bg-slate-200 disabled:opacity-25 disabled:cursor-default border-r border-slate-200"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></span><button type="button" data-edit-emp="${emp.id}" class="text-slate-700 hover:text-slate-900 font-bold text-[11px]">تعديل</button><button type="button" data-edit-balance="${emp.id}" class="text-indigo-600 hover:text-indigo-800 font-bold text-[11px]">تعديل الرصيد</button><button type="button" data-delete-emp="${emp.id}" class="text-rose-500 hover:text-rose-700 font-bold text-[11px]">حذف</button></span>` : ''}
             </div>
           </div>
         `;
@@ -2524,6 +2558,12 @@
         return;
       }
 
+      const moveBtn = e.target.closest('[data-move-emp]');
+      if (moveBtn && state.role === 'manager') {
+        moveEmp(moveBtn.dataset.moveEmp, Number(moveBtn.dataset.moveDir));
+        return;
+      }
+
       const editEmp = e.target.closest('[data-edit-emp]');
       if (editEmp && state.role === 'manager') {
         openEmpEdit(editEmp.dataset.editEmp);
@@ -2624,6 +2664,7 @@
       });
       e.target.reset();
       closeModal('empModal');
+      applyOrder();
       saveState();
       renderAll();
       showToast(`تمت إضافة ${name} بنجاح`);
