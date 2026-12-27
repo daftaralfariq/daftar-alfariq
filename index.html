@@ -1522,11 +1522,17 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-1903';
+    const BUILD_ID = '20261227-1904';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
-    (function checkFreshBuild() {
+    function checkFreshBuild() {
       try {
+        // ما نعملش ريلود وفيه نافذة مفتوحة عشان ما نضيّعش كتابة
+        const open = ['shiftModal', 'leaveModal', 'empModal', 'empEditModal', 'balanceModal'].some(function (id) {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+        if (open) return;
         fetch('version.txt?_=' + Date.now(), { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.text() : ''; })
           .then(function (t) {
@@ -1538,7 +1544,10 @@
           })
           .catch(function () {});
       } catch (e) {}
-    })();
+    }
+    checkFreshBuild();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkFreshBuild(); });
+    setInterval(checkFreshBuild, 30 * 60 * 1000);
 
     document.addEventListener('DOMContentLoaded', function () {
       const el = document.getElementById('buildStamp');
