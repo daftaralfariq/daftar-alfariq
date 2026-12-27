@@ -393,11 +393,12 @@
         <span id="attTodayLabel" class="font-extrabold"></span>
         <div class="mt-1">
           دوس على حالة كل موظف في عمود «تحديث الحالة»:
-          <span class="font-extrabold">إجازة</span> بتنقص يوم من رصيد الـ21 ·
-          <span class="font-extrabold">راحة</span> يوم الراحة الأسبوعية، مش بتنقص ومش غياب ·
+          <span class="font-extrabold">إجازة</span> ·
+          <span class="font-extrabold">راحة</span> يوم الراحة الأسبوعية، مش غياب ·
           <span class="font-extrabold">غايب</span> منفصل عن الاتنين.
           الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
         </div>
+        <div id="leaveStartNote" class="mt-1.5 font-extrabold"></div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 flex-1">
@@ -1854,7 +1855,7 @@
       });
       const att = emp.att || {};
       Object.keys(att).forEach(function (date) {
-        if (att[date] === 'leave' && date.slice(0, 4) === yearStr) set.add(date);
+        if (att[date] === 'leave' && date >= LEAVE_COUNT_START && date.slice(0, 4) === yearStr) set.add(date);
       });
       return set;
     }
@@ -1874,13 +1875,16 @@
       return Number.isFinite(v) && v >= 0 ? v : DEFAULT_ENTITLEMENT;
     }
 
+    // المرحّل بيبدأ صفر ويتحدد بعدين من غير ما يلخبط أي يوم متسجل
     function carryOf(emp) {
-      if (emp.carry === null || emp.carry === undefined || emp.carry === '') return null;
+      if (emp.carry === null || emp.carry === undefined || emp.carry === '') return 0;
       const v = Number(emp.carry);
-      return Number.isFinite(v) ? v : null;
+      return Number.isFinite(v) ? v : 0;
     }
 
-    function yearStartMs() { return Date.parse(new Date().getFullYear() + '-01-01T00:00:00Z'); }
+    const LEAVE_COUNT_START = '2027-01-01';
+    function leavesCounted() { return isoDate() >= LEAVE_COUNT_START; }
+    function yearStartMs() { return Math.max(Date.parse(new Date().getFullYear() + '-01-01T00:00:00Z'), Date.parse(LEAVE_COUNT_START + 'T00:00:00Z')); }
     function yearEndMs() { return Date.parse(new Date().getFullYear() + '-12-31T00:00:00Z'); }
 
     function daysInYear(leave, emp) {
@@ -1915,17 +1919,23 @@
       const carry = carryOf(emp);
       const sum = leaveSummary(emp.id);
       const annualUsed = annualDatesUsed(emp).size;
-      const base = ent + (carry === null ? 0 : carry);
+      const base = ent + carry;
       return {
         ent: ent, carry: carry, base: base,
         annualUsed: annualUsed, byType: sum.byType,
         remaining: base - annualUsed,
-        known: carry !== null
+        known: true,
+        started: leavesCounted()
       };
     }
 
     function balanceCellHTML(emp, compact) {
       const b = balanceOf(emp);
+      if (!b.started) {
+        return '<span class="inline-flex flex-col leading-tight">'
+          + '<span class="font-extrabold text-indigo-700">يبدأ 1 يناير</span>'
+          + '<span class="text-[10px] font-bold text-slate-500">' + b.base + ' يوم · مفيش خصم قبل كده</span></span>';
+      }
       if (!b.known) {
         return '<span class="inline-flex flex-col leading-tight"><span class="font-extrabold text-slate-400">لسه</span>'
           + '<span class="text-[10px] font-bold text-amber-600">الرصيد الافتتاحي مش متحدد</span></span>';
@@ -1938,6 +1948,10 @@
 
     function balanceDetailText(emp) {
       const b = balanceOf(emp);
+      if (!b.started) {
+        return 'الخصم بيبدأ 1 يناير 2027 · ' + b.ent + ' يوم'
+          + (b.carry ? ' + مرحّل ' + b.carry : ' + مرحّل 0');
+      }
       const parts = ['سنوية مستخدمة ' + b.annualUsed + ' من ' + b.base];
       ['عارضة', 'مرضية', 'بدون أجر'].forEach(function (t) {
         if (b.byType[t]) parts.push(t + ' ' + b.byType[t]);
@@ -1948,6 +1962,7 @@
 
     function leaveDaysLine(leave) {
       const emp = getEmp(leave.empId);
+      if (!leavesCounted()) return 'مفيش خصم قبل 1 يناير 2027';
       const d = daysInYear(leave, emp);
       if (!d) return '';
       let txt = d + ' يوم';
@@ -2433,8 +2448,12 @@
           renderAll();
           let msg = `تم تحديث حالة ${emp.name} إلى ${STATUS_META[st].label}`;
           if (st === 'leave') {
-            const b = balanceOf(emp);
-            if (b.known && b.remaining < 0) msg += ' — تحذير: الرصيد خلص';
+            if (!leavesCounted()) {
+              msg += ' — مفيش خصم قبل 1 يناير 2027';
+            } else {
+              const b = balanceOf(emp);
+              if (b.known && b.remaining < 0) msg += ' — تحذير: الرصيد خلص';
+            }
           }
           showToast(msg);
         }
@@ -2481,7 +2500,7 @@
             if (empBal) {
               const b = balanceOf(empBal);
               const d = daysInYear(leave, empBal);
-              if (b.known && d > b.remaining) {
+              if (b.started && b.known && d > b.remaining) {
                 const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + empBal.name + ' ' + b.remaining + ' يوم بس.\nتحب توافق برضه؟');
                 if (!go) return;
               }
@@ -2618,6 +2637,16 @@
       document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
       const attLbl = document.getElementById('attTodayLabel');
       if (attLbl) attLbl.textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+      const startNote = document.getElementById('leaveStartNote');
+      if (startNote) {
+        if (leavesCounted()) {
+          startNote.className = 'mt-1.5 font-extrabold text-emerald-700';
+          startNote.textContent = 'من 1 يناير 2027: كل يوم إجازة بينقص يوم من الرصيد.';
+        } else {
+          startNote.className = 'mt-1.5 font-extrabold text-rose-700';
+          startNote.textContent = 'قبل 1 يناير 2027 مفيش خصم إجازات خالص: علّامة «إجازة» بتتسجل بس ومش بتنقص من الرصيد. العد والخصم يبدأ 1 يناير 2027.';
+        }
+      }
     } catch (e) {}
 
     // ====== شاشة الدخول ======
