@@ -146,3 +146,11 @@ His 27 Dec 2026 - 2 Jan 2027 rota image is loaded as the current week.
 - `app_att_geo()` for role `emp` refuses any `p_emp` other than his own.
 - Manager RPCs: `app_emp_code(team, manager_code, emp, new_code, disabled)` (null/null = delete) and `app_shared_code(team, manager_code, on)`.
 - Client: `sessionEmp` from `app_get.emp_id`; employees tab hidden for personal codes; leave form and location box use the session employee with no picker; manager gets «كود الموظف» on each card and a «الكود المشترك» switch in the employees tab.
+
+## 28 Dec 2026 — حماية الأكواد: قفل بعد محاولات غلط + 6 أرقام للأكواد الشخصية
+- **اللي كان:** مفيش أي rate limit ولا قفل. `_role_for`/`_emp_for` كانوا بيعملوا bcrypt compare وخلاص، و`app_emp_code` كان بيقبل 4 أرقام. (اتأكد من الكود الحي قبل التعديل.)
+- **جديد: `auth_security.sql`** (يتطبق بعد schema/photos/emp_codes/geo_attendance): جدول `auth_throttle(team_id, fails, window_start, locked_until)`، دالة `_locked(team)`، و`_role_for` بقى بيعد المحاولات الغلط: **5 محاولات غلط في 10 دقايق = قفل الفريق دقيقتين**. وقت القفل كل الـ RPCs بترجع `error: 'locked'` (حتى كود المدير)، وأي كود صح بيصفّر العداد.
+- **أكواد الموظفين:** `app_emp_code` بقى يطلب **6 أرقام على الأقل وأرقام بس** (`code_short`, `code_digits`)، وبيسجل `code_len`. الأكواد القديمة (4 أو 5 أرقام) لسه شغالة زي ما هي، وطولها بيتسجل أول مرة حد يدخل بيها. كارت الموظف عند المدير بيعلم الكود القصير بلون برتقالي («قصير، يفضل تغييره لـ 6 أرقام»)، ومودال الكود بيوري عدد الأرقام.
+- **الواجهة:** رسالة `LOCK_MSG` في الدخول والـ patch وحضور الموقع، والبول كل 10 ثواني بقى بيوقف ويرجّع شاشة الدخول لو الكود بقى غلط (بدل ما يفضل يسأل بكود ميت ويعمل قفل للفريق).
+- **التحقق:** فريق تجريبي `zz-auth-test` على عرض 400 px (اتمسح بعدها): المحاولة الخامسة بتقفل، المدير كمان بيتقفل، حفظ كود 5 أرقام بيترفض برسالة، الكارت بيوري «قصير» بلون برتقالي، المودال بيوري «4 أرقام»، ورسالة القفل على كارت الدخول. فريق `room-service` الحقيقي ما اتلمسش.
+- **لسه مفتوح:** كود الفريق وكود المدير لسه الحد الأدنى بتاعهم 4 أرقام (اتظبطوا يوم 26 ديسمبر)؛ تغييرهم يحتاج ميمو يدخل الأكواد الجديدة ويوزع كود الفريق تاني.

@@ -27,7 +27,7 @@
   - `team_photos(team_id, emp_id, data)` — base64 photos, shrunk on the phone before upload.
   - `emp_codes(team_id, emp_id, code_hash, disabled)` — one bcrypt code per employee.
 - Team id: `room-service` (13 employees, ids `m1`…`m13`).
-- SQL, in order: `schema.sql`, `photos.sql`, `emp_codes.sql`, `geo_attendance.sql`. `pending_check.sql` is the monitor query.
+- SQL, in order: `schema.sql`, `photos.sql`, `emp_codes.sql`, `geo_attendance.sql`, `auth_security.sql` (code lockout + 6-digit personal codes, 28 Dec). `pending_check.sql` is the monitor query.
 - RPCs: `app_status`, `app_setup`, `app_get` (returns state; filters to one employee when the code is a personal code), `app_patch` (manager-only for employees/meta; forces `empId` + `pending` on a personal code's leave), `app_emp_code` (manager sets/disables/deletes a personal code), `app_shared_code` (manager switch for the shared staff code), `app_att_geo` (location check-in), `app_photos`, `app_photo_set`.
 - Status keys inside `att[date]`: `present` = «شغل», `leave` = «إجازة», `off` = «راحة»; no key = «لسه». Legacy `absent`/`late` values are displayed as «لسه» and never counted as leave or work.
 - Location flag: `employees[].attSrc[date] = 'geo'` (location) or `'manual'` (a human tap). The manager's row shows «من الموقع» / «بالإيد» from it. `app_att_geo` accepts only today's date in Africa/Cairo, only when the day is unmarked and not إجازة/راحة, and a personal code can only mark itself.
@@ -51,6 +51,7 @@
 - Working clone: `/workspace/daftar-alfariq` (workspace box). Local secrets, both mode 600 and gitignored, never in a chat:
   - `.sb_gh` — GitHub fine-grained PAT, contents read+write on `daftaralfariq/daftar-alfariq` only, expires 27 Mar 2027. Push with:
     `git -c credential.helper='!f() { echo username=daftaralfariq; echo password=$(cat /workspace/daftar-alfariq/.sb_gh); }; f' push origin main`
+  - `.sb_pat_rw` — Supabase scoped PAT, **write** (project `room-service-team`, full access to that one project, 90 days, expires 27 Mar 2027). Use it for DDL/migrations through `POST /v1/projects/<ref>/database/query`.
   - `.sb_pat` — Supabase scoped PAT (project `room-service-team`, read-only, 90 days, expires 27 Mar 2027). Read-only SQL:
     `curl -s -X POST "https://api.supabase.com/v1/projects/fwsyhjtuippyvfoyvxen/database/query/read-only" -H "Authorization: Bearer $(cat .sb_pat)" -H "Content-Type: application/json" -d '{"query":"..."}'`
     (the old `instinct-setup` account token still exists until 3 Jan 2027; delete it once the new one is proven).

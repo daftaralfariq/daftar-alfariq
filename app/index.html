@@ -1314,7 +1314,7 @@
         <button type="button" data-close-modal="empCodeModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
       </div>
       <div id="empCodeWho" class="text-xs font-bold text-slate-700 mb-2">—</div>
-      <input id="empCodeInput" type="text" inputmode="numeric" placeholder="كود من 4 أرقام على الأقل" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-center text-base font-extrabold tracking-widest mb-2">
+      <input id="empCodeInput" type="text" inputmode="numeric" placeholder="كود من 6 أرقام على الأقل" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-center text-base font-extrabold tracking-widest mb-2">
       <div id="empCodeState" class="text-[11px] font-bold text-slate-500 mb-3">—</div>
       <div class="flex flex-wrap gap-2">
         <button type="button" id="empCodeSave" class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">حفظ الكود</button>
@@ -1523,7 +1523,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261227-2320';
+    const BUILD_ID = '20261228-0031';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1719,6 +1719,7 @@
         if (!res || res.ok !== true) {
           if (res && res.error === 'forbidden') showToast('التعديل ده للمدير بس');
           else if (res && res.error === 'bad_code') showToast('الكود اتغير — سجّل الدخول تاني');
+          else if (res && res.error === 'locked') showToast(LOCK_MSG);
           else showToast('التعديل ما اتحفظش على السيرفر');
           return;
         }
@@ -1745,7 +1746,11 @@
       if (!sessionCode) return;
       try {
         const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: sessionCode });
-        if (!res || res.ok !== true) return;
+        if (!res || res.ok !== true) {
+          // الكود بقى غلط (اتغير أو الكود الشخصي اتوقف): نوقف السؤال ونرجّع شاشة الدخول
+          if (res && res.error === 'bad_code') logout('الكود مش صح — ادخل الكود تاني.');
+          return;
+        }
         if (res.updated_at && res.updated_at !== lastUpdatedAt) {
           lastUpdatedAt = res.updated_at;
           const fresh = buildState(res.data);
@@ -1855,7 +1860,7 @@
         const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: saved });
         if (res && res.ok === true) { await enterApp(saved, res); return; }
         localStorage.removeItem(CODE_KEY);
-        showAuth('الكود مش صح — جرّب تاني');
+        showAuth(res && res.error === 'locked' ? LOCK_MSG : 'الكود مش صح — جرّب تاني');
       } catch (e) {
         showAuth('مفيش اتصال بالنت. جرّب تاني بعد شوية.');
       }
@@ -2071,6 +2076,8 @@
             renderAll();
             const lbl = (STATUS_META[r.status] || {}).label || 'حالة';
             geoSetLine('النهارده متسجل «' + lbl + '» ومش هيتغير من الموقع.');
+          } else if (r && r.error === 'locked') {
+            geoSetLine('محاولات غلط كتير على الكود — استنى دقيقتين وجرّب تاني.');
           } else {
             geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');
           }
@@ -2299,11 +2306,14 @@
     }
 
     let codeEmpId = null;
+    const LOCK_MSG = 'محاولات غلط كتير على الكود — استنى دقيقتين وجرّب تاني';
     function empCodeInfo(id) { return (state.empCodes || {})[id] || null; }
     function empCodeLabel(id) {
       const c = empCodeInfo(id);
       if (!c) return 'مفيش كود شخصي';
-      return c.disabled ? 'الكود موقوف' : 'كود شخصي شغال';
+      if (c.disabled) return 'الكود موقوف';
+      if (c.len && c.len < 6) return 'كود شخصي شغال — قصير، يفضّل تغييره لـ 6 أرقام';
+      return 'كود شخصي شغال';
     }
     function openEmpCode(id) {
       codeEmpId = id;
@@ -2311,7 +2321,7 @@
       document.getElementById('empCodeWho').textContent = emp ? emp.name : id;
       document.getElementById('empCodeInput').value = '';
       const c = empCodeInfo(id);
-      document.getElementById('empCodeState').textContent = c ? (c.disabled ? 'الكود متسجل وموقوف دلوقتي' : 'الكود متسجل وشغال') : 'مفيش كود شخصي لسه';
+      document.getElementById('empCodeState').textContent = c ? ((c.disabled ? 'الكود متسجل وموقوف دلوقتي' : 'الكود متسجل وشغال') + (c.len ? ' — ' + c.len + ' أرقام' : '')) : 'مفيش كود شخصي لسه';
       document.getElementById('empCodeToggle').textContent = (c && !c.disabled) ? 'إيقاف الكود' : 'تشغيل الكود';
       openModal('empCodeModal');
     }
@@ -2329,7 +2339,11 @@
       if (!codeEmpId) return false;
       try {
         const r = await apiRpc('app_emp_code', { p_team: TEAM_ID, p_code: sessionCode, p_emp: codeEmpId, p_new_code: newCode, p_disabled: disabled });
-        if (!r || r.ok !== true) { showToast('مش عارف أحفظ الكود'); return false; }
+        if (!r || r.ok !== true) {
+          const e = r && r.error;
+          showToast(e === 'code_short' ? 'الكود لازم 6 أرقام على الأقل' : e === 'code_digits' ? 'الكود أرقام بس' : e === 'locked' ? LOCK_MSG : 'مش عارف أحفظ الكود');
+          return false;
+        }
         await refreshCodes();
         return true;
       } catch (e) { showToast('مفيش نت — جرّب تاني'); return false; }
@@ -2850,7 +2864,7 @@
               </div>` : ''}
             </div>
             <div class="text-[11px] text-slate-500 mb-2">${balanceDetailText(emp)}</div>
-            ${isManager ? `<div class="text-[10px] font-bold mb-1 ${empCodeInfo(emp.id) ? (empCodeInfo(emp.id).disabled ? 'text-rose-600' : 'text-emerald-700') : 'text-slate-400'}">${empCodeLabel(emp.id)}</div>` : ''}
+            ${isManager ? `<div class="text-[10px] font-bold mb-1 ${empCodeInfo(emp.id) ? (empCodeInfo(emp.id).disabled ? 'text-rose-600' : (empCodeInfo(emp.id).len && empCodeInfo(emp.id).len < 6 ? 'text-amber-600' : 'text-emerald-700')) : 'text-slate-400'}">${empCodeLabel(emp.id)}</div>` : ''}
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
               <span class="text-slate-500 font-semibold dir-ltr">${emp.phone || 'بدون رقم'}</span>
               ${isManager ? `<span class="flex items-center gap-2 shrink-0"><span class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0"><button type="button" data-move-emp="${emp.id}" data-move-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="نقل لأعلى" title="نقل لأعلى" class="px-1.5 py-1.5 text-slate-600 hover:bg-slate-200 disabled:opacity-25 disabled:cursor-default"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button><button type="button" data-move-emp="${emp.id}" data-move-dir="1" ${idx === state.employees.length - 1 ? 'disabled' : ''} aria-label="نقل لأسفل" title="نقل لأسفل" class="px-1.5 py-1.5 text-slate-600 hover:bg-slate-200 disabled:opacity-25 disabled:cursor-default border-r border-slate-200"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></span><button type="button" data-edit-emp="${emp.id}" class="text-slate-700 hover:text-slate-900 font-bold text-[11px]">تعديل</button><button type="button" data-emp-code="${emp.id}" class="text-emerald-700 hover:text-emerald-900 font-bold text-[11px]">كود الموظف</button><button type="button" data-edit-balance="${emp.id}" class="text-indigo-600 hover:text-indigo-800 font-bold text-[11px]">تعديل الرصيد</button><button type="button" data-delete-emp="${emp.id}" class="text-rose-500 hover:text-rose-700 font-bold text-[11px]">حذف</button></span>` : ''}
@@ -2961,7 +2975,8 @@
     });
     document.getElementById('empCodeSave').addEventListener('click', async function () {
       const v = document.getElementById('empCodeInput').value.trim();
-      if (v.length < 4) { showToast('الكود لازم 4 أرقام على الأقل'); return; }
+      if (!/^[0-9]+$/.test(v)) { showToast('الكود أرقام بس'); return; }
+      if (v.length < 6) { showToast('الكود لازم 6 أرقام على الأقل'); return; }
       if (await setEmpCode(v, false)) { showToast('تم حفظ الكود'); closeModal('empCodeModal'); }
     });
     document.getElementById('empCodeToggle').addEventListener('click', async function () {
@@ -3242,7 +3257,7 @@
       if (!code) { showAuth('اكتب الكود الأول'); return; }
       try {
         const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: code });
-        if (!res || res.ok !== true) { showAuth('الكود مش صح — جرّب تاني'); return; }
+        if (!res || res.ok !== true) { showAuth(res && res.error === 'locked' ? LOCK_MSG : 'الكود مش صح — جرّب تاني'); return; }
         document.getElementById('loginCode').value = '';
         await enterApp(code, res);
         showToast('أهلاً بيك 👋');
@@ -3272,7 +3287,7 @@
       }
     });
 
-    function logout() {
+    function logout(msg) {
       sessionCode = '';
       sessionRole = 'staff';
       sessionEmp = '';
@@ -3284,10 +3299,10 @@
       lastUpdatedAt = null;
       const codeInput = document.getElementById('loginCode');
       if (codeInput) codeInput.value = '';
-      showAuth('اتقفلت الجلسة على الجهاز ده — ادخل الكود تاني.');
+      showAuth(msg || 'اتقفلت الجلسة على الجهاز ده — ادخل الكود تاني.');
     }
 
-    document.getElementById('logoutBtn').addEventListener('click', logout);
+    document.getElementById('logoutBtn').addEventListener('click', function () { logout(); });
 
     const photoInputEl = document.getElementById('editPhotoInput');
     if (photoInputEl) {

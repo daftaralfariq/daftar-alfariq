@@ -2603,6 +2603,73 @@ rep("""        <span id="roleNoticeText"><strong>وضع المدير مفعّل:
 """        <span id="roleNoticeText"><strong>وضع المدير مفعّل:</strong> يمكنك تعديل الحضور، تغيير الجدول الأسبوعي، إضافة موظفين، والموافقة على طلبات الإجازات.</span>
         <span id="buildStampTop" class="shrink-0 px-2 py-0.5 rounded-md bg-white/70 border border-indigo-200 text-[10px] font-bold text-indigo-700 dir-ltr">—</span>""", 'header build badge')
 
+# ---- 28 Dec: حماية الأكواد (قفل بعد محاولات غلط + 6 أرقام للأكواد الشخصية) ----
+rep("""        localStorage.removeItem(CODE_KEY);
+        showAuth('الكود مش صح — جرّب تاني');""",
+"""        localStorage.removeItem(CODE_KEY);
+        showAuth(res && res.error === 'locked' ? LOCK_MSG : 'الكود مش صح — جرّب تاني');""", 'boot: locked message')
+
+rep("""        if (!res || res.ok !== true) { showAuth('الكود مش صح — جرّب تاني'); return; }""",
+"""        if (!res || res.ok !== true) { showAuth(res && res.error === 'locked' ? LOCK_MSG : 'الكود مش صح — جرّب تاني'); return; }""", 'login: locked message')
+
+rep("""        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: sessionCode });
+        if (!res || res.ok !== true) return;""",
+"""        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: sessionCode });
+        if (!res || res.ok !== true) {
+          // الكود بقى غلط (اتغير أو الكود الشخصي اتوقف): نوقف السؤال ونرجّع شاشة الدخول
+          if (res && res.error === 'bad_code') logout('الكود مش صح — ادخل الكود تاني.');
+          return;
+        }""", 'poll: stop on bad_code')
+
+rep("""          else if (res && res.error === 'bad_code') showToast('الكود اتغير — سجّل الدخول تاني');""",
+"""          else if (res && res.error === 'bad_code') showToast('الكود اتغير — سجّل الدخول تاني');
+          else if (res && res.error === 'locked') showToast(LOCK_MSG);""", 'patch: locked toast')
+
+rep("""    function logout() {""", """    function logout(msg) {""", 'logout: message arg')
+
+rep("""      showAuth('اتقفلت الجلسة على الجهاز ده — ادخل الكود تاني.');""",
+"""      showAuth(msg || 'اتقفلت الجلسة على الجهاز ده — ادخل الكود تاني.');""", 'logout: custom message')
+
+rep("""    document.getElementById('logoutBtn').addEventListener('click', logout);""",
+"""    document.getElementById('logoutBtn').addEventListener('click', function () { logout(); });""", 'logout: no event arg')
+
+rep("""    let codeEmpId = null;""",
+"""    let codeEmpId = null;
+    const LOCK_MSG = 'محاولات غلط كتير على الكود — استنى دقيقتين وجرّب تاني';""", 'lock message const')
+
+rep("""      if (v.length < 4) { showToast('الكود لازم 4 أرقام على الأقل'); return; }""",
+"""      if (!/^[0-9]+$/.test(v)) { showToast('الكود أرقام بس'); return; }
+      if (v.length < 6) { showToast('الكود لازم 6 أرقام على الأقل'); return; }""", 'emp code: 6 digits')
+
+rep("""<input id="empCodeInput" type="text" inputmode="numeric" placeholder="كود من 4 أرقام على الأقل" class=""", """<input id="empCodeInput" type="text" inputmode="numeric" placeholder="كود من 6 أرقام على الأقل" class=""", 'emp code: placeholder')
+
+rep("""        if (!r || r.ok !== true) { showToast('مش عارف أحفظ الكود'); return false; }""",
+"""        if (!r || r.ok !== true) {
+          const e = r && r.error;
+          showToast(e === 'code_short' ? 'الكود لازم 6 أرقام على الأقل' : e === 'code_digits' ? 'الكود أرقام بس' : e === 'locked' ? LOCK_MSG : 'مش عارف أحفظ الكود');
+          return false;
+        }""", 'emp code: server errors')
+
+rep("""      if (!c) return 'مفيش كود شخصي';
+      return c.disabled ? 'الكود موقوف' : 'كود شخصي شغال';""",
+"""      if (!c) return 'مفيش كود شخصي';
+      if (c.disabled) return 'الكود موقوف';
+      if (c.len && c.len < 6) return 'كود شخصي شغال — قصير، يفضّل تغييره لـ 6 أرقام';
+      return 'كود شخصي شغال';""", 'emp code: short label')
+
+rep("""${empCodeInfo(emp.id) ? (empCodeInfo(emp.id).disabled ? 'text-rose-600' : 'text-emerald-700') : 'text-slate-400'}""",
+"""${empCodeInfo(emp.id) ? (empCodeInfo(emp.id).disabled ? 'text-rose-600' : (empCodeInfo(emp.id).len && empCodeInfo(emp.id).len < 6 ? 'text-amber-600' : 'text-emerald-700')) : 'text-slate-400'}""", 'emp code: short colour')
+
+rep("""      document.getElementById('empCodeState').textContent = c ? (c.disabled ? 'الكود متسجل وموقوف دلوقتي' : 'الكود متسجل وشغال') : 'مفيش كود شخصي لسه';""",
+"""      document.getElementById('empCodeState').textContent = c ? ((c.disabled ? 'الكود متسجل وموقوف دلوقتي' : 'الكود متسجل وشغال') + (c.len ? ' — ' + c.len + ' أرقام' : '')) : 'مفيش كود شخصي لسه';""", 'emp code: show length')
+
+rep("""          } else {
+            geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');""",
+"""          } else if (r && r.error === 'locked') {
+            geoSetLine('محاولات غلط كتير على الكود — استنى دقيقتين وجرّب تاني.');
+          } else {
+            geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');""", 'geo: locked message')
+
 import os
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(out)
