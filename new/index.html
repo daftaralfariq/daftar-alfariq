@@ -10,10 +10,10 @@
 a{color:#4f46e5}</style>
 </head>
 <body>
-<div id="wrap">بنفتح التطبيق… <a href="app-20261228-1442.html">اضغط هنا</a></div>
+<div id="wrap">بنفتح التطبيق… <a href="app-20261228-165817.html">اضغط هنا</a></div>
 <script>
 (function () {
-  var FALLBACK = 'app-20261228-1442.html';
+  var FALLBACK = 'app-20261228-165817.html';
   var done = false;
   function go(name) {
     if (done) return;
@@ -27,7 +27,7 @@ a{color:#4f46e5}</style>
       .then(function (t) {
         clearTimeout(timer);
         var v = (t || '').trim();
-        if (/^\d{8}-\d{4}$/.test(v)) go('app-' + v + '.html');
+        if (/^\d{8}-\d{6}$/.test(v)) go('app-' + v + '.html');
         else go(FALLBACK);
       })
       .catch(function () { clearTimeout(timer); go(FALLBACK); });

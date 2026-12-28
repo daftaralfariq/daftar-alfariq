@@ -2597,7 +2597,7 @@ rep("""      if (state.activeTab === 'overview') renderChart();
       geoRender();""", 'shared code bar render')
 
 
-BUILD_ID = datetime.datetime.now().strftime('%Y%m%d-%H%M')
+BUILD_ID = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
 out = out.replace('__BUILD__', BUILD_ID)
 rep("""        <span id="roleNoticeText"><strong>وضع المدير مفعّل:</strong> يمكنك تعديل الحضور، تغيير الجدول الأسبوعي، إضافة موظفين، والموافقة على طلبات الإجازات.</span>""",
 """        <span id="roleNoticeText"><strong>وضع المدير مفعّل:</strong> يمكنك تعديل الحضور، تغيير الجدول الأسبوعي، إضافة موظفين، والموافقة على طلبات الإجازات.</span>
@@ -3272,6 +3272,100 @@ rep("""      const body = rows.length ? rows.map(function (r) { return loginRowH
 rep("""      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="text-slate-500 font-bold">مفيش دخول الأسبوع ده.</div>';""",
 """      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="text-slate-500 font-bold leading-relaxed">مفيش دخول متسجل الأسبوع ده لسه.</div>';""", 'login list: empty week')
 
+# ---- 28 Dec: المدير بيدخل السجل + القوايم بجداول مش صندوق فاضي ----
+rep("""    function loginLogFor(empId) {
+      if (!sessionCode || !empId || sessionRole === 'manager') return;
+      apiRpc('app_login_log', { p_team: TEAM_ID, p_code: sessionCode, p_emp: empId }).catch(function () {});
+    }""",
+"""    function loginLogFor(empId) {
+      if (!sessionCode) return;
+      const who = (sessionRole === 'manager') ? 'manager' : empId;
+      if (!who) return;
+      apiRpc('app_login_log', { p_team: TEAM_ID, p_code: sessionCode, p_emp: who }).catch(function () {});
+    }""", 'login log: manager row')
+
+rep("""      if (sessionRole === 'emp' && sessionEmp) loginLogFor(sessionEmp);
+      else if (sessionRole === 'staff') { const picked = geoWhoId(); if (picked) loginLogFor(picked); }""",
+"""      if (sessionRole === 'manager') loginLogFor('manager');
+      else if (sessionRole === 'emp' && sessionEmp) loginLogFor(sessionEmp);
+      else if (sessionRole === 'staff') { const picked = geoWhoId(); if (picked) loginLogFor(picked); }""", 'enterApp: log manager')
+
+rep("""    function empNameOf(id) { const e = getEmp(id); return e ? e.name : id; }""",
+"""    function empNameOf(id) { if (id === 'manager') return 'المدير (انت)'; const e = getEmp(id); return e ? e.name : id; }""", 'empNameOf: manager label')
+
+rep("""    function renderPresenceList() {
+      const box = document.getElementById('presenceList');
+      if (!box) return;
+      const ids = presenceListIds();
+      if (!ids.length) {
+        box.innerHTML = '<div class="text-slate-500 font-bold leading-relaxed">مفيش حد فتح التطبيق النهارده لسه. العدد ده بيتحسب من الموبايلات اللي التطبيق فاتح عليها وبتبعت نبضة.</div>';
+        return;
+      }
+      box.innerHTML = ids.map(function (id) {
+        const p = presenceById()[id];
+        const emp = getEmp(id);
+        let when = 'مفيش نبضة حديثة';
+        if (p && typeof p.age === 'number' && p.age <= PRESENCE_FRESH_SEC) {
+          const mins = Math.max(0, Math.round(p.age / 60));
+          when = mins < 1 ? 'آخر نبضة دلوقتي' : ('آخر نبضة من ' + mins + ' دقيقة');
+        }
+        return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2"><span class="font-extrabold text-slate-800 truncate">' + (emp ? emp.name : id) + '</span><span class="flex items-center gap-1.5">' + locPillHTML(id) + '<span class="text-[10px] text-slate-400 font-bold whitespace-nowrap">' + when + '</span></span></div>';
+      }).join('');
+    }""",
+"""    function renderPresenceList() {
+      const box = document.getElementById('presenceList');
+      if (!box) return;
+      const head = '<div class="flex items-center justify-between px-3 text-[10px] font-extrabold text-slate-400"><span>الموظف</span><span>الحالة · آخر نبضة</span></div>';
+      // القايمة دايمًا الفريق كله: جوه الأول، وبعده بره النطاق، وبعده مجهول
+      const ids = [];
+      const seen = {};
+      function addId(id) { if (id && !seen[id]) { seen[id] = 1; ids.push(id); } }
+      state.employees.forEach(function (e) { addId(e.id); });
+      presenceFresh().forEach(function (p) { addId(p.id); });
+      loginRows('today').forEach(function (r) { addId(r.id); });
+      const rank = { inside: 0, outside: 1, unknown: 2 };
+      ids.sort(function (a, b) { return rank[locStateOf(a)] - rank[locStateOf(b)]; });
+      if (!ids.length) {
+        box.innerHTML = head + '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-slate-500 font-bold"><span>مفيش أسماء لسه</span><span class="text-[10px]">لسه مفيش فريق ولا نبضات</span></div>';
+        return;
+      }
+      const note = (presenceFresh().length ? '' : '<div class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 leading-relaxed">محدش بعت نبضة النهارده — كل الأسماء تحت «مجهول» لحد ما حد يفتح التطبيق على موبايله.</div>');
+      box.innerHTML = head + note + ids.map(function (id) {
+        const p = presenceById()[id];
+        let when = 'مفيش نبضة حديثة';
+        if (p && typeof p.age === 'number' && p.age <= PRESENCE_FRESH_SEC) {
+          const mins = Math.max(0, Math.round(p.age / 60));
+          when = mins < 1 ? 'آخر نبضة دلوقتي' : ('آخر نبضة من ' + mins + ' دقيقة');
+        }
+        return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2"><span class="font-extrabold text-slate-800 truncate">' + empNameOf(id) + '</span><span class="flex items-center gap-1.5">' + locPillHTML(id) + '<span class="text-[10px] text-slate-400 font-bold whitespace-nowrap">' + when + '</span></span></div>';
+      }).join('');
+    }""", 'presence list: table + team fallback')
+
+rep("""      const head = '<div class="text-[11px] font-extrabold text-slate-700">النهارده (' + rows.length + ')</div>';
+      const body = rows.length ? rows.map(function (r) { return loginRowHTML(r, true); }).join('') : '<div class="text-slate-500 font-bold leading-relaxed">مفيش دخول متسجل النهارده. السجل بيبدأ من البيلد ده — أول ما حد يفتح التطبيق ويختار اسمه هيظهر هنا.</div>';
+      const weekHead = '<div class="text-[11px] font-extrabold text-slate-700 pt-1">الأسبوع ده (' + week.length + ')</div>';
+      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="text-slate-500 font-bold leading-relaxed">مفيش دخول متسجل الأسبوع ده لسه.</div>';""",
+"""      const cols = '<div class="flex items-center justify-between px-3 text-[10px] font-extrabold text-slate-400"><span>الموظف</span><span>الحالة · الدخول</span></div>';
+      const head = '<div class="text-[11px] font-extrabold text-slate-700">النهارده (' + rows.length + ')</div>' + cols;
+      const body = rows.length ? rows.map(function (r) { return loginRowHTML(r, true); }).join('') : '<div class="rounded-xl border border-slate-200 px-3 py-2 text-slate-500 font-bold leading-relaxed">مفيش دخول متسجل النهارده — السجل بيبدأ من البيلد ده، وأول ما حد يفتح التطبيق ويختار اسمه هيظهر هنا.</div>';
+      const weekHead = '<div class="text-[11px] font-extrabold text-slate-700 pt-1">الأسبوع ده (' + week.length + ')</div>' + cols;
+      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="rounded-xl border border-slate-200 px-3 py-2 text-slate-500 font-bold leading-relaxed">مفيش دخول متسجل الأسبوع ده لسه.</div>';""", 'login list: header rows')
+
+# المدير مش عضو في الفريق: صفّه في السجل بياخد شارة «مدير» بدل حالة النبضة، ومش بيظهر في قايمة الحضور
+rep("""empNameOf(r.id) + '</span>' + locPillHTML(r.id) + '</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">' + tail""",
+"""empNameOf(r.id) + '</span>' + (r.id === 'manager' ? '<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold shrink-0 bg-indigo-50 text-indigo-700 border-indigo-200">مدير</span>' : locPillHTML(r.id)) + '</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">' + tail""", 'login rows: manager pill')
+
+rep("""      function addId(id) { if (id && !seen[id]) { seen[id] = 1; ids.push(id); } }""",
+"""      function addId(id) { if (!id || id === 'manager' || seen[id]) return; seen[id] = 1; ids.push(id); }""", 'presence list: skip manager')
+
+# إشارات أجهزة الفريق ما بتحسبش أجهزة المدير نفسه — مش عضو في الفريق وبتزوّد العدد
+rep("""    function loginFlags() {
+      const rows = loginRows('today');
+      const total = state.employees.length;""",
+"""    function loginFlags() {
+      const rows = loginRows('today').filter(function (r) { return r.id !== 'manager'; });
+      const total = state.employees.length;""", 'login flags: skip manager devices')
+
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
@@ -3313,7 +3407,7 @@ a{color:#4f46e5}</style>
       .then(function (t) {
         clearTimeout(timer);
         var v = (t || '').trim();
-        if (/^\\d{8}-\\d{4}$/.test(v)) go('app-' + v + '.html');
+        if (/^\\d{8}-\\d{6}$/.test(v)) go('app-' + v + '.html');
         else go(FALLBACK);
       })
       .catch(function () { clearTimeout(timer); go(FALLBACK); });

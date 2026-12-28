@@ -29,11 +29,16 @@ begin
     me := public._emp_for(p_team, p_code);
     if me is null or me <> p_emp then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
   end if;
-  select exists(
-    select 1 from team_state t, jsonb_array_elements(coalesce(t.data->'employees','[]'::jsonb)) e
-    where t.team_id = p_team and e->>'id' = p_emp
-  ) into ok_emp;
-  if not ok_emp then return jsonb_build_object('ok', false, 'error', 'no_emp'); end if;
+  -- المدير ليه سطر باسم 'manager' عشان دخوله يبان في السجل برضه
+  if p_emp = 'manager' then
+    if r <> 'manager' then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
+  else
+    select exists(
+      select 1 from team_state t, jsonb_array_elements(coalesce(t.data->'employees','[]'::jsonb)) e
+      where t.team_id = p_team and e->>'id' = p_emp
+    ) into ok_emp;
+    if not ok_emp then return jsonb_build_object('ok', false, 'error', 'no_emp'); end if;
+  end if;
 
   -- نفس الاسم من نفس الجهاز خلال 10 دقايق = مش دخول جديد
   select exists(
