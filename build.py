@@ -4003,6 +4003,92 @@ rep("""      if (sessionRole === 'manager') loginLogFor('manager');""",
 """      fetchNotes();
       if (sessionRole === 'manager') loginLogFor('manager');""", 'enterApp: fetch notes')
 
+
+# ================= 29 Dec: تأكيد اليوم (قفل) + صياغة تنبيه الشيفت =================
+rep("""        <div id="attNotToday" class="hidden mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-extrabold text-amber-800 leading-relaxed">—</div>""",
+"""        <div id="attNotToday" class="hidden mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-extrabold text-amber-800 leading-relaxed">—</div>
+        <div id="attLockBar" class="hidden mt-2"></div>""", 'attendance: lock bar')
+
+rep("""      state.staffCodeOn = !(data.meta && data.meta.staffCodeOn === false);""",
+"""      state.staffCodeOn = !(data.meta && data.meta.staffCodeOn === false);
+      state.dayLocks = (data.day_locks || []).map(function (x) { return x.day; });""", 'enterApp: day locks')
+
+rep("""          state.staffCodeOn = !(res.data && res.data.meta && res.data.meta.staffCodeOn === false);""",
+"""          state.staffCodeOn = !(res.data && res.data.meta && res.data.meta.staffCodeOn === false);
+          state.dayLocks = ((res.data && res.data.day_locks) || []).map(function (x) { return x.day; });""", 'poll: day locks')
+
+rep("""    function renderAttDateBar() {""",
+"""    // ====== تأكيد اليوم (قفل) ======
+    function isDayLocked(day) { return (state.dayLocks || []).indexOf(day) > -1; }
+    async function confirmDay() {
+      try {
+        const res = await apiRpc('app_day_confirm', { p_team: TEAM_ID, p_code: sessionCode, p_day: attDate });
+        if (!res || res.ok !== true) { showToast('اليوم مااتأكدش — جرّب تاني'); return; }
+        await refreshFromServer(true, true);
+        renderAll();
+        showToast('اليوم اتأكد — التعديل اتقفل عليه');
+      } catch (e) { showToast('مفيش نت — اليوم مااتأكدش'); }
+    }
+    async function reopenDay() {
+      try {
+        const res = await apiRpc('app_day_reopen', { p_team: TEAM_ID, p_code: sessionCode, p_day: attDate });
+        if (!res || res.ok !== true) { showToast('اليوم مااتفتحش — جرّب تاني'); return; }
+        await refreshFromServer(true, true);
+        renderAll();
+        showToast('اليوم اتفتح تاني — التعديل رجع');
+      } catch (e) { showToast('مفيش نت — اليوم مااتفتحش'); }
+    }
+    function renderLockBar() {
+      const bar = document.getElementById('attLockBar');
+      if (!bar) return;
+      if (sessionRole !== 'manager') { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+      bar.classList.remove('hidden');
+      if (isDayLocked(attDate)) {
+        bar.innerHTML = '<div class="flex items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2">'
+          + '<span class="text-[11px] font-extrabold text-emerald-800">اليوم ده متأكد ✓ — التعديل مقفول عليه</span>'
+          + '<button type="button" id="attReopenBtn" class="px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-emerald-800 text-[11px] font-extrabold shrink-0">فتح اليوم</button></div>';
+        const b = document.getElementById('attReopenBtn');
+        if (b) b.addEventListener('click', reopenDay);
+      } else {
+        bar.innerHTML = '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">'
+          + '<span class="text-[11px] font-bold text-slate-600">اليوم ده لسه مفتوح — لما تخلص، اقفله</span>'
+          + '<button type="button" id="attConfirmBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold shrink-0">تأكيد اليوم</button></div>';
+        const b = document.getElementById('attConfirmBtn');
+        if (b) b.addEventListener('click', confirmDay);
+      }
+    }
+    function renderAttDateBar() {""", 'lock helpers')
+
+rep("""      const attLbl = document.getElementById('attTodayLabel');
+      if (attLbl) attLbl.textContent = attDateLabel(attDate);
+    }""",
+"""      const attLbl = document.getElementById('attTodayLabel');
+      if (attLbl) attLbl.textContent = attDateLabel(attDate);
+      renderLockBar();
+    }""", 'attendance bar: lock')
+
+# تنبيه الشيفت: الصياغة الصح — التطبيق لسه ما شافوش
+rep("""txt: emp.name + ' شيفته بدأ ' + SHIFT_START_TXT[shift] + ' ومفيش تسجيل حضور'""",
+"""txt: emp.name + ' شيفته بدأ ' + SHIFT_START_TXT[shift] + ' — التطبيق لسه ما شافوش في النطاق'""", 'alert wording')
+
+# الموظف لو حاول والتطبيق مقفول اليوم
+rep("""          } else if (r && r.error === 'locked') {
+            geoSetLine('محاولات غلط كتير على الكود — استنى دقيقة وجرّب تاني.');""",
+"""          } else if (r && r.error === 'locked_day') {
+            geoSetLine('اليوم ده متأكد من المدير — الحضور مقفول. لو فيه تصحيح، كلّمه.');
+          } else if (r && r.error === 'locked') {
+            geoSetLine('محاولات غلط كتير على الكود — استنى دقيقة وجرّب تاني.');""", 'geo: locked day')
+
+# تقرير الشهر: أيام متأكدة
+rep("""      x.fillStyle = '#94a3b8';
+      x.font = '12px system-ui, -apple-system, sans-serif';
+      x.fillText('الأرقام من الحضور بس — شغل / إجازة / راحة', W - 22, H - 20);""",
+"""      x.fillStyle = '#94a3b8';
+      x.font = '12px system-ui, -apple-system, sans-serif';
+      const locksInMonth = (state.dayLocks || []).filter(function (d) { return d.slice(0, 7) === ym; }).sort();
+      const lockTxt = locksInMonth.length ? (' · أيام متأكدة: ' + locksInMonth.map(function (d) { return String(Number(d.slice(8, 10))); }).join('، ')) : '';
+      x.fillText('الأرقام من الحضور بس — شغل / إجازة / راحة' + lockTxt, W - 22, H - 20);""", 'report: locked days')
+
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
