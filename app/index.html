@@ -440,6 +440,21 @@
         </div>
         <div id="leaveStartNote" class="mt-1.5 font-extrabold"></div>
       </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <button id="attPrevDay" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:bg-slate-50">‹ اليوم اللي قبله</button>
+          <div class="text-center flex-1 min-w-0">
+            <div id="attViewDate" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">—</div>
+            <div id="attViewHint" class="text-[10px] font-bold text-slate-400">—</div>
+          </div>
+          <button id="attNextDay" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:bg-slate-50">اليوم اللي بعده ›</button>
+        </div>
+        <div class="flex items-center gap-2 mt-2">
+          <input id="attDatePick" type="date" class="flex-1 px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">
+          <button id="attTodayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold shrink-0">النهارده</button>
+        </div>
+        <div id="attNotToday" class="hidden mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-extrabold text-amber-800 leading-relaxed">—</div>
+      </div>
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 flex-1">
           <div class="relative flex-1 min-w-[180px] max-w-xs">
@@ -1570,7 +1585,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261228-1429';
+    const BUILD_ID = '20261228-1432';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2058,6 +2073,7 @@
       refreshDateLabels();
       const t = cairoToday();
       if (t !== daySeen) {
+        if (attDate === daySeen) attDate = t;
         daySeen = t;
         if (typeof renderAll === 'function') renderAll();
         if (typeof refreshFromServer === 'function') refreshFromServer(true);
@@ -2070,11 +2086,58 @@
       return emp.att;
     }
 
-    function setAtt(emp, status) {
-      const t = isoDate();
+    // اليوم اللي شاشة الحضور بتعرضه — بيتغير بالسهم أو بالتاريخ
+    let attDate = isoDate();
+    function statusOn(emp, dateStr) {
+      if (!dateStr || dateStr === isoDate()) return displayStatus(emp);
+      const raw = (emp.att || {})[dateStr] || 'none';
+      return (raw === 'absent' || raw === 'late') ? 'none' : raw;
+    }
+    function setAttOn(emp, status, dateStr) {
+      const t = dateStr || isoDate();
       attOf(emp)[t] = status;
-      emp.status = status;
-      emp.statusDate = t;
+      if (t === isoDate()) { emp.status = status; emp.statusDate = t; }
+    }
+    function setAtt(emp, status) { setAttOn(emp, status, isoDate()); }
+
+    function attDateLabel(iso) {
+      try {
+        return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+      } catch (e) { return iso; }
+    }
+    function shiftAttDate(delta) {
+      const d = new Date(attDate + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() + delta);
+      const iso = d.toISOString().slice(0, 10);
+      if (iso > isoDate()) return;
+      attDate = iso;
+      renderAttDateBar();
+      renderAttendanceTable();
+    }
+    function setAttDate(iso) {
+      if (!iso) return;
+      attDate = iso > isoDate() ? isoDate() : iso;
+      renderAttDateBar();
+      renderAttendanceTable();
+    }
+    function renderAttDateBar() {
+      const today = isoDate();
+      const isToday = attDate === today;
+      const lbl = document.getElementById('attViewDate');
+      if (lbl) lbl.textContent = attDateLabel(attDate);
+      const hint = document.getElementById('attViewHint');
+      if (hint) hint.textContent = isToday ? 'النهارده' : 'يوم سابق — مش النهارده';
+      const pick = document.getElementById('attDatePick');
+      if (pick) { pick.value = attDate; pick.max = today; }
+      const next = document.getElementById('attNextDay');
+      if (next) { next.disabled = attDate >= today; next.classList.toggle('opacity-40', attDate >= today); }
+      const warn = document.getElementById('attNotToday');
+      if (warn) {
+        warn.classList.toggle('hidden', isToday);
+        warn.textContent = isToday ? '' : ('بتعدّل يوم ' + attDateLabel(attDate) + ' — أي علامة بتتحفظ على اليوم ده، مش النهارده');
+      }
+      const attLbl = document.getElementById('attTodayLabel');
+      if (attLbl) attLbl.textContent = attDateLabel(attDate);
     }
 
     // ====== الحضور من الموقع ======
@@ -2750,7 +2813,7 @@
       const rows = state.employees.filter(emp => {
         if (q && !emp.name.toLowerCase().includes(q) && !emp.role.toLowerCase().includes(q)) return false;
         if (dept !== 'all' && emp.dept !== dept) return false;
-        if (st !== 'all' && displayStatus(emp) !== st) return false;
+        if (st !== 'all' && statusOn(emp, attDate) !== st) return false;
         return true;
       });
 
@@ -2762,14 +2825,15 @@
 
       tbody.innerHTML = rows.map(emp => {
         const idx = state.employees.findIndex(e => e.id === emp.id);
-        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.none;
+        const vStat = statusOn(emp, attDate);
+        const meta = STATUS_META[vStat] || STATUS_META.none;
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
         const controls = isManager
           ? `
             <div class="flex flex-wrap items-center gap-1">
               ${['present', 'leave', 'off'].map(k => `
                 <button type="button" data-emp-id="${emp.id}" data-set-status="${k}"
-                  class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${displayStatus(emp) === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">
+                  class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${vStat === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">
                   ${STATUS_META[k].label}
                 </button>
               `).join('')}
@@ -2793,7 +2857,7 @@
                 <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
                 ${meta.label}
               </span>
-              ${displayStatus(emp) !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[isoDate()] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[isoDate()] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}
+              ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
@@ -3182,6 +3246,7 @@
       renderPresence();
       renderLogins();
       refreshDateLabels();
+      renderAttDateBar();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -3256,12 +3321,13 @@
         const emp = getEmp(statusBtn.dataset.empId);
         if (emp) {
           const st = statusBtn.dataset.setStatus;
-          setAtt(emp, st);
-          attSrcOf(emp)[isoDate()] = 'manual';
-          emp.checkIn = (st === 'present') ? getNowTime() : '—';
+          const onDay = attDate;
+          setAttOn(emp, st, onDay);
+          attSrcOf(emp)[onDay] = 'manual';
+          if (onDay === isoDate()) emp.checkIn = (st === 'present') ? getNowTime() : '—';
           saveState();
           renderAll();
-          let msg = `تم تحديث حالة ${emp.name} إلى ${STATUS_META[st].label}`;
+          let msg = `تم تحديث حالة ${emp.name} إلى ${STATUS_META[st].label}` + (onDay === isoDate() ? '' : ` — يوم ${attDateLabel(onDay)}`);
           if (st === 'leave') {
             if (!leavesCounted()) {
               msg += ' — مفيش خصم قبل 1 يناير 2027';
@@ -3395,19 +3461,25 @@
     document.getElementById('attDeptFilter').addEventListener('change', renderAttendanceTable);
     document.getElementById('attStatusFilter').addEventListener('change', renderAttendanceTable);
 
+    document.getElementById('attPrevDay').addEventListener('click', function () { shiftAttDate(-1); });
+    document.getElementById('attNextDay').addEventListener('click', function () { shiftAttDate(1); });
+    document.getElementById('attDatePick').addEventListener('change', function () { setAttDate(this.value); });
+    document.getElementById('attTodayBtn').addEventListener('click', function () { setAttDate(isoDate()); });
+
     document.getElementById('markAllPresentBtn').addEventListener('click', () => {
       if (state.role !== 'manager') return;
       const now = getNowTime();
+      const onDay = attDate;
       state.employees.forEach(e => {
-        const cur = displayStatus(e);
+        const cur = statusOn(e, onDay);
         if (cur !== 'leave' && cur !== 'off') {
-          setAtt(e, 'present');
-          e.checkIn = now;
+          setAttOn(e, 'present', onDay);
+          if (onDay === isoDate()) e.checkIn = now;
         }
       });
       saveState();
       renderAll();
-      showToast('تم تحضير جميع الموظفين المتاحين');
+      showToast(onDay === isoDate() ? 'تم تحضير جميع الموظفين المتاحين' : ('تم تحضير الكل على يوم ' + attDateLabel(onDay)));
     });
 
     document.getElementById('openLeaveModalBtn').addEventListener('click', openLeaveForm);

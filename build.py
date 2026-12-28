@@ -3036,6 +3036,157 @@ rep("""      const present = state.employees.filter(function (e) { return (e.att
 """      const present = presentTodayCount();
       document.getElementById('presTodayLine').textContent = present + ' من ' + total;""", 'presence card: shared present count')
 
+# ---- 28 Dec: التنقل بين أيام الحضور ----
+rep("""    function setAtt(emp, status) {
+      const t = isoDate();
+      attOf(emp)[t] = status;
+      emp.status = status;
+      emp.statusDate = t;
+    }""",
+"""    // اليوم اللي شاشة الحضور بتعرضه — بيتغير بالسهم أو بالتاريخ
+    let attDate = isoDate();
+    function statusOn(emp, dateStr) {
+      if (!dateStr || dateStr === isoDate()) return displayStatus(emp);
+      const raw = (emp.att || {})[dateStr] || 'none';
+      return (raw === 'absent' || raw === 'late') ? 'none' : raw;
+    }
+    function setAttOn(emp, status, dateStr) {
+      const t = dateStr || isoDate();
+      attOf(emp)[t] = status;
+      if (t === isoDate()) { emp.status = status; emp.statusDate = t; }
+    }
+    function setAtt(emp, status) { setAttOn(emp, status, isoDate()); }
+
+    function attDateLabel(iso) {
+      try {
+        return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+      } catch (e) { return iso; }
+    }
+    function shiftAttDate(delta) {
+      const d = new Date(attDate + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() + delta);
+      const iso = d.toISOString().slice(0, 10);
+      if (iso > isoDate()) return;
+      attDate = iso;
+      renderAttDateBar();
+      renderAttendanceTable();
+    }
+    function setAttDate(iso) {
+      if (!iso) return;
+      attDate = iso > isoDate() ? isoDate() : iso;
+      renderAttDateBar();
+      renderAttendanceTable();
+    }
+    function renderAttDateBar() {
+      const today = isoDate();
+      const isToday = attDate === today;
+      const lbl = document.getElementById('attViewDate');
+      if (lbl) lbl.textContent = attDateLabel(attDate);
+      const hint = document.getElementById('attViewHint');
+      if (hint) hint.textContent = isToday ? 'النهارده' : 'يوم سابق — مش النهارده';
+      const pick = document.getElementById('attDatePick');
+      if (pick) { pick.value = attDate; pick.max = today; }
+      const next = document.getElementById('attNextDay');
+      if (next) { next.disabled = attDate >= today; next.classList.toggle('opacity-40', attDate >= today); }
+      const warn = document.getElementById('attNotToday');
+      if (warn) {
+        warn.classList.toggle('hidden', isToday);
+        warn.textContent = isToday ? '' : ('بتعدّل يوم ' + attDateLabel(attDate) + ' — أي علامة بتتحفظ على اليوم ده، مش النهارده');
+      }
+      const attLbl = document.getElementById('attTodayLabel');
+      if (attLbl) attLbl.textContent = attDateLabel(attDate);
+    }""", 'attDate: helpers')
+
+rep("""      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">""",
+"""      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <button id="attPrevDay" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:bg-slate-50">‹ اليوم اللي قبله</button>
+          <div class="text-center flex-1 min-w-0">
+            <div id="attViewDate" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">—</div>
+            <div id="attViewHint" class="text-[10px] font-bold text-slate-400">—</div>
+          </div>
+          <button id="attNextDay" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:bg-slate-50">اليوم اللي بعده ›</button>
+        </div>
+        <div class="flex items-center gap-2 mt-2">
+          <input id="attDatePick" type="date" class="flex-1 px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">
+          <button id="attTodayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold shrink-0">النهارده</button>
+        </div>
+        <div id="attNotToday" class="hidden mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-extrabold text-amber-800 leading-relaxed">—</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">""", 'attendance: date bar')
+
+rep("""        if (st !== 'all' && displayStatus(emp) !== st) return false;""",
+"""        if (st !== 'all' && statusOn(emp, attDate) !== st) return false;""", 'att table: filter by view date')
+
+rep("""        const idx = state.employees.findIndex(e => e.id === emp.id);
+        const meta = STATUS_META[displayStatus(emp)] || STATUS_META.none;""",
+"""        const idx = state.employees.findIndex(e => e.id === emp.id);
+        const vStat = statusOn(emp, attDate);
+        const meta = STATUS_META[vStat] || STATUS_META.none;""", 'att table: view status')
+
+rep("""                  class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${displayStatus(emp) === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">""",
+"""                  class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${vStat === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">""", 'att table: button state')
+
+rep("""              ${displayStatus(emp) !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[isoDate()] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[isoDate()] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}""",
+"""              ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}""", 'att table: source tag for view date')
+
+rep("""          const st = statusBtn.dataset.setStatus;
+          setAtt(emp, st);
+          attSrcOf(emp)[isoDate()] = 'manual';
+          emp.checkIn = (st === 'present') ? getNowTime() : '—';""",
+"""          const st = statusBtn.dataset.setStatus;
+          const onDay = attDate;
+          setAttOn(emp, st, onDay);
+          attSrcOf(emp)[onDay] = 'manual';
+          if (onDay === isoDate()) emp.checkIn = (st === 'present') ? getNowTime() : '—';""", 'status click: view date')
+
+rep("""          let msg = `تم تحديث حالة ${emp.name} إلى ${STATUS_META[st].label}`;""",
+"""          let msg = `تم تحديث حالة ${emp.name} إلى ${STATUS_META[st].label}` + (onDay === isoDate() ? '' : ` — يوم ${attDateLabel(onDay)}`);""", 'status toast: date')
+
+rep("""    document.getElementById('markAllPresentBtn').addEventListener('click', () => {
+      if (state.role !== 'manager') return;
+      const now = getNowTime();
+      state.employees.forEach(e => {
+        const cur = displayStatus(e);
+        if (cur !== 'leave' && cur !== 'off') {
+          setAtt(e, 'present');
+          e.checkIn = now;
+        }
+      });
+      saveState();
+      renderAll();
+      showToast('تم تحضير جميع الموظفين المتاحين');""",
+"""    document.getElementById('attPrevDay').addEventListener('click', function () { shiftAttDate(-1); });
+    document.getElementById('attNextDay').addEventListener('click', function () { shiftAttDate(1); });
+    document.getElementById('attDatePick').addEventListener('change', function () { setAttDate(this.value); });
+    document.getElementById('attTodayBtn').addEventListener('click', function () { setAttDate(isoDate()); });
+
+    document.getElementById('markAllPresentBtn').addEventListener('click', () => {
+      if (state.role !== 'manager') return;
+      const now = getNowTime();
+      const onDay = attDate;
+      state.employees.forEach(e => {
+        const cur = statusOn(e, onDay);
+        if (cur !== 'leave' && cur !== 'off') {
+          setAttOn(e, 'present', onDay);
+          if (onDay === isoDate()) e.checkIn = now;
+        }
+      });
+      saveState();
+      renderAll();
+      showToast(onDay === isoDate() ? 'تم تحضير جميع الموظفين المتاحين' : ('تم تحضير الكل على يوم ' + attDateLabel(onDay)));""", 'mark all: view date')
+
+rep("""      if (t !== daySeen) {
+        daySeen = t;""",
+"""      if (t !== daySeen) {
+        if (attDate === daySeen) attDate = t;
+        daySeen = t;""", 'rollover: keep following today')
+
+rep("""      renderLogins();
+      refreshDateLabels();""", """      renderLogins();
+      refreshDateLabels();
+      renderAttDateBar();""", 'renderAll: attendance date bar')
+
 import os
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(out)
