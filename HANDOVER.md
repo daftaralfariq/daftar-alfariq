@@ -79,3 +79,11 @@
 - Live: `/new/current.txt` = 20261228-173533, live page boots with «نسخة 20261228-173533». The live page hard-codes the real team, so behavioural tests use the identical build file plus a live smoke test.
 - Note: `app_login_log` dedupes the same name from the same device within 10 minutes, so a quick second open adds no row.
 - Real data untouched after cleanup: 1 team (room-service), 13 employees, 1 `team_codes` row; `app_logins` holds only the manager's own 17:29 login.
+
+## 28 Dec 2026, 23:20 — old links and old builds can no longer fail silently (build 20261228-231750)
+
+- `/` and `/app/` serve a tiny page that `location.replace`s to `../new/` with a visible Arabic link as fallback; both were confirmed in a real browser to land on the current build.
+- New `versionGuard()` in `enterApp`: fetches `current.txt` with `cache:'no-store'` and compares it to `BUILD_ID`. A mismatch shows a fixed amber bar («النسخة دي قديمة — مش هتسجل على النسخة الحالية. افتح النسخة الجديدة» + link) and `location.replace('./')` after 6 s. This closes the tab-left-open and old `app-<build>.html` in history cases, where the page looked normal but ran old code.
+- Verified locally against the identical build file with a throwaway team: mismatched `current.txt` -> bar appears and the page jumps; matching -> no bar (check for the rendered `id="oldBuildBar"` element, not the string, which also appears in the script).
+- Live: `current.txt` = 20261228-231750; `/`, `/app/`, `/new/` all end on BUILD_ID 20261228-231750 in headless Chrome.
+- Builds older than 231750 do not carry the guard themselves; they are protected the next time they load `/new/` or an old path.
