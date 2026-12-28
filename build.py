@@ -3272,25 +3272,98 @@ rep("""      const body = rows.length ? rows.map(function (r) { return loginRowH
 rep("""      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="text-slate-500 font-bold">مفيش دخول الأسبوع ده.</div>';""",
 """      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="text-slate-500 font-bold leading-relaxed">مفيش دخول متسجل الأسبوع ده لسه.</div>';""", 'login list: empty week')
 
-import os
+import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
-open(OUT, 'w', encoding='utf-8').write(out)
-open(os.path.join(ROOT, 'app', 'index.html'), 'w', encoding='utf-8').write(out)
-open(os.path.join(ROOT, 'app', 'version.txt'), 'w', encoding='utf-8').write(BUILD_ID + '\n')
-open(os.path.join(ROOT, 'version.txt'), 'w', encoding='utf-8').write(BUILD_ID + '\n')
-REDIRECT = '''<!DOCTYPE html>
+os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
+NEWDIR = os.path.join(ROOT, 'new')
+APP_FILE = 'app-%s.html' % BUILD_ID
+
+# التطبيق في ملف باسم البيلد: الرابط ده جديد كل نشر، فالكاش (المتصفح أو CDN) مستحيل يقدم نسخة قديمة
+open(os.path.join(NEWDIR, APP_FILE), 'w', encoding='utf-8').write(out)
+open(os.path.join(NEWDIR, 'version.txt'), 'w', encoding='utf-8').write(BUILD_ID + '\n')
+open(os.path.join(NEWDIR, 'current.txt'), 'w', encoding='utf-8').write(BUILD_ID + '\n')
+
+# لودر صغير ثابت: بيقرا current.txt بطلب مش متكرر، وبعدين يحوّل على ملف البيلد الجديد
+LOADER = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>\u062f\u0641\u062a\u0631 \u0627\u0644\u0641\u0631\u064a\u0642</title>
-<script>location.replace('./app/' + location.search);</script>
+<style>html,body{margin:0;height:100%;background:#f1f5f9;color:#334155;font-family:system-ui,-apple-system,sans-serif}
+#wrap{display:flex;align-items:center;justify-content:center;height:100%;font-size:14px;font-weight:700}
+a{color:#4f46e5}</style>
 </head>
-<body style="font-family:system-ui,sans-serif;background:#f1f5f9;color:#334155;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
-<p>\u0628\u0646\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u2026 <a href="./app/">\u0627\u0636\u063a\u0637 \u0647\u0646\u0627</a></p>
+<body>
+<div id="wrap">\u0628\u0646\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u2026 <a href="__APP__">\u0627\u0636\u063a\u0637 \u0647\u0646\u0627</a></div>
+<script>
+(function () {
+  var FALLBACK = '__APP__';
+  var done = false;
+  function go(name) {
+    if (done) return;
+    done = true;
+    location.replace(name);
+  }
+  var timer = setTimeout(function () { go(FALLBACK); }, 2500);
+  try {
+    fetch('current.txt?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) {
+        clearTimeout(timer);
+        var v = (t || '').trim();
+        if (/^\\d{8}-\\d{4}$/.test(v)) go('app-' + v + '.html');
+        else go(FALLBACK);
+      })
+      .catch(function () { clearTimeout(timer); go(FALLBACK); });
+  } catch (e) { clearTimeout(timer); go(FALLBACK); }
+})();
+</script>
 </body>
 </html>
-'''
-open(os.path.join(ROOT, 'root_redirect.html'), 'w', encoding='utf-8').write(REDIRECT)
-print('written', len(out), 'chars')
+""".replace('__APP__', APP_FILE)
+open(os.path.join(NEWDIR, 'index.html'), 'w', encoding='utf-8').write(LOADER)
+
+# المسارات القديمة بتحوّل على البيت الجديد
+REDIRECT_TO_NEW = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>\u062f\u0641\u062a\u0631 \u0627\u0644\u0641\u0631\u064a\u0642</title>
+<script>location.replace('../new/');</script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#f1f5f9;color:#334155;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
+<p>\u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u062a\u0646\u0642\u0644: <a href="../new/">\u0627\u0636\u063a\u0637 \u0647\u0646\u0627</a></p>
+</body>
+</html>
+"""
+open(os.path.join(ROOT, 'app', 'index.html'), 'w', encoding='utf-8').write(REDIRECT_TO_NEW)
+open(os.path.join(ROOT, 'app', 'version.txt'), 'w', encoding='utf-8').write(BUILD_ID + '\n')
+open(os.path.join(ROOT, 'version.txt'), 'w', encoding='utf-8').write(BUILD_ID + '\n')
+
+ROOT_REDIRECT = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>\u062f\u0641\u062a\u0631 \u0627\u0644\u0641\u0631\u064a\u0642</title>
+<script>location.replace('./new/' + location.search);</script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#f1f5f9;color:#334155;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">
+<p>\u0628\u0646\u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u2026 <a href="./new/">\u0627\u0636\u063a\u0637 \u0647\u0646\u0627</a></p>
+</body>
+</html>
+"""
+open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(ROOT_REDIRECT)
+open(os.path.join(ROOT, 'root_redirect.html'), 'w', encoding='utf-8').write(ROOT_REDIRECT)
+
+# نسيب آخر 5 نسخ بس عشان الريبو ميكبرش
+old = sorted(glob.glob(os.path.join(NEWDIR, 'app-*.html')))
+for f in old[:-5]:
+    os.remove(f)
+
+print('written', len(out), 'chars; build', BUILD_ID)
