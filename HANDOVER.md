@@ -1,9 +1,12 @@
 # Handover — دفتر الفريق (staff app)
 
 ## Live URL and how deploys happen
-- Live: https://daftaralfariq.github.io/daftar-alfariq/app/
+- Live (canonical, 28 Dec): **https://daftaralfariq.github.io/daftar-alfariq/new/**
+  - `/new/` is a tiny loader that reads `new/current.txt` with a cache-busting query and redirects to `new/app-<BUILD_ID>.html`. Because every build is a brand-new filename, a stale browser or CDN cache cannot serve an old app. build.py writes the loader, `current.txt`, `version.txt` and the versioned app file on every run, and keeps the last five app files.
+  - `/app/` and the repo root now redirect to `/new/`.
+  - Old (still works, redirects): https://daftaralfariq.github.io/daftar-alfariq/app/
 - Host: GitHub Pages on repo `daftaralfariq/daftar-alfariq`, branch `main`, Pages source = `/` (repo root). Free tier, nothing paid, no build server.
-- The repo root `index.html` is only a redirect to `./app/`. The real app is `app/index.html`.
+- The repo root `index.html` and `app/index.html` are only redirects to `./new/`. The real app is `new/app-<BUILD_ID>.html`.
 - **A deploy is a commit to `main`.** Pages rebuilds in about a minute and the new build is live. There is no other deploy path (Netlify was abandoned: its free credit ran out).
 - A private repo has no GitHub Pages on the free plan, so keep this repo public. (Learned the hard way: flipping it private 404s the site until it is made public again and Pages is re-enabled.)
 
@@ -11,7 +14,7 @@
 1. `src/app-gemini.html` is the original app. `build.py` takes it and applies ~200 labelled replacements, each one asserting it matched exactly once, then writes `app/index.html` + the version files. A broken assumption fails the build instead of shipping a half-patched page.
 2. Edit `src/app-gemini.html` for markup changes, or add a `rep(...)` block in `build.py` for behavioural patches (that is how every feature since 26 Dec was added; the file is one long, commented, ordered patch list).
 3. `python3 build.py` (Python 3 stdlib only, no packages).
-4. Commit `build.py`, `src/`, `app/index.html`, `app/version.txt`, `version.txt` and push to `main`.
+4. Commit `build.py`, `src/`, everything under `new/`, the redirects and `version.txt`, then push to `main`.
 
 ## Build / version mechanism
 - `BUILD_ID` is a timestamp `YYYYMMDD-HHMM` written to `app/version.txt` and `version.txt`.
