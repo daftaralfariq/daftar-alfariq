@@ -175,12 +175,12 @@ CORE = r'''    // ====== الاتصال بالسيرفر (Supabase) ======
       });
     }
 
-    async function refreshFromServer(silent) {
+    async function refreshFromServer(silent, force) {
       if (!sessionCode) return;
       try {
         const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: sessionCode });
         if (!res || res.ok !== true) return;
-        if (res.updated_at && res.updated_at !== lastUpdatedAt) {
+        if (force || (res.updated_at && res.updated_at !== lastUpdatedAt)) {
           lastUpdatedAt = res.updated_at;
           const fresh = buildState(res.data);
           state.employees = fresh.employees;
@@ -2313,9 +2313,10 @@ rep("""    function setAtt(emp, status) {
       if (!isEmp) return;
       const sel = document.getElementById('geoWho');
       const cur = geoWhoId();
-      const sig = state.employees.map(function (e) { return e.id; }).join(',') + '|' + cur;
+      const whoPeople = (state.employees && state.employees.length) ? state.employees : (state.teamSchedule || []);
+      const sig = whoPeople.map(function (e) { return e.id; }).join(',') + '|' + cur;
       if (sel.getAttribute('data-sig') !== sig) {
-        sel.innerHTML = '<option value="">اختار اسمك…</option>' + state.employees.map(function (e) {
+        sel.innerHTML = '<option value="">اختار اسمك…</option>' + whoPeople.map(function (e) {
           return '<option value="' + e.id + '"' + (e.id === cur ? ' selected' : '') + '>' + e.name + '</option>';
         }).join('');
         sel.setAttribute('data-sig', sig);
@@ -2443,7 +2444,7 @@ rep("""          const fresh = buildState(res.data);
           state.staffCodeOn = !(res.data && res.data.meta && res.data.meta.staffCodeOn === false);""", 'polling team data')
 
 rep("""      const demoBtn = document.getElementById('clearDemoBtn');""", """      const empTabBtn = document.querySelector('[data-tab="employees"]');
-      if (empTabBtn) empTabBtn.classList.toggle('hidden', sessionRole === 'emp');
+      if (empTabBtn) empTabBtn.classList.toggle('hidden', sessionRole !== 'manager');
       if (sessionRole === 'emp' && state.activeTab === 'employees') state.activeTab = 'overview';
       const demoBtn = document.getElementById('clearDemoBtn');""", 'hide employees tab for personal')
 
@@ -3467,6 +3468,178 @@ rep("""    function loginLogFor(empId) {""",
       } catch (e) {}
     }
     function loginLogFor(empId) {""", 'version guard fn')
+
+# ================= 28 Dec: صلاحيات الموظف + مفيش «مجهول» لحد معروف =================
+
+# 1) app_get بيبعت الاسم المطالب بيه مع كود الفريق، عشان السيرفر يرجّع سجله هو بس
+rep("""        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: saved });""",
+"""        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: saved, p_emp: (geoWhoId() || null) });""", 'boot: app_get with emp')
+
+rep("""        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: sessionCode });
+        if (!res || res.ok !== true) {
+          // الكود بقى غلط""",
+"""        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: sessionCode, p_emp: (geoWhoId() || null) });
+        if (!res || res.ok !== true) {
+          // الكود بقى غلط""", 'refresh: app_get with emp')
+
+# 2) تابات المدير تختفي للموظف، ويهبط على شاشته هو
+rep("""    function applySession() {
+      state.role = sessionRole === 'manager' ? 'manager' : 'employee';""",
+"""    function applySession() {
+      state.role = sessionRole === 'manager' ? 'manager' : 'employee';
+      // الموظف: مفيش نظرة عامة ولا طلبات الفريق ولا شاشة الموظفين — شاشته هو بس
+      const mgrTabs = ['overview', 'leaves', 'employees'];
+      const mgrSession = sessionRole === 'manager';
+      mgrTabs.forEach(function (t) {
+        const btn = document.querySelector('.tab-btn[data-tab="' + t + '"]');
+        if (btn) btn.classList.toggle('hidden', !mgrSession);
+      });
+      if (!mgrSession && mgrTabs.indexOf(state.activeTab) > -1) state.activeTab = 'attendance';""", 'applySession: employee tabs')
+
+rep("""      setTab(state.activeTab || 'overview');
+      renderAll();
+      startPolling();""",
+"""      setTab(sessionRole === 'manager'
+        ? (state.activeTab || 'overview')
+        : ((state.activeTab === 'attendance' || state.activeTab === 'schedule') ? state.activeTab : 'attendance'));
+      renderAll();
+      startPolling();""", 'enterApp: employee default tab')
+
+# 3) كارت الموظف: رصيده وطلباته هو
+rep("""    <section id="tab-attendance" class="tab-panel hidden fade-in space-y-4">""",
+"""    <section id="tab-attendance" class="tab-panel hidden fade-in space-y-4">
+      <div id="myLeaveCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">رصيد إجازاتك</div>
+            <div id="myLeaveBalance" class="text-lg font-extrabold text-slate-900">—</div>
+            <div id="myLeaveDetail" class="text-[10px] text-slate-500 mt-0.5">—</div>
+          </div>
+          <button type="button" id="myLeaveBtn" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">طلب إجازة</button>
+        </div>
+        <div id="myLeavesList" class="mt-3 space-y-1.5 text-xs"></div>
+      </div>""", 'employee: my leave card')
+
+rep("""      renderLeaves();
+      renderEmployees();""",
+"""      renderLeaves();
+      renderMyLeave();
+      renderEmployees();""", 'renderAll: my leave')
+
+rep("""    function renderLeaves() {""",
+"""    function renderMyLeave() {
+      const card = document.getElementById('myLeaveCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', isMgr);
+      if (isMgr) return;
+      const me = sessionEmp || geoWhoId();
+      const emp = me ? getEmp(me) : null;
+      const balEl = document.getElementById('myLeaveBalance');
+      const detEl = document.getElementById('myLeaveDetail');
+      const listEl = document.getElementById('myLeavesList');
+      if (!emp) {
+        balEl.textContent = 'اختار اسمك الأول';
+        detEl.textContent = 'من «مين انت؟» أول ما تفتح التطبيق.';
+        listEl.innerHTML = '';
+        return;
+      }
+      const b = balanceOf(emp);
+      balEl.textContent = b.known ? (b.remaining + ' يوم من ' + b.base) : 'لسه';
+      detEl.textContent = b.known ? balanceDetailText(emp) : 'الرصيد الافتتاحي لسه مااتحددش — كلّم المدير.';
+      const mine = (state.leaves || []).filter(function (l) { return l.empId === emp.id; });
+      const stWord = { pending: 'منتظر', approved: 'موافق', rejected: 'مرفوض' };
+      listEl.innerHTML = mine.length ? mine.slice(-6).reverse().map(function (l) {
+        const cls = l.status === 'approved' ? 'text-emerald-700' : (l.status === 'rejected' ? 'text-rose-600' : 'text-amber-600');
+        return '<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5"><span class="font-bold text-slate-700">' + l.from + ' ← ' + l.to + ' · ' + (l.type || '') + '</span><span class="text-[10px] font-extrabold ' + cls + '">' + (stWord[l.status] || l.status || '') + '</span></div>';
+      }).join('') : '<div class="text-[11px] text-slate-400 font-bold">مفيش طلبات لسه.</div>';
+    }
+    document.getElementById('myLeaveBtn').addEventListener('click', function () { populateLeaveEmpSelect(); openModal('leaveModal'); });
+    function renderLeaves() {""", 'my leave render')
+
+# 4) طلب الإجازة للموظف عبر RPC مخصص (مش app_patch)
+rep("""    document.getElementById('leaveForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const empPick = sessionEmp || document.getElementById('leaveEmpSelect').value;
+      if (!empPick) {
+        showToast('اختار الموظف الأول من القائمة');
+        return;
+      }
+      const from = document.getElementById('leaveStartDate').value;
+      const to = document.getElementById('leaveEndDate').value;
+      if (to < from) {
+        showToast('تاريخ الانتهاء لازم يكون بعد تاريخ البداية');
+        return;
+      }""",
+"""    document.getElementById('leaveForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const empPick = sessionEmp || document.getElementById('leaveEmpSelect').value;
+      if (!empPick) {
+        showToast('اختار الموظف الأول من القائمة');
+        return;
+      }
+      const from = document.getElementById('leaveStartDate').value;
+      const to = document.getElementById('leaveEndDate').value;
+      if (to < from) {
+        showToast('تاريخ الانتهاء لازم يكون بعد تاريخ البداية');
+        return;
+      }
+      if (sessionRole !== 'manager') {
+        const me = sessionEmp || geoWhoId();
+        if (!me) { showToast('اختار اسمك الأول من «مين انت؟»'); return; }
+        try {
+          const res = await apiRpc('app_leave_request', {
+            p_team: TEAM_ID, p_code: sessionCode, p_emp: me,
+            p_type: document.getElementById('leaveTypeSelect').value,
+            p_from: from, p_to: to,
+            p_reason: document.getElementById('leaveReason').value.trim()
+          });
+          if (!res || res.ok !== true) { showToast('الطلب مااتسجلش — جرّب تاني'); return; }
+        } catch (err) { showToast('مفيش نت — الطلب مااتسجلش'); return; }
+        e.target.reset();
+        closeModal('leaveModal');
+        await refreshFromServer(true);
+        showToast('تم إرسال طلب الإجازة');
+        return;
+      }""", 'leave submit: employee rpc')
+
+# 5) «مين انت؟» إجباري: مفيش دخول بكود الفريق من غير اسم
+rep("""      <button type="button" id="whoSkip" class="mt-3 w-full py-2 text-[11px] font-bold text-slate-400">مش دلوقتي</button>""",
+"""      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">لو اسمك مش في القايمة، كلّم المدير يضيفك الأول.</p>""", 'who modal: no skip')
+
+rep("""    document.getElementById('whoSkip').addEventListener('click', hideWhoModal);""", """""", 'who modal: drop skip handler')
+
+rep("""      geoStore(GEO_WHO_KEY, id);
+      hideWhoModal();
+      loginLogFor(id);
+      geoMsg = '';
+      geoMaybe();""",
+"""      geoStore(GEO_WHO_KEY, id);
+      sessionEmp = id;
+      hideWhoModal();
+      loginLogFor(id);
+      geoMsg = '';
+      refreshFromServer(true, true);
+      renderAll();
+      geoRan = false;
+      geoMaybe();""", 'who modal: refresh after pick')
+
+rep("""      box.innerHTML = state.employees.map(function (e) {
+        return '<button type=\"button\" data-who=\"' + e.id + '\"""",
+"""      const whoList = (state.employees && state.employees.length) ? state.employees : (state.teamSchedule || []);
+      if (!whoList.length) { box.innerHTML = '<div class=\"text-xs font-bold text-slate-500\">مفيش أسماء في الفريق لسه — كلّم المدير.</div>'; return; }
+      box.innerHTML = whoList.map(function (e) {
+        return '<button type=\"button\" data-who=\"' + e.id + '\"""", 'who modal: roster source')
+
+# 6) مفيش «مجهول» لحد معروف: الحالة بقت «مفيش نبضة»
+rep("""      return s === 'inside' ? 'جوه' : (s === 'outside' ? 'بره النطاق' : 'مجهول');""",
+"""      return s === 'inside' ? 'جوه' : (s === 'outside' ? 'بره النطاق' : 'مفيش نبضة');""", 'loc word: no unknown')
+
+rep("""جوه = نبضة من أقل من 5 دقايق وهو في النطاق · بره النطاق = نبضة حديثة من بره النطاق · مجهول = فتح التطبيق بس مفيش نبضة حديثة (مقفول أو من غير إذن الموقع).""",
+"""جوه = نبضة من أقل من 5 دقايق وهو في النطاق · بره النطاق = نبضة حديثة من بره النطاق · مفيش نبضة = فتح التطبيق بس مفيش نبضة حديثة (مقفول أو من غير إذن الموقع).""", 'legend: no unknown')
+
+rep("""محدش بعت نبضة النهارده — كل الأسماء تحت «مجهول» لحد ما حد يفتح التطبيق على موبايله.""",
+"""محدش بعت نبضة النهارده — كل الأسماء تحت «مفيش نبضة» لحد ما حد يفتح التطبيق على موبايله.""", 'note: no unknown')
 
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)

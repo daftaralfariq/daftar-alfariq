@@ -419,6 +419,17 @@
 
     <!-- ATTENDANCE TAB -->
     <section id="tab-attendance" class="tab-panel hidden fade-in space-y-4">
+      <div id="myLeaveCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">رصيد إجازاتك</div>
+            <div id="myLeaveBalance" class="text-lg font-extrabold text-slate-900">—</div>
+            <div id="myLeaveDetail" class="text-[10px] text-slate-500 mt-0.5">—</div>
+          </div>
+          <button type="button" id="myLeaveBtn" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">طلب إجازة</button>
+        </div>
+        <div id="myLeavesList" class="mt-3 space-y-1.5 text-xs"></div>
+      </div>
       <div id="geoBox" class="hidden bg-white rounded-2xl border border-emerald-200 p-3 shadow-sm">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-[11px] font-extrabold text-slate-700">حضورك من الموقع</span>
@@ -1359,6 +1370,14 @@
       <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">الدخول بيتسجل لما حد يفتح التطبيق بالكود ويختار اسمه. اللي مش في القايمة يا إما فتح من غير ما يختار اسم، يا إما لسه مدخلش.</p>
     </div>
   </div>
+  <div id="whoModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+      <h3 class="text-base font-extrabold text-slate-900">مين انت؟</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-3 leading-relaxed">اختار اسمك مرة واحدة — بعد كده التطبيق بيفتكرك، وبيسجّل دخولك وحضورك لوحده.</p>
+      <div id="whoList" class="space-y-1.5 max-h-[50vh] overflow-y-auto"></div>
+      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">لو اسمك مش في القايمة، كلّم المدير يضيفك الأول.</p>
+    </div>
+  </div>
   <div id="presenceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
       <div class="flex items-center justify-between mb-3">
@@ -1366,7 +1385,7 @@
         <button type="button" data-close-modal="presenceModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
       </div>
       <div id="presenceList" class="space-y-2 text-xs"></div>
-      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">جوه = نبضة من أقل من 5 دقايق وهو في النطاق · بره النطاق = نبضة حديثة من بره النطاق · مجهول = فتح التطبيق بس مفيش نبضة حديثة (مقفول أو من غير إذن الموقع).</p>
+      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">جوه = نبضة من أقل من 5 دقايق وهو في النطاق · بره النطاق = نبضة حديثة من بره النطاق · مفيش نبضة = فتح التطبيق بس مفيش نبضة حديثة (مقفول أو من غير إذن الموقع).</p>
     </div>
   </div>
   <div id="empCodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
@@ -1585,7 +1604,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261228-165656';
+    const BUILD_ID = '20261228-234054';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1817,16 +1836,16 @@
       });
     }
 
-    async function refreshFromServer(silent) {
+    async function refreshFromServer(silent, force) {
       if (!sessionCode) return;
       try {
-        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: sessionCode });
+        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: sessionCode, p_emp: (geoWhoId() || null) });
         if (!res || res.ok !== true) {
           // الكود بقى غلط (اتغير أو الكود الشخصي اتوقف): نوقف السؤال ونرجّع شاشة الدخول
           if (res && res.error === 'bad_code') logout('الكود مش صح — ادخل الكود تاني.');
           return;
         }
-        if (res.updated_at && res.updated_at !== lastUpdatedAt) {
+        if (force || (res.updated_at && res.updated_at !== lastUpdatedAt)) {
           lastUpdatedAt = res.updated_at;
           const fresh = buildState(res.data);
           state.employees = fresh.employees;
@@ -1871,10 +1890,18 @@
 
     function applySession() {
       state.role = sessionRole === 'manager' ? 'manager' : 'employee';
+      // الموظف: مفيش نظرة عامة ولا طلبات الفريق ولا شاشة الموظفين — شاشته هو بس
+      const mgrTabs = ['overview', 'leaves', 'employees'];
+      const mgrSession = sessionRole === 'manager';
+      mgrTabs.forEach(function (t) {
+        const btn = document.querySelector('.tab-btn[data-tab="' + t + '"]');
+        if (btn) btn.classList.toggle('hidden', !mgrSession);
+      });
+      if (!mgrSession && mgrTabs.indexOf(state.activeTab) > -1) state.activeTab = 'attendance';
       const toggle = document.getElementById('roleToggle');
       if (toggle) toggle.classList.toggle('hidden', sessionRole !== 'manager');
       const empTabBtn = document.querySelector('[data-tab="employees"]');
-      if (empTabBtn) empTabBtn.classList.toggle('hidden', sessionRole === 'emp');
+      if (empTabBtn) empTabBtn.classList.toggle('hidden', sessionRole !== 'manager');
       if (sessionRole === 'emp' && state.activeTab === 'employees') state.activeTab = 'overview';
       const demoBtn = document.getElementById('clearDemoBtn');
       if (demoBtn) {
@@ -1907,10 +1934,18 @@
       hideAuth();
       loadPhotos();
       presenceStart();
+      versionGuard();
       if (sessionRole === 'manager') loginLogFor('manager');
       else if (sessionRole === 'emp' && sessionEmp) loginLogFor(sessionEmp);
-      else if (sessionRole === 'staff') { const picked = geoWhoId(); if (picked) loginLogFor(picked); }
-      setTab(state.activeTab || 'overview');
+      else if (sessionRole === 'staff') {
+        // الاسم محفوظ من قبل؟ سجّل الدخول على طول من غير ما يلمس حاجة. مفيش اسم؟ اسأله مرة واحدة.
+        const picked = geoWhoId();
+        if (picked && getEmp(picked)) loginLogFor(picked);
+        else { geoStore(GEO_WHO_KEY, null); showWhoModal(); }
+      }
+      setTab(sessionRole === 'manager'
+        ? (state.activeTab || 'overview')
+        : ((state.activeTab === 'attendance' || state.activeTab === 'schedule') ? state.activeTab : 'attendance'));
       renderAll();
       startPolling();
     }
@@ -1939,7 +1974,7 @@
       if (!saved) { showAuth(''); return; }
 
       try {
-        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: saved });
+        const res = await apiRpc('app_get', { p_team: TEAM_ID, p_code: saved, p_emp: (geoWhoId() || null) });
         if (res && res.ok === true) { await enterApp(saved, res); return; }
         localStorage.removeItem(CODE_KEY);
         showAuth(res && res.error === 'locked' ? LOCK_MSG : 'الكود مش صح — جرّب تاني');
@@ -2180,9 +2215,10 @@
       const sel = document.getElementById('geoWho');
       sel.classList.toggle('hidden', !!sessionEmp);
       const cur = geoWhoId();
-      const sig = state.employees.map(function (e) { return e.id; }).join(',') + '|' + cur;
+      const whoPeople = (state.employees && state.employees.length) ? state.employees : (state.teamSchedule || []);
+      const sig = whoPeople.map(function (e) { return e.id; }).join(',') + '|' + cur;
       if (sel.getAttribute('data-sig') !== sig) {
-        sel.innerHTML = '<option value="">اختار اسمك…</option>' + state.employees.map(function (e) {
+        sel.innerHTML = '<option value="">اختار اسمك…</option>' + whoPeople.map(function (e) {
           return '<option value="' + e.id + '"' + (e.id === cur ? ' selected' : '') + '>' + e.name + '</option>';
         }).join('');
         sel.setAttribute('data-sig', sig);
@@ -2504,7 +2540,7 @@
     }
     function locWordOf(id) {
       const s = locStateOf(id);
-      return s === 'inside' ? 'جوه' : (s === 'outside' ? 'بره النطاق' : 'مجهول');
+      return s === 'inside' ? 'جوه' : (s === 'outside' ? 'بره النطاق' : 'مفيش نبضة');
     }
     function locPillHTML(id) {
       const s = locStateOf(id);
@@ -2529,7 +2565,7 @@
       // القايمة دايمًا الفريق كله: جوه الأول، وبعده بره النطاق، وبعده مجهول
       const ids = [];
       const seen = {};
-      function addId(id) { if (id && !seen[id]) { seen[id] = 1; ids.push(id); } }
+      function addId(id) { if (!id || id === 'manager' || seen[id]) return; seen[id] = 1; ids.push(id); }
       state.employees.forEach(function (e) { addId(e.id); });
       presenceFresh().forEach(function (p) { addId(p.id); });
       loginRows('today').forEach(function (r) { addId(r.id); });
@@ -2539,7 +2575,7 @@
         box.innerHTML = head + '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-slate-500 font-bold"><span>مفيش أسماء لسه</span><span class="text-[10px]">لسه مفيش فريق ولا نبضات</span></div>';
         return;
       }
-      const note = (presenceFresh().length ? '' : '<div class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 leading-relaxed">محدش بعت نبضة النهارده — كل الأسماء تحت «مجهول» لحد ما حد يفتح التطبيق على موبايله.</div>');
+      const note = (presenceFresh().length ? '' : '<div class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 leading-relaxed">محدش بعت نبضة النهارده — كل الأسماء تحت «مفيش نبضة» لحد ما حد يفتح التطبيق على موبايله.</div>');
       box.innerHTML = head + note + ids.map(function (id) {
         const p = presenceById()[id];
         let when = 'مفيش نبضة حديثة';
@@ -2590,7 +2626,7 @@
       try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
     }
     function loginFlags() {
-      const rows = loginRows('today');
+      const rows = loginRows('today').filter(function (r) { return r.id !== 'manager'; });
       const total = state.employees.length;
       const dev = {};
       rows.forEach(function (r) {
@@ -2629,7 +2665,7 @@
       const n = r.n || 1;
       const devs = (r.devices || []).length;
       const tail = withTime ? (n + ' مرة · آخر دخول ' + fmtClock(r.last) + ' · ' + devs + ' جهاز') : (n + ' مرة · ' + devs + ' جهاز');
-      return '<div class="rounded-xl border border-slate-200 px-3 py-2"><div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-800 truncate">' + empNameOf(r.id) + '</span>' + locPillHTML(r.id) + '</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">' + tail + '</div></div>';
+      return '<div class="rounded-xl border border-slate-200 px-3 py-2"><div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-800 truncate">' + empNameOf(r.id) + '</span>' + (r.id === 'manager' ? '<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold shrink-0 bg-indigo-50 text-indigo-700 border-indigo-200">مدير</span>' : locPillHTML(r.id)) + '</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">' + tail + '</div></div>';
     }
     function renderLoginList() {
       const box = document.getElementById('loginList');
@@ -2644,6 +2680,25 @@
       const flags = loginFlags();
       const flagBox = flags.length ? '<div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-800 leading-relaxed">' + flags.map(function (f) { return '• ' + f; }).join('<br>') + '</div>' : '';
       box.innerHTML = head + body + weekHead + weekBody + flagBox;
+    }
+    // لو الصفحة دي مش آخر بيلد (لينك قديم أو تاب مفتوح من امبارح) — شريط واضح وتحويل تلقائي
+    function versionGuard() {
+      try {
+        fetch('current.txt?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (t) {
+            var v = (t || '').trim();
+            if (!/^[0-9]{8}-[0-9]{6}$/.test(v) || v === BUILD_ID) return;
+            if (document.getElementById('oldBuildBar')) return;
+            var bar = document.createElement('div');
+            bar.id = 'oldBuildBar';
+            bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99998;background:#b45309;color:#fff;font:700 12px system-ui;padding:9px 10px;text-align:center;direction:rtl;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+            bar.innerHTML = 'النسخة دي قديمة — مش هتسجل على النسخة الحالية. <a href="./" style="color:#fff;text-decoration:underline">افتح النسخة الجديدة</a>';
+            document.body.appendChild(bar);
+            setTimeout(function () { location.replace('./'); }, 6000);
+          })
+          .catch(function () {});
+      } catch (e) {}
     }
     function loginLogFor(empId) {
       if (!sessionCode) return;
@@ -3128,6 +3183,34 @@
       `;
     }
 
+    function renderMyLeave() {
+      const card = document.getElementById('myLeaveCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', isMgr);
+      if (isMgr) return;
+      const me = sessionEmp || geoWhoId();
+      const emp = me ? getEmp(me) : null;
+      const balEl = document.getElementById('myLeaveBalance');
+      const detEl = document.getElementById('myLeaveDetail');
+      const listEl = document.getElementById('myLeavesList');
+      if (!emp) {
+        balEl.textContent = 'اختار اسمك الأول';
+        detEl.textContent = 'من «مين انت؟» أول ما تفتح التطبيق.';
+        listEl.innerHTML = '';
+        return;
+      }
+      const b = balanceOf(emp);
+      balEl.textContent = b.known ? (b.remaining + ' يوم من ' + b.base) : 'لسه';
+      detEl.textContent = b.known ? balanceDetailText(emp) : 'الرصيد الافتتاحي لسه مااتحددش — كلّم المدير.';
+      const mine = (state.leaves || []).filter(function (l) { return l.empId === emp.id; });
+      const stWord = { pending: 'منتظر', approved: 'موافق', rejected: 'مرفوض' };
+      listEl.innerHTML = mine.length ? mine.slice(-6).reverse().map(function (l) {
+        const cls = l.status === 'approved' ? 'text-emerald-700' : (l.status === 'rejected' ? 'text-rose-600' : 'text-amber-600');
+        return '<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5"><span class="font-bold text-slate-700">' + l.from + ' ← ' + l.to + ' · ' + (l.type || '') + '</span><span class="text-[10px] font-extrabold ' + cls + '">' + (stWord[l.status] || l.status || '') + '</span></div>';
+      }).join('') : '<div class="text-[11px] text-slate-400 font-bold">مفيش طلبات لسه.</div>';
+    }
+    document.getElementById('myLeaveBtn').addEventListener('click', function () { populateLeaveEmpSelect(); openModal('leaveModal'); });
     function renderLeaves() {
       const container = document.getElementById('leavesListContainer');
       const filtered = [...state.leaves].sort(function (a, b) {
@@ -3282,6 +3365,7 @@
       renderAttendanceTable();
       renderSchedule();
       renderLeaves();
+      renderMyLeave();
       renderEmployees();
       populateLeaveEmpSelect();
       if (state.activeTab === 'overview') renderChart();
@@ -3329,6 +3413,46 @@
       loginLogFor(this.value);
       geoMaybe();
     });
+
+    // ====== «مين انت؟» أول مرة ======
+    function renderWhoList() {
+      const box = document.getElementById('whoList');
+      if (!box) return;
+      const whoList = (state.employees && state.employees.length) ? state.employees : (state.teamSchedule || []);
+      if (!whoList.length) { box.innerHTML = '<div class="text-xs font-bold text-slate-500">مفيش أسماء في الفريق لسه — كلّم المدير.</div>'; return; }
+      box.innerHTML = whoList.map(function (e) {
+        return '<button type="button" data-who="' + e.id + '" class="w-full text-right rounded-xl border border-slate-200 px-3 py-2.5 font-extrabold text-slate-800 bg-white">' + e.name + '</button>';
+      }).join('');
+    }
+    function showWhoModal() {
+      const m = document.getElementById('whoModal');
+      if (!m) return;
+      renderWhoList();
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function hideWhoModal() {
+      const m = document.getElementById('whoModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('whoList').addEventListener('click', function (ev) {
+      const btn = ev.target.closest('[data-who]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-who');
+      geoStore(GEO_WHO_KEY, id);
+      sessionEmp = id;
+      hideWhoModal();
+      loginLogFor(id);
+      geoMsg = '';
+      refreshFromServer(true, true);
+      renderAll();
+      geoRan = false;
+      geoMaybe();
+      showToast('تمام يا ' + empNameOf(id) + ' — سجلناك');
+    });
+
     document.getElementById('empCodeSave').addEventListener('click', async function () {
       const v = document.getElementById('empCodeInput').value.trim();
       if (!/^[0-9]+$/.test(v)) { showToast('الكود أرقام بس'); return; }
@@ -3536,7 +3660,7 @@
     document.getElementById('quickAddLeaveBtn').addEventListener('click', openLeaveForm);
     document.getElementById('openAddEmpModalBtn').addEventListener('click', () => openModal('empModal'));
 
-    document.getElementById('leaveForm').addEventListener('submit', (e) => {
+    document.getElementById('leaveForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const empPick = sessionEmp || document.getElementById('leaveEmpSelect').value;
       if (!empPick) {
@@ -3547,6 +3671,24 @@
       const to = document.getElementById('leaveEndDate').value;
       if (to < from) {
         showToast('تاريخ الانتهاء لازم يكون بعد تاريخ البداية');
+        return;
+      }
+      if (sessionRole !== 'manager') {
+        const me = sessionEmp || geoWhoId();
+        if (!me) { showToast('اختار اسمك الأول من «مين انت؟»'); return; }
+        try {
+          const res = await apiRpc('app_leave_request', {
+            p_team: TEAM_ID, p_code: sessionCode, p_emp: me,
+            p_type: document.getElementById('leaveTypeSelect').value,
+            p_from: from, p_to: to,
+            p_reason: document.getElementById('leaveReason').value.trim()
+          });
+          if (!res || res.ok !== true) { showToast('الطلب مااتسجلش — جرّب تاني'); return; }
+        } catch (err) { showToast('مفيش نت — الطلب مااتسجلش'); return; }
+        e.target.reset();
+        closeModal('leaveModal');
+        await refreshFromServer(true);
+        showToast('تم إرسال طلب الإجازة');
         return;
       }
       state.leaves.push({
