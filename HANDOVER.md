@@ -27,7 +27,7 @@
   - `team_photos(team_id, emp_id, data)` — base64 photos, shrunk on the phone before upload.
   - `emp_codes(team_id, emp_id, code_hash, disabled)` — one bcrypt code per employee.
 - Team id: `room-service` (13 employees, ids `m1`…`m13`).
-- SQL, in order: `schema.sql`, `photos.sql`, `emp_codes.sql`, `geo_attendance.sql`, `auth_security.sql` (code lockout + 6-digit personal codes, 28 Dec). `pending_check.sql` is the monitor query.
+- SQL, in order: `schema.sql`, `photos.sql`, `emp_codes.sql`, `geo_attendance.sql`, `auth_security.sql` (code lockout + 6-digit personal codes), `presence.sql` (inside-the-hotel heartbeat), `logins.sql` (manager entry log) — all 28 Dec. `pending_check.sql` is the monitor query.
 - RPCs: `app_status`, `app_setup`, `app_get` (returns state; filters to one employee when the code is a personal code), `app_patch` (manager-only for employees/meta; forces `empId` + `pending` on a personal code's leave), `app_emp_code` (manager sets/disables/deletes a personal code), `app_shared_code` (manager switch for the shared staff code), `app_att_geo` (location check-in), `app_photos`, `app_photo_set`.
 - Status keys inside `att[date]`: `present` = «شغل», `leave` = «إجازة», `off` = «راحة»; no key = «لسه». Legacy `absent`/`late` values are displayed as «لسه» and never counted as leave or work.
 - Location flag: `employees[].attSrc[date] = 'geo'` (location) or `'manual'` (a human tap). The manager's row shows «من الموقع» / «بالإيد» from it. `app_att_geo` accepts only today's date in Africa/Cairo, only when the day is unmarked and not إجازة/راحة, and a personal code can only mark itself.
