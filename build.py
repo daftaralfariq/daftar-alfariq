@@ -3187,6 +3187,91 @@ rep("""      renderLogins();
       refreshDateLabels();
       renderAttDateBar();""", 'renderAll: attendance date bar')
 
+# ---- 28 Dec: قوايم «جوه النطاق» و«الدخول» بأسماء وحالة لكل واحد ----
+rep("""    function renderPresenceList() {
+      const box = document.getElementById('presenceList');
+      if (!box) return;
+      const rows = presenceInside();
+      if (!rows.length) { box.innerHTML = '<div class="text-slate-500 font-bold">مفيش حد جوه النطاق دلوقتي.</div>'; return; }
+      box.innerHTML = rows.map(function (p) {
+        const emp = getEmp(p.id);
+        const mins = Math.max(0, Math.round((p.age || 0) / 60));
+        const when = mins < 1 ? 'آخر نبضة دلوقتي' : ('آخر نبضة من ' + mins + ' دقيقة');
+        return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2"><span class="font-extrabold text-slate-800">' + (emp ? emp.name : p.id) + '</span><span class="text-[10px] text-slate-400 font-bold">' + when + '</span></div>';
+      }).join('');
+    }""",
+"""    function presenceById() {
+      const m = {};
+      (state.presence || []).forEach(function (p) { m[p.id] = p; });
+      return m;
+    }
+    function locStateOf(id) {
+      const p = presenceById()[id];
+      if (!p || typeof p.age !== 'number' || p.age > PRESENCE_FRESH_SEC) return 'unknown';
+      return p.inside ? 'inside' : 'outside';
+    }
+    function locWordOf(id) {
+      const s = locStateOf(id);
+      return s === 'inside' ? 'جوه' : (s === 'outside' ? 'بره النطاق' : 'مجهول');
+    }
+    function locPillHTML(id) {
+      const s = locStateOf(id);
+      const cls = s === 'inside' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        : (s === 'outside' ? 'bg-rose-50 text-rose-700 border-rose-200'
+        : 'bg-slate-100 text-slate-500 border-slate-200');
+      return '<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold shrink-0 ' + cls + '">' + locWordOf(id) + '</span>';
+    }
+    // اللي جوه النطاق، وبعدهم اللي بره، وبعدهم أي حد فتح التطبيق النهارده من غير نبضة
+    function presenceListIds() {
+      const seen = {};
+      const out = [];
+      presenceFresh().forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; out.push(p.id); } });
+      loginRows('today').forEach(function (r) { if (!seen[r.id]) { seen[r.id] = 1; out.push(r.id); } });
+      const rank = { inside: 0, outside: 1, unknown: 2 };
+      return out.sort(function (a, b) { return rank[locStateOf(a)] - rank[locStateOf(b)]; });
+    }
+    function renderPresenceList() {
+      const box = document.getElementById('presenceList');
+      if (!box) return;
+      const ids = presenceListIds();
+      if (!ids.length) {
+        box.innerHTML = '<div class="text-slate-500 font-bold leading-relaxed">مفيش حد فتح التطبيق النهارده لسه. العدد ده بيتحسب من الموبايلات اللي التطبيق فاتح عليها وبتبعت نبضة.</div>';
+        return;
+      }
+      box.innerHTML = ids.map(function (id) {
+        const p = presenceById()[id];
+        const emp = getEmp(id);
+        let when = 'مفيش نبضة حديثة';
+        if (p && typeof p.age === 'number' && p.age <= PRESENCE_FRESH_SEC) {
+          const mins = Math.max(0, Math.round(p.age / 60));
+          when = mins < 1 ? 'آخر نبضة دلوقتي' : ('آخر نبضة من ' + mins + ' دقيقة');
+        }
+        return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2"><span class="font-extrabold text-slate-800 truncate">' + (emp ? emp.name : id) + '</span><span class="flex items-center gap-1.5">' + locPillHTML(id) + '<span class="text-[10px] text-slate-400 font-bold whitespace-nowrap">' + when + '</span></span></div>';
+      }).join('');
+    }""", 'presence list: names + states')
+
+rep("""      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">اللي مش في القايمة يا إما بره النطاق، يا إما التطبيق مقفول على موبايله، يا إما آخر نبضة بقالها أكتر من 5 دقايق.</p>""",
+"""      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">جوه = نبضة من أقل من 5 دقايق وهو في النطاق · بره النطاق = نبضة حديثة من بره النطاق · مجهول = فتح التطبيق بس مفيش نبضة حديثة (مقفول أو من غير إذن الموقع).</p>""", 'presence modal: legend')
+
+rep("""    function loginRowHTML(r, withTime) {
+      const n = r.n || 1;
+      const devs = (r.devices || []).length;
+      const tail = withTime ? (n + ' مرة · آخر دخول ' + fmtClock(r.last) + ' · ' + devs + ' جهاز') : (n + ' مرة · ' + devs + ' جهاز');
+      return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2"><span class="font-extrabold text-slate-800">' + empNameOf(r.id) + '</span><span class="text-[10px] text-slate-500 font-bold">' + tail + '</span></div>';
+    }""",
+"""    function loginRowHTML(r, withTime) {
+      const n = r.n || 1;
+      const devs = (r.devices || []).length;
+      const tail = withTime ? (n + ' مرة · آخر دخول ' + fmtClock(r.last) + ' · ' + devs + ' جهاز') : (n + ' مرة · ' + devs + ' جهاز');
+      return '<div class="rounded-xl border border-slate-200 px-3 py-2"><div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-800 truncate">' + empNameOf(r.id) + '</span>' + locPillHTML(r.id) + '</div><div class="text-[10px] text-slate-500 font-bold mt-0.5">' + tail + '</div></div>';
+    }""", 'login rows: location state')
+
+rep("""      const body = rows.length ? rows.map(function (r) { return loginRowHTML(r, true); }).join('') : '<div class="text-slate-500 font-bold">محدش دخل النهارده لسه.</div>';""",
+"""      const body = rows.length ? rows.map(function (r) { return loginRowHTML(r, true); }).join('') : '<div class="text-slate-500 font-bold leading-relaxed">مفيش دخول متسجل النهارده. السجل بيبدأ من البيلد ده — أول ما حد يفتح التطبيق ويختار اسمه هيظهر هنا.</div>';""", 'login list: empty today')
+
+rep("""      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="text-slate-500 font-bold">مفيش دخول الأسبوع ده.</div>';""",
+"""      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="text-slate-500 font-bold leading-relaxed">مفيش دخول متسجل الأسبوع ده لسه.</div>';""", 'login list: empty week')
+
 import os
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(out)
