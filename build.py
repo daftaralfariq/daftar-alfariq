@@ -3439,6 +3439,35 @@ rep("""    document.getElementById('geoWho').addEventListener('change', function
     });
     document.getElementById('whoSkip').addEventListener('click', hideWhoModal);""", 'who modal: js')
 
+# ---- 28 Dec: حارس النسخة — أي صفحة مش آخر بيلد تنبّه و تحوّل على البيت الجديد
+rep("""      presenceStart();
+      if (sessionRole === 'manager') loginLogFor('manager');""",
+"""      presenceStart();
+      versionGuard();
+      if (sessionRole === 'manager') loginLogFor('manager');""", 'enterApp: version guard call')
+
+rep("""    function loginLogFor(empId) {""",
+"""    // لو الصفحة دي مش آخر بيلد (لينك قديم أو تاب مفتوح من امبارح) — شريط واضح وتحويل تلقائي
+    function versionGuard() {
+      try {
+        fetch('current.txt?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (t) {
+            var v = (t || '').trim();
+            if (!/^[0-9]{8}-[0-9]{6}$/.test(v) || v === BUILD_ID) return;
+            if (document.getElementById('oldBuildBar')) return;
+            var bar = document.createElement('div');
+            bar.id = 'oldBuildBar';
+            bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99998;background:#b45309;color:#fff;font:700 12px system-ui;padding:9px 10px;text-align:center;direction:rtl;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+            bar.innerHTML = 'النسخة دي قديمة — مش هتسجل على النسخة الحالية. <a href="./" style="color:#fff;text-decoration:underline">افتح النسخة الجديدة</a>';
+            document.body.appendChild(bar);
+            setTimeout(function () { location.replace('./'); }, 6000);
+          })
+          .catch(function () {});
+      } catch (e) {}
+    }
+    function loginLogFor(empId) {""", 'version guard fn')
+
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
