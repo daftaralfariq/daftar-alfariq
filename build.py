@@ -3366,6 +3366,79 @@ rep("""    function loginFlags() {
       const rows = loginRows('today').filter(function (r) { return r.id !== 'manager'; });
       const total = state.employees.length;""", 'login flags: skip manager devices')
 
+# ---- 28 Dec: «مين انت؟» — أول ما موظف يفتح بكود الفريق من غير اسم متحفظ، يسأله مرة واحدة ويسجّل دخوله
+rep("""  <div id="presenceModal" class="fixed inset-0 z-50 hidden""",
+"""  <div id="whoModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+      <h3 class="text-base font-extrabold text-slate-900">مين انت؟</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-3 leading-relaxed">اختار اسمك مرة واحدة — بعد كده التطبيق بيفتكرك، وبيسجّل دخولك وحضورك لوحده.</p>
+      <div id="whoList" class="space-y-1.5 max-h-[50vh] overflow-y-auto"></div>
+      <button type="button" id="whoSkip" class="mt-3 w-full py-2 text-[11px] font-bold text-slate-400">مش دلوقتي</button>
+    </div>
+  </div>
+  <div id="presenceModal" class="fixed inset-0 z-50 hidden""", 'who modal')
+
+rep("""      presenceStart();
+      if (sessionRole === 'manager') loginLogFor('manager');
+      else if (sessionRole === 'emp' && sessionEmp) loginLogFor(sessionEmp);
+      else if (sessionRole === 'staff') { const picked = geoWhoId(); if (picked) loginLogFor(picked); }""",
+"""      presenceStart();
+      if (sessionRole === 'manager') loginLogFor('manager');
+      else if (sessionRole === 'emp' && sessionEmp) loginLogFor(sessionEmp);
+      else if (sessionRole === 'staff') {
+        // الاسم محفوظ من قبل؟ سجّل الدخول على طول من غير ما يلمس حاجة. مفيش اسم؟ اسأله مرة واحدة.
+        const picked = geoWhoId();
+        if (picked && getEmp(picked)) loginLogFor(picked);
+        else { geoStore(GEO_WHO_KEY, null); showWhoModal(); }
+      }""", 'enterApp: who prompt + log')
+
+rep("""    document.getElementById('geoWho').addEventListener('change', function () {
+      geoStore(GEO_WHO_KEY, this.value || null);
+      geoMsg = '';
+      loginLogFor(this.value);
+      geoMaybe();
+    });""",
+"""    document.getElementById('geoWho').addEventListener('change', function () {
+      geoStore(GEO_WHO_KEY, this.value || null);
+      geoMsg = '';
+      loginLogFor(this.value);
+      geoMaybe();
+    });
+
+    // ====== «مين انت؟» أول مرة ======
+    function renderWhoList() {
+      const box = document.getElementById('whoList');
+      if (!box) return;
+      box.innerHTML = state.employees.map(function (e) {
+        return '<button type="button" data-who="' + e.id + '" class="w-full text-right rounded-xl border border-slate-200 px-3 py-2.5 font-extrabold text-slate-800 bg-white">' + e.name + '</button>';
+      }).join('');
+    }
+    function showWhoModal() {
+      const m = document.getElementById('whoModal');
+      if (!m) return;
+      renderWhoList();
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function hideWhoModal() {
+      const m = document.getElementById('whoModal');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('whoList').addEventListener('click', function (ev) {
+      const btn = ev.target.closest('[data-who]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-who');
+      geoStore(GEO_WHO_KEY, id);
+      hideWhoModal();
+      loginLogFor(id);
+      geoMsg = '';
+      geoMaybe();
+      showToast('تمام يا ' + empNameOf(id) + ' — سجلناك');
+    });
+    document.getElementById('whoSkip').addEventListener('click', hideWhoModal);""", 'who modal: js')
+
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
