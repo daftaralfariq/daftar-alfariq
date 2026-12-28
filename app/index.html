@@ -1523,7 +1523,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261228-0035';
+    const BUILD_ID = '20261228-0457';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1656,7 +1656,20 @@
     let syncTimer = null;
     let saveTimer = null;
 
+    function deviceId() {
+      try {
+        let d = localStorage.getItem('dev_id_v1');
+        if (!d || d.length < 8) {
+          d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem('dev_id_v1', d);
+        }
+        return d;
+      } catch (e) { return 'd-nostore'; }
+    }
+
     async function apiRpc(fn, body) {
+      // كل نداء بكود بياخد هوية الجهاز: القفل بقى للجهاز اللي بيغلط مش للفريق كله
+      if (body && body.p_code && !body.p_device) body.p_device = deviceId();
       const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
         method: 'POST',
         headers: {

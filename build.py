@@ -2603,6 +2603,25 @@ rep("""        <span id="roleNoticeText"><strong>وضع المدير مفعّل:
 """        <span id="roleNoticeText"><strong>وضع المدير مفعّل:</strong> يمكنك تعديل الحضور، تغيير الجدول الأسبوعي، إضافة موظفين، والموافقة على طلبات الإجازات.</span>
         <span id="buildStampTop" class="shrink-0 px-2 py-0.5 rounded-md bg-white/70 border border-indigo-200 text-[10px] font-bold text-indigo-700 dir-ltr">—</span>""", 'header build badge')
 
+# ---- 28 Dec: هوية الجهاز (قفل لكل جهاز لوحده) ----
+rep("""    async function apiRpc(fn, body) {
+      const res = await fetch(""",
+"""    function deviceId() {
+      try {
+        let d = localStorage.getItem('dev_id_v1');
+        if (!d || d.length < 8) {
+          d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem('dev_id_v1', d);
+        }
+        return d;
+      } catch (e) { return 'd-nostore'; }
+    }
+
+    async function apiRpc(fn, body) {
+      // كل نداء بكود بياخد هوية الجهاز: القفل بقى للجهاز اللي بيغلط مش للفريق كله
+      if (body && body.p_code && !body.p_device) body.p_device = deviceId();
+      const res = await fetch(""", 'apiRpc: device id')
+
 # ---- 28 Dec: حماية الأكواد (قفل بعد محاولات غلط + 6 أرقام للأكواد الشخصية) ----
 rep("""        localStorage.removeItem(CODE_KEY);
         showAuth('الكود مش صح — جرّب تاني');""",
