@@ -3641,6 +3641,118 @@ rep("""جوه = نبضة من أقل من 5 دقايق وهو في النطاق 
 rep("""محدش بعت نبضة النهارده — كل الأسماء تحت «مجهول» لحد ما حد يفتح التطبيق على موبايله.""",
 """محدش بعت نبضة النهارده — كل الأسماء تحت «مفيش نبضة» لحد ما حد يفتح التطبيق على موبايله.""", 'note: no unknown')
 
+
+# ================= 29 Dec: تنبيهات المدير (طلب إجازة جديد + شيفت بدأ ومفيش تسجيل) =================
+rep("""    <section id="tab-overview" class="tab-panel fade-in space-y-5">""",
+"""    <section id="tab-overview" class="tab-panel fade-in space-y-5">
+      <div id="mgrAlertsCard" class="hidden bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-slate-800">تنبيهات</div>
+          <button type="button" id="notifyBtn" class="text-[10px] font-bold text-indigo-600 underline">فعّل تنبيهات الموبايل</button>
+        </div>
+        <div id="mgrAlertsList" class="mt-2 space-y-1.5 text-xs"></div>
+      </div>""", 'alerts card')
+
+rep("""    function renderMyLeave() {""",
+"""    // ====== تنبيهات المدير: طلبات إجازة جديدة + شيفت بدأ ومفيش تسجيل حضور ======
+    const SHIFT_START_MIN = { morning: 9 * 60, evening: 13 * 60 };
+    const SHIFT_START_TXT = { morning: '٩ الصبح', evening: '١ الضهر' };
+    const ALERT_LATE_MIN = 15;
+    function cairoMinutes() {
+      try {
+        const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+        let h = 0, m = 0;
+        p.forEach(function (x) { if (x.type === 'hour') h = Number(x.value); if (x.type === 'minute') m = Number(x.value); });
+        return (h % 24) * 60 + m;
+      } catch (e) { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+    }
+    function todayShiftIndex() {
+      try {
+        const d = new Date(isoDate() + 'T12:00:00Z');
+        return (d.getUTCDay() + 1) % 7;   // 0 = السبت
+      } catch (e) { return -1; }
+    }
+    function shiftAlertsToday() {
+      const idx = todayShiftIndex();
+      const nowMin = cairoMinutes();
+      const t = isoDate();
+      const out = [];
+      (state.employees || []).forEach(function (emp) {
+        const shift = (emp.schedule && emp.schedule[idx]) || 'off';
+        const start = SHIFT_START_MIN[shift];
+        if (!start) return;                       // راحة / أونلاين: مفيش ميعاد بداية ثابت
+        if (nowMin < start + ALERT_LATE_MIN) return;
+        const st = (emp.att || {})[t];
+        if (st) return;                           // اتسجل — مفيش تنبيه
+        out.push({ id: 'shift:' + t + ':' + emp.id, kind: 'shift', emp: emp, shift: shift, txt: emp.name + ' شيفته بدأ ' + SHIFT_START_TXT[shift] + ' ومفيش تسجيل حضور' });
+      });
+      return out;
+    }
+    function pendingLeaveAlerts() {
+      return (state.leaves || []).filter(function (l) { return l.status === 'pending'; }).map(function (l) {
+        const emp = getEmp(l.empId);
+        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب إجازة من ' + (emp ? emp.name : 'موظف') + ' — من ' + l.from + ' لـ ' + l.to };
+      });
+    }
+    function renderMgrAlerts() {
+      const card = document.getElementById('mgrAlertsCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', !isMgr);
+      if (!isMgr) return;
+      const leaveAlerts = pendingLeaveAlerts();
+      const shiftAlerts = shiftAlertsToday();
+      const all = leaveAlerts.concat(shiftAlerts);
+      const box = document.getElementById('mgrAlertsList');
+      if (!all.length) {
+        box.innerHTML = '<div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">مفيش تنبيهات دلوقتي — كل حاجة متسجلة.</div>';
+      } else {
+        box.innerHTML = all.map(function (a) {
+          const cls = a.kind === 'leave' ? 'bg-indigo-50 border-indigo-200 text-indigo-900' : 'bg-amber-50 border-amber-200 text-amber-900';
+          return '<div class="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 ' + cls + '"><span class="font-bold leading-relaxed">' + a.txt + '</span></div>';
+        }).join('');
+      }
+      // شارة عدد على تاب طلبات الإجازات
+      const leavesBtn = document.querySelector('.tab-btn[data-tab="leaves"]');
+      if (leavesBtn) {
+        let badge = document.getElementById('leavesBadge');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.id = 'leavesBadge';
+          badge.className = 'inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold';
+          leavesBtn.appendChild(badge);
+        }
+        badge.textContent = String(leaveAlerts.length);
+        badge.classList.toggle('hidden', !leaveAlerts.length);
+      }
+      // تنبيه على الموبايل (لو الإذن متاح) — مرة واحدة لكل تنبيه
+      const sig = all.map(function (a) { return a.id; }).sort().join(',');
+      try {
+        if (sig && sig !== localStorage.getItem('alerts_notified_v1')) {
+          localStorage.setItem('alerts_notified_v1', sig);
+          if (window.Notification && Notification.permission === 'granted') {
+            new Notification('دفتر الفريق', { body: all[0].txt, tag: 'daftar-' + all[0].id });
+          }
+        }
+      } catch (e) {}
+    }
+    function renderMyLeave() {""", 'alerts render')
+
+rep("""      renderLeaves();
+      renderMyLeave();""",
+"""      renderLeaves();
+      renderMyLeave();
+      renderMgrAlerts();""", 'renderAll: alerts')
+
+rep("""    document.getElementById('myLeaveBtn').addEventListener('click', function () { populateLeaveEmpSelect(); openModal('leaveModal'); });""",
+"""    document.getElementById('myLeaveBtn').addEventListener('click', function () { populateLeaveEmpSelect(); openModal('leaveModal'); });
+    document.getElementById('notifyBtn').addEventListener('click', function () {
+      if (!window.Notification) { showToast('المتصفح ده مش بيدعم التنبيهات'); return; }
+      Notification.requestPermission().then(function (p) {
+        showToast(p === 'granted' ? 'التنبيهات اتفعّلت على الموبايل' : 'التنبيهات متقفلة من إعدادات المتصفح');
+      }).catch(function () { showToast('التنبيهات مش متاحة'); });
+    });""", 'alerts notify button')
+
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
