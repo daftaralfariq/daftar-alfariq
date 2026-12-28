@@ -3620,6 +3620,7 @@ rep("""      geoStore(GEO_WHO_KEY, id);
       loginLogFor(id);
       geoMsg = '';
       refreshFromServer(true, true);
+      fetchNotes();
       renderAll();
       geoRan = false;
       geoMaybe();""", 'who modal: refresh after pick')
@@ -3878,6 +3879,129 @@ rep("""    document.getElementById('notifyBtn').addEventListener('click', functi
       } catch (e) { showToast('الصورة مااتحفظتش — جرّب من متصفح تاني'); }
     });
     document.getElementById('notifyBtn').addEventListener('click', function () {""", 'report wiring')
+
+
+# ================= 29 Dec: ملاحظة من المدير لموظف واحد =================
+rep("""<button type="button" data-emp-code="${emp.id}" class="text-emerald-700 hover:text-emerald-900 font-bold text-[11px]">كود الموظف</button>""",
+"""<button type="button" data-emp-code="${emp.id}" class="text-emerald-700 hover:text-emerald-900 font-bold text-[11px]">كود الموظف</button><button type="button" data-emp-note="${emp.id}" class="text-amber-700 hover:text-amber-900 font-bold text-[11px]">ملاحظة</button>""", 'card: note button')
+
+rep("""  <div id="reportModal" class="fixed inset-0 z-[55] hidden""",
+"""  <div id="noteModal" class="fixed inset-0 z-[56] hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h3 class="text-base font-extrabold text-slate-900">ملاحظة لـ <span id="noteWho"></span></h3>
+        <button type="button" data-close-modal="noteModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <textarea id="noteBody" rows="3" maxlength="600" placeholder="اكتب الملاحظة…" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+      <button type="button" id="noteSend" class="mt-2 w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">إرسال</button>
+      <div class="text-[11px] font-extrabold text-slate-500 mt-3 mb-1">الملاحظات اللي اتبعتت له</div>
+      <div id="noteList" class="space-y-1.5 text-xs"></div>
+      <p class="text-[10px] text-slate-400 mt-2 leading-relaxed">الملاحظة رسالة بس — مالهاش أي علاقة بالحضور ولا الإجازات ولا الرصيد.</p>
+    </div>
+  </div>
+  <div id="reportModal" class="fixed inset-0 z-[55] hidden""", 'note modal')
+
+rep("""    <section id="tab-attendance" class="tab-panel hidden fade-in space-y-4">
+      <div id="myLeaveCard" """,
+"""    <section id="tab-attendance" class="tab-panel hidden fade-in space-y-4">
+      <div id="myNotesCard" class="hidden bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+        <div class="text-xs font-extrabold text-slate-800 mb-2">ملاحظات من المدير</div>
+        <div id="myNotesList" class="space-y-1.5 text-xs"></div>
+      </div>
+      <div id="myLeaveCard" """, 'employee notes card')
+
+rep("""    // ====== تقرير الشهر: شغل / إجازة / راحة لكل موظف ======""",
+"""    // ====== ملاحظات المدير ======
+    let noteEmpId = '';
+    function notesFor(empId) {
+      return (state.notes || []).filter(function (n) { return n.emp_id === empId; });
+    }
+    function noteDate(n) {
+      try {
+        const d = new Date(n.created_at);
+        return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d);
+      } catch (e) { return ''; }
+    }
+    async function fetchNotes() {
+      if (!sessionCode) return;
+      try {
+        const res = await apiRpc('app_notes_list', { p_team: TEAM_ID, p_code: sessionCode, p_emp: (geoWhoId() || null) });
+        if (res && res.ok === true) { state.notes = res.notes || []; renderNotes(); }
+      } catch (e) {}
+    }
+    function renderNotes() {
+      // الموظف: ملاحظاته هو بس (السيرفر بيرجّع اللي باسمه)
+      const card = document.getElementById('myNotesCard');
+      if (card) {
+        const me = sessionEmp || geoWhoId();
+        const mine = me ? notesFor(me) : [];
+        card.classList.toggle('hidden', sessionRole === 'manager' || !mine.length);
+        const box = document.getElementById('myNotesList');
+        if (box && sessionRole !== 'manager') {
+          box.innerHTML = mine.map(function (n) {
+            const unread = !n.read_at;
+            return '<div class="rounded-xl border ' + (unread ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white') + ' px-3 py-2">'
+              + '<div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold text-slate-500">من المدير · ' + noteDate(n) + '</span>'
+              + (unread ? '<button type="button" data-note-read="' + n.id + '" class="text-[10px] font-extrabold text-indigo-600 underline shrink-0">تم الاطلاع</button>' : '<span class="text-[10px] font-bold text-emerald-700 shrink-0">اتقريت ✓</span>')
+              + '</div><div class="mt-1 font-bold text-slate-800 leading-relaxed whitespace-pre-wrap">' + String(n.body || '').replace(/</g, '&lt;') + '</div></div>';
+          }).join('');
+        }
+      }
+      // المدير: قايمة ملاحظات الموظف المفتوح
+      const list = document.getElementById('noteList');
+      if (list && sessionRole === 'manager') {
+        const rows = noteEmpId ? notesFor(noteEmpId) : [];
+        list.innerHTML = rows.length ? rows.map(function (n) {
+          return '<div class="rounded-lg border border-slate-200 px-2.5 py-1.5"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold text-slate-400">' + noteDate(n) + '</span>'
+            + '<span class="text-[10px] font-extrabold ' + (n.read_at ? 'text-emerald-700' : 'text-amber-600') + '">' + (n.read_at ? ('اتقريت ' + (noteDate(n.read_at) || fmtClock(n.read_at))) : 'لسه مااتقريتش') + '</span></div>'
+            + '<div class="font-bold text-slate-700 leading-relaxed whitespace-pre-wrap mt-0.5">' + String(n.body || '').replace(/</g, '&lt;') + '</div></div>';
+        }).join('') : '<div class="text-[11px] text-slate-400 font-bold">مفيش ملاحظات لسه.</div>';
+      }
+    }
+    function openNoteModal(id) {
+      noteEmpId = id;
+      const emp = getEmp(id);
+      document.getElementById('noteWho').textContent = emp ? emp.name : id;
+      document.getElementById('noteBody').value = '';
+      renderNotes();
+      openModal('noteModal');
+    }
+    // ====== تقرير الشهر: شغل / إجازة / راحة لكل موظف ======""", 'notes logic')
+
+rep("""      renderMyLeave();
+      renderMgrAlerts();""",
+"""      renderMyLeave();
+      renderNotes();
+      renderMgrAlerts();""", 'renderAll: notes')
+
+rep("""    document.getElementById('reportBtn').addEventListener('click', function () {""",
+"""    document.addEventListener('click', function (ev) {
+      const noteBtn = ev.target.closest('[data-emp-note]');
+      if (noteBtn) { openNoteModal(noteBtn.getAttribute('data-emp-note')); return; }
+      const readBtn = ev.target.closest('[data-note-read]');
+      if (readBtn) {
+        const id = Number(readBtn.getAttribute('data-note-read'));
+        apiRpc('app_note_read', { p_team: TEAM_ID, p_code: sessionCode, p_emp: (geoWhoId() || null), p_id: id })
+          .then(function () { fetchNotes(); })
+          .catch(function () { showToast('مااتسجلتش — جرّب تاني'); });
+      }
+    });
+    document.getElementById('noteSend').addEventListener('click', async function () {
+      const body = (document.getElementById('noteBody').value || '').trim();
+      if (!body) { showToast('اكتب الملاحظة الأول'); return; }
+      try {
+        const res = await apiRpc('app_note_send', { p_team: TEAM_ID, p_code: sessionCode, p_emp: noteEmpId, p_body: body });
+        if (!res || res.ok !== true) { showToast('الملاحظة مااتبعتتش — جرّب تاني'); return; }
+        document.getElementById('noteBody').value = '';
+        await fetchNotes();
+        showToast('الملاحظة اتبعتت');
+      } catch (e) { showToast('مفيش نت — الملاحظة مااتبعتتش'); }
+    });
+    document.getElementById('reportBtn').addEventListener('click', function () {""", 'notes wiring')
+
+rep("""      if (sessionRole === 'manager') loginLogFor('manager');""",
+"""      fetchNotes();
+      if (sessionRole === 'manager') loginLogFor('manager');""", 'enterApp: fetch notes')
 
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
