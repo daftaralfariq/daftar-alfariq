@@ -3129,7 +3129,7 @@ rep("""                  class="px-2 py-1 rounded-lg text-[11px] font-bold borde
 """                  class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${vStat === k ? STATUS_META[k].badge + ' ring-1 ring-current' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'}">""", 'att table: button state')
 
 rep("""              ${displayStatus(emp) !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[isoDate()] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[isoDate()] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}""",
-"""              ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}""", 'att table: source tag for view date')
+"""              ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'text-amber-700' : 'text-slate-400')} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'من الموقع — اتسجل متأخر' : 'بالإيد')}</span>` : ''}""", 'att table: source tag for view date')
 
 rep("""          const st = statusBtn.dataset.setStatus;
           setAtt(emp, st);
@@ -4088,6 +4088,77 @@ rep("""      x.fillStyle = '#94a3b8';
       const locksInMonth = (state.dayLocks || []).filter(function (d) { return d.slice(0, 7) === ym; }).sort();
       const lockTxt = locksInMonth.length ? (' · أيام متأكدة: ' + locksInMonth.map(function (d) { return String(Number(d.slice(8, 10))); }).join('، ')) : '';
       x.fillText('الأرقام من الحضور بس — شغل / إجازة / راحة' + lockTxt, W - 22, H - 20);""", 'report: locked days')
+
+
+# ================= 29 Dec: تسجيل محفوظ على الموبايل (بدون نت) =================
+rep("""    function geoMaybe() {""",
+"""    // ====== طابور الحضور المحفوظ على الموبايل ======
+    const ATT_QUEUE_KEY = 'att_queue_v1';
+    function attQueue() { try { return JSON.parse(localStorage.getItem(ATT_QUEUE_KEY) || '[]'); } catch (e) { return []; } }
+    function attQueueSave(q) { try { localStorage.setItem(ATT_QUEUE_KEY, JSON.stringify(q)); } catch (e) {} }
+    function attQueueAdd(empId, date, at) {
+      const q = attQueue().filter(function (x) { return !(x.emp === empId && x.d === date); });
+      q.push({ emp: empId, d: date, at: at });
+      attQueueSave(q);
+    }
+    function attQueueLine() {
+      const n = attQueue().length;
+      return n ? ('فيه ' + n + ' تسجيل محفوظ على الموبايل — هيتبعت لوحده لما النت يرجع.') : '';
+    }
+    async function flushAttQueue() {
+      const q = attQueue();
+      if (!q.length || !sessionCode) return;
+      const keep = [];
+      let sent = 0;
+      for (let i = 0; i < q.length; i++) {
+        const item = q[i];
+        try {
+          const r = await apiRpc('app_att_geo_at', { p_team: TEAM_ID, p_code: sessionCode, p_emp: item.emp, p_date: item.d, p_at: item.at });
+          if (r && r.ok === true) { sent += 1; continue; }
+          if (r && (r.error === 'locked_day' || r.error === 'bad_date' || r.error === 'no_emp' || r.error === 'bad_code')) continue;
+          keep.push(item);
+        } catch (e) { keep.push(item); }
+      }
+      attQueueSave(keep);
+      if (sent) {
+        showToast(sent === 1 ? 'اتسجل حضور محفوظ من الموبايل' : ('اتسجل ' + sent + ' تسجيل محفوظ من الموبايل'));
+        refreshFromServer(true, true);
+      }
+      if (keep.length) geoSetLine(attQueueLine());
+    }
+    window.addEventListener('online', function () { flushAttQueue(); });
+
+    function geoMaybe() {""", 'att queue helpers')
+
+rep("""        } catch (e) {
+          geoSetLine('مفيش نت كفاية لتسجيل الحضور — قول للمدير يسجله.');
+        }""",
+"""        } catch (e) {
+          attQueueAdd(emp.id, t, new Date().toISOString());
+          geoSetLine('مفيش نت — حفظنا حضورك على الموبايل وهيتسجل لوحده لما النت يرجع.');
+        }""", 'geo: queue on failure')
+
+rep("""      fetchNotes();
+      if (sessionRole === 'manager') loginLogFor('manager');""",
+"""      fetchNotes();
+      flushAttQueue();
+      if (sessionRole === 'manager') loginLogFor('manager');""", 'enterApp: flush queue')
+
+rep("""      navigator.geolocation.getCurrentPosition(function (pos) {
+        presenceSend(geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG) <= GEO_RADIUS);
+      }""",
+"""      navigator.geolocation.getCurrentPosition(function (pos) {
+        presenceSend(geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG) <= GEO_RADIUS);
+        if (attQueue().length) flushAttQueue();
+      }""", 'presence: flush queue')
+
+# علامة «اتسجل متأخر» في شاشة الحضور
+rep("""        const vStat = statusOn(emp, attDate);
+        const meta = STATUS_META[vStat] || STATUS_META.none;""",
+"""        const vStat = statusOn(emp, attDate);
+        const meta = STATUS_META[vStat] || STATUS_META.none;
+        const lateMark = (emp.attSrc && emp.attSrc[attDate] === 'geo-late')
+          ? '<div class="text-[10px] font-extrabold text-amber-700 mt-0.5">اتسجل متأخر من الموبايل</div>' : '';""", 'attendance: late mark var')
 
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
