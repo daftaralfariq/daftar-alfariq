@@ -1,20 +1,32 @@
 -- تنبيهات المدير: طلبات إجازة منتظرة + شيفت بدأ ومفيش تسجيل حضور
--- بيشتغل بالكود المشترك للقراءة (read-only) — مفيش أي كتابة
+-- الراوستر الحقيقي في weeks[weekStart] (weekStart = يوم الأحد)، والكود بيقول الشيفت.
+-- بيشتغل بالكود المشترك للقراءة (read-only) — مفيش أي كتابة.
 with t as (
   select (now() at time zone 'Africa/Cairo')::date as d,
-         (extract(epoch from (now() at time zone 'Africa/Cairo')::time) / 60)::int as mins
+         (extract(epoch from (now() at time zone 'Africa/Cairo')::time) / 60)::int as mins,
+         (now() at time zone 'Africa/Cairo')::date - (extract(dow from (now() at time zone 'Africa/Cairo')::date)::int) as week_start
 ),
 emp as (
   select e->>'id' as id,
          e->>'name' as name,
-         coalesce(e->'schedule', '[]'::jsonb) as sch,
+         coalesce(e->'weeks', '{}'::jsonb) as weeks,
          coalesce(e->'att', '{}'::jsonb) as att
   from team_state s, jsonb_array_elements(coalesce(s.data->'employees', '[]'::jsonb)) e
   where s.team_id = 'room-service'
 ),
+-- كود الشيفت النهارده لكل موظف + ميعاد بدايته بالدقايق (null = مفيش تنبيه)
 sh as (
   select emp.id, emp.name,
-         (emp.sch -> ((extract(dow from t.d)::int + 1) % 7)) #>> '{}' as shift
+         upper(coalesce((emp.weeks -> (t.week_start::text) -> (extract(dow from t.d)::int)) #>> '{}', '')) as code,
+         case upper(coalesce((emp.weeks -> (t.week_start::text) -> (extract(dow from t.d)::int)) #>> '{}', ''))
+           when 'M'        then 9 * 60      -- صباحي 9-5 (زي ما التطبيق بيسميه)
+           when 'A'        then 13 * 60     -- مسائي 1-9
+           when 'N'        then 21 * 60     -- نايت
+           when 'M7-7'     then 7 * 60      -- 7 الصبح - 7 بالليل
+           when 'N7-7'     then 19 * 60     -- 7 بالليل - 7 الصبح
+           when '12-08 PM' then 12 * 60     -- 12 الضهر - 8 بالليل
+           else null                        -- OFF / V / أكواد محتاجة تأكيد
+         end as start_min
   from emp, t
 )
 select 'leave' as kind,
@@ -31,11 +43,12 @@ union all
 select 'shift' as kind,
        'shift:' || t.d::text || ':' || sh.id as ref,
        sh.name as who,
-       ('شيفته بدأ ' || case sh.shift when 'morning' then '٩ الصبح' else '١ الضهر' end || ' ومفيش تسجيل حضور') as detail
-from sh, t
-where t.d >= date '2027-01-01'          -- التنبيهات دي تبدأ مع الشغل الحقيقي 1 يناير
-  and sh.shift in ('morning', 'evening')
-  and t.mins >= case sh.shift when 'morning' then 9 * 60 + 15 else 13 * 60 + 15 end
-  and (select att from emp where emp.id = sh.id) ->> (t.d::text) is null
+       ('شيفته بدأ (' || sh.code || ') ومفيش تسجيل حضور') as detail
+from sh, t, emp
+where emp.id = sh.id
+  and t.d >= date '2027-01-01'
+  and sh.start_min is not null
+  and t.mins >= sh.start_min + 15
+  and (emp.att ->> (t.d::text)) is null
 
 order by 1, 3;

@@ -3753,6 +3753,132 @@ rep("""    document.getElementById('myLeaveBtn').addEventListener('click', funct
       }).catch(function () { showToast('التنبيهات مش متاحة'); });
     });""", 'alerts notify button')
 
+
+# ================= 29 Dec: تقرير الشهر لكل موظف (صورة) =================
+rep("""          <div class="text-xs font-extrabold text-slate-800">تنبيهات</div>
+          <button type="button" id="notifyBtn" class="text-[10px] font-bold text-indigo-600 underline">فعّل تنبيهات الموبايل</button>""",
+"""          <div class="flex items-center gap-3">
+            <button type="button" id="reportBtn" class="text-[10px] font-bold text-indigo-600 underline">تقرير الشهر</button>
+            <button type="button" id="notifyBtn" class="text-[10px] font-bold text-indigo-600 underline">فعّل تنبيهات الموبايل</button>
+          </div>""", 'alerts header: report button')
+
+rep("""  <div id="presenceModal" class="fixed inset-0 z-50 hidden""",
+"""  <div id="reportModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">تقرير الشهر</h3>
+        <button type="button" data-close-modal="reportModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <input type="month" id="reportMonth" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm mb-3">
+      <canvas id="reportCanvas" class="w-full rounded-xl border border-slate-200"></canvas>
+      <button type="button" id="reportSave" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">حفظ الصورة</button>
+      <p class="text-[10px] text-slate-400 mt-2 leading-relaxed">الأرقام من الحضور بس: شغل / إجازة / راحة. مفيش أي خصم ولا حساب تلقائي.</p>
+    </div>
+  </div>
+  <div id="presenceModal" class="fixed inset-0 z-50 hidden""", 'report modal')
+
+rep("""    function renderMyLeave() {""",
+"""    // ====== تقرير الشهر: شغل / إجازة / راحة لكل موظف ======
+    function monthOfCairo() { return isoDate().slice(0, 7); }
+    function monthLabel(ym) {
+      try {
+        const d = new Date(ym + '-01T12:00:00Z');
+        return new Intl.DateTimeFormat('ar-EG', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+      } catch (e) { return ym; }
+    }
+    function monthReport(ym) {
+      return (state.employees || []).map(function (e) {
+        const att = e.att || {};
+        let work = 0, leave = 0, off = 0;
+        Object.keys(att).forEach(function (d) {
+          if (d.slice(0, 7) !== ym) return;
+          const st = att[d];
+          if (st === 'present') work += 1;
+          else if (st === 'leave') leave += 1;
+          else if (st === 'off') off += 1;
+        });
+        return { id: e.id, name: e.name, work: work, leave: leave, off: off, total: work + leave + off };
+      });
+    }
+    function drawMonthReport() {
+      const cv = document.getElementById('reportCanvas');
+      if (!cv) return;
+      const ym = (document.getElementById('reportMonth').value || monthOfCairo()).slice(0, 7);
+      const rows = monthReport(ym);
+      const tot = rows.reduce(function (a, r) { return { work: a.work + r.work, leave: a.leave + r.leave, off: a.off + r.off, total: a.total + r.total }; }, { work: 0, leave: 0, off: 0, total: 0 });
+      const W = 720, headH = 96, rowH = 40, footH = 46;
+      const H = headH + rowH * (rows.length + 1) + footH;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = W * dpr; cv.height = H * dpr;
+      cv.style.height = 'auto';
+      const x = cv.getContext('2d');
+      x.scale(dpr, dpr);
+      x.direction = 'rtl';
+      x.textAlign = 'right';
+      x.textBaseline = 'middle';
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#4f46e5'; x.fillRect(0, 0, W, 62);
+      x.fillStyle = '#ffffff';
+      x.font = 'bold 22px system-ui, -apple-system, sans-serif';
+      x.fillText('دفتر الفريق — تقرير ' + monthLabel(ym), W - 22, 32);
+      const colX = { name: W - 22, work: 300, leave: 210, off: 120, total: 40 };
+      x.fillStyle = '#334155';
+      x.font = 'bold 15px system-ui, -apple-system, sans-serif';
+      x.fillText('الموظف', colX.name, headH - 18);
+      x.fillText('شغل', colX.work, headH - 18);
+      x.fillText('إجازة', colX.leave, headH - 18);
+      x.fillText('راحة', colX.off, headH - 18);
+      x.fillText('مسجّل', colX.total, headH - 18);
+      let y = headH + rowH / 2;
+      rows.forEach(function (r, i) {
+        if (i % 2 === 0) { x.fillStyle = '#f8fafc'; x.fillRect(0, y - rowH / 2, W, rowH); }
+        x.fillStyle = '#0f172a';
+        x.font = 'bold 15px system-ui, -apple-system, sans-serif';
+        x.fillText(r.name, colX.name, y);
+        x.font = '15px system-ui, -apple-system, sans-serif';
+        x.fillStyle = '#047857'; x.fillText(String(r.work), colX.work, y);
+        x.fillStyle = '#0369a1'; x.fillText(String(r.leave), colX.leave, y);
+        x.fillStyle = '#3f3f46'; x.fillText(String(r.off), colX.off, y);
+        x.fillStyle = '#475569'; x.fillText(String(r.total), colX.total, y);
+        y += rowH;
+      });
+      x.fillStyle = '#eef2ff'; x.fillRect(0, y - rowH / 2, W, rowH);
+      x.fillStyle = '#312e81';
+      x.font = 'bold 15px system-ui, -apple-system, sans-serif';
+      x.fillText('إجمالي الفريق', colX.name, y);
+      x.fillText(String(tot.work), colX.work, y);
+      x.fillText(String(tot.leave), colX.leave, y);
+      x.fillText(String(tot.off), colX.off, y);
+      x.fillText(String(tot.total), colX.total, y);
+      x.fillStyle = '#94a3b8';
+      x.font = '12px system-ui, -apple-system, sans-serif';
+      x.fillText('الأرقام من الحضور بس — شغل / إجازة / راحة', W - 22, H - 20);
+    }
+    function renderMyLeave() {""", 'month report draw')
+
+rep("""    document.getElementById('notifyBtn').addEventListener('click', function () {""",
+"""    document.getElementById('reportBtn').addEventListener('click', function () {
+      const m = document.getElementById('reportMonth');
+      if (!m.value) m.value = monthOfCairo();
+      openModal('reportModal');
+      drawMonthReport();
+    });
+    document.getElementById('reportMonth').addEventListener('change', drawMonthReport);
+    document.getElementById('reportSave').addEventListener('click', function () {
+      const cv = document.getElementById('reportCanvas');
+      const ym = (document.getElementById('reportMonth').value || monthOfCairo()).slice(0, 7);
+      try {
+        const a = document.createElement('a');
+        a.href = cv.toDataURL('image/png');
+        a.download = 'تقرير-' + ym + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('الصورة اتحفظت');
+      } catch (e) { showToast('الصورة مااتحفظتش — جرّب من متصفح تاني'); }
+    });
+    document.getElementById('notifyBtn').addEventListener('click', function () {""", 'report wiring')
+
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
