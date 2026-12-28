@@ -62,3 +62,11 @@
 - Leave monitor no longer drives the browser: it runs `pending_check.sql` through the read-only SQL API every 30 minutes, compares ids with `reported_leaves.json`, reports new ones to the parent agent only, then commits the updated json. No trigger, so a quiet cycle costs one query.
 - Layout checks before a deploy: headless Chrome is available in the workspace box, e.g.
   `google-chrome --headless=new --disable-gpu --no-sandbox --window-size=400,900 --virtual-time-budget=8000 --screenshot=/tmp/x.png "https://daftaralfariq.github.io/daftar-alfariq/app/"`, then view the PNG.
+
+## 28 Dec 2026, 17:00 — manager sessions + lists as tables (build 20261228-165817)
+
+- `app_login_log` accepts `p_emp='manager'` for a manager login (server side); the client logs `'manager'` from `enterApp`. `empNameOf('manager')` = «المدير (انت)» and the row carries an indigo «مدير» pill instead of a presence state.
+- The manager is not a team member: `loginFlags()` filters `manager` out (so his devices don't trip the "more devices than the team" or "one device, two names" notes), and the presence list skips him.
+- Presence list always renders the whole team (employees → fresh heartbeats → today's logins, sorted inside → outside → unknown), with a header row and an amber note when nobody sent a heartbeat. The login list got column headers and an explanatory row inside the table when empty.
+- Verified on a throwaway `zz-mgr-test` team at 400 px via an iframe harness, then purged every `zz-%` row (team_state, team_codes, emp_codes, presence, app_logins, team_photos). Real team untouched: 13 employees, 2 leaves, `team_codes` row for `room-service` intact.
+- Live check: `/new/current.txt` = 20261228-165817, `/new/app-20261228-165817.html` carries the same BUILD_ID, `/new/` = 200.
