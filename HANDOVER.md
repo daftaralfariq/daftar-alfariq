@@ -70,3 +70,12 @@
 - Presence list always renders the whole team (employees → fresh heartbeats → today's logins, sorted inside → outside → unknown), with a header row and an amber note when nobody sent a heartbeat. The login list got column headers and an explanatory row inside the table when empty.
 - Verified on a throwaway `zz-mgr-test` team at 400 px via an iframe harness, then purged every `zz-%` row (team_state, team_codes, emp_codes, presence, app_logins, team_photos). Real team untouched: 13 employees, 2 leaves, `team_codes` row for `room-service` intact.
 - Live check: `/new/current.txt` = 20261228-165817, `/new/app-20261228-165817.html` carries the same BUILD_ID, `/new/` = 200.
+
+## 28 Dec 2026, 17:38 — why a colleague never showed up in the entry log (build 20261228-173533)
+
+- Cause: with the shared team code the app logs only when a name is already remembered on that phone (`GEO_WHO_KEY`) or the person picks their name in the location card. A first-time team-code login wrote nothing, and the person also stayed out of «جوه الفندق».
+- Fix: `enterApp` now, for `sessionRole === 'staff'` with no remembered name, clears a stale id and opens a one-tap «مين انت؟» modal (`whoModal` + `whoList`). Picking stores the name, logs the open and starts the location heartbeat; the modal never shows for the manager or a personal code.
+- Verified on throwaway team `zz-log-test` (staff code only): fresh profile -> modal with 3 names -> pick -> `app_logins` row; row deleted, same profile reopened untouched -> new row appeared. 400 px screenshot checked.
+- Live: `/new/current.txt` = 20261228-173533, live page boots with «نسخة 20261228-173533». The live page hard-codes the real team, so behavioural tests use the identical build file plus a live smoke test.
+- Note: `app_login_log` dedupes the same name from the same device within 10 minutes, so a quick second open adds no row.
+- Real data untouched after cleanup: 1 team (room-service), 13 employees, 1 `team_codes` row; `app_logins` holds only the manager's own 17:29 login.
