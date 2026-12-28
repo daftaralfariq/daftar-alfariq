@@ -216,6 +216,33 @@
         </div>
       </div>
 
+      <!-- سجّلوا حضور النهارده + جوه النطاق دلوقتي -->
+      <div id="presenceCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">سجّلوا حضور النهارده</span>
+          <span id="presTodayLine" class="text-xs font-extrabold text-slate-900">— من —</span>
+        </div>
+        <button type="button" id="presenceBtn" class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
+          <span class="text-xs font-extrabold text-emerald-800">جوه الفندق دلوقتي: <span id="presInsideLine">— من —</span></span>
+          <span class="text-[10px] font-bold text-emerald-700 underline">اعرف مين</span>
+        </button>
+        <div class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">الرقم ده بيعد الموبايلات اللي التطبيق فاتح عليها دلوقتي وبعتت نبضة من أقل من 5 دقايق. مفيش أي إحداثيات بتتخزن.</div>
+      </div>
+
+      <!-- الدخول: مين فتح التطبيق بالكود واختار اسمه -->
+      <div id="loginCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">دخلوا النهارده</span>
+          <span id="loginTodayLine" class="text-xs font-extrabold text-slate-900">— من —</span>
+        </div>
+        <button type="button" id="loginBtn" class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2">
+          <span class="text-xs font-extrabold text-indigo-800">دخلوا الأسبوع ده: <span id="loginWeekLine">— من —</span></span>
+          <span class="text-[10px] font-bold text-indigo-700 underline">اعرف مين</span>
+        </button>
+        <div id="loginFlags" class="hidden mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-800 leading-relaxed"></div>
+        <div class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">بيتسجل وقت الدخول بالكود واسم صاحبه — للمتابعة بس، مش بيمنع حد.</div>
+      </div>
+
       <!-- Chart + Quick Status -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
@@ -1307,6 +1334,26 @@
   </main>
 
   <!-- Modal: Add Leave Request -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">الدخول</h3>
+        <button type="button" data-close-modal="loginModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <div id="loginList" class="space-y-2 text-xs max-h-[60vh] overflow-y-auto"></div>
+      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">الدخول بيتسجل لما حد يفتح التطبيق بالكود ويختار اسمه. اللي مش في القايمة يا إما فتح من غير ما يختار اسم، يا إما لسه مدخلش.</p>
+    </div>
+  </div>
+  <div id="presenceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">جوه الفندق دلوقتي</h3>
+        <button type="button" data-close-modal="presenceModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <div id="presenceList" class="space-y-2 text-xs"></div>
+      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">اللي مش في القايمة يا إما بره النطاق، يا إما التطبيق مقفول على موبايله، يا إما آخر نبضة بقالها أكتر من 5 دقايق.</p>
+    </div>
+  </div>
   <div id="empCodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
       <div class="flex items-center justify-between mb-3">
@@ -1523,7 +1570,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261228-0457';
+    const BUILD_ID = '20261228-1328';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1771,6 +1818,8 @@
           state.leaves = fresh.leaves;
           state.teamSchedule = Array.isArray(res.data && res.data.team_schedule) ? res.data.team_schedule : null;
           state.empCodes = (res.data && res.data.emp_codes) || null;
+          state.presence = (res.data && res.data.presence) || null;
+          state.logins = (res.data && res.data.logins) || null;
           state.staffCodeOn = !(res.data && res.data.meta && res.data.meta.staffCodeOn === false);
           applyOrder();
           takeSnapshot();
@@ -1841,6 +1890,9 @@
       applySession();
       hideAuth();
       loadPhotos();
+      presenceStart();
+      if (sessionRole === 'emp' && sessionEmp) loginLogFor(sessionEmp);
+      else if (sessionRole === 'staff') { const picked = geoWhoId(); if (picked) loginLogFor(picked); }
       setTab(state.activeTab || 'overview');
       renderAll();
       startPolling();
@@ -2320,6 +2372,141 @@
 
     let codeEmpId = null;
     const LOCK_MSG = 'محاولات غلط كتير على الكود — استنى دقيقة وجرّب تاني';
+
+    // ====== جوه النطاق دلوقتي: نبضة كل 3 دقايق والتطبيق مفتوح ======
+    const PRESENCE_FRESH_SEC = 300;
+    const PRESENCE_BEAT_MS = 3 * 60 * 1000;
+    let presenceTimer = null;
+
+    function presenceFresh() {
+      return (state.presence || []).filter(function (p) { return typeof p.age === 'number' && p.age <= PRESENCE_FRESH_SEC; });
+    }
+    function presenceInside() {
+      return presenceFresh().filter(function (p) { return p.inside; });
+    }
+    function renderPresence() {
+      const card = document.getElementById('presenceCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', !isMgr);
+      if (!isMgr) return;
+      const total = state.employees.length;
+      const t = isoDate();
+      const present = state.employees.filter(function (e) { return (e.att || {})[t] === 'present'; }).length;
+      document.getElementById('presTodayLine').textContent = present + ' من ' + total;
+      document.getElementById('presInsideLine').textContent = presenceInside().length + ' من ' + total;
+    }
+    function renderPresenceList() {
+      const box = document.getElementById('presenceList');
+      if (!box) return;
+      const rows = presenceInside();
+      if (!rows.length) { box.innerHTML = '<div class="text-slate-500 font-bold">مفيش حد جوه النطاق دلوقتي.</div>'; return; }
+      box.innerHTML = rows.map(function (p) {
+        const emp = getEmp(p.id);
+        const mins = Math.max(0, Math.round((p.age || 0) / 60));
+        const when = mins < 1 ? 'آخر نبضة دلوقتي' : ('آخر نبضة من ' + mins + ' دقيقة');
+        return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2"><span class="font-extrabold text-slate-800">' + (emp ? emp.name : p.id) + '</span><span class="text-[10px] text-slate-400 font-bold">' + when + '</span></div>';
+      }).join('');
+    }
+    function presenceSend(inside) {
+      if (!sessionCode || sessionRole === 'manager') return;
+      const emp = sessionEmp || geoWhoId();
+      if (!emp) return;
+      apiRpc('app_presence', { p_team: TEAM_ID, p_code: sessionCode, p_emp: emp, p_inside: !!inside }).catch(function () {});
+    }
+    function presenceRead() {
+      if (!sessionCode || sessionRole === 'manager') return;
+      if (document.hidden) return;
+      if (!navigator.geolocation) return;
+      if (geoLoad(GEO_PERM_KEY) === 'denied') return;
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        presenceSend(geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG) <= GEO_RADIUS);
+      }, function () {}, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    }
+    function presenceStart() {
+      presenceStop();
+      if (sessionRole === 'manager' || document.hidden) return;
+      presenceRead();
+      presenceTimer = setInterval(presenceRead, PRESENCE_BEAT_MS);
+    }
+    function presenceStop() {
+      if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) presenceStop(); else presenceStart();
+    });
+    document.getElementById('presenceBtn').addEventListener('click', function () { renderPresenceList(); openModal('presenceModal'); });
+
+    // ====== سجل الدخول ======
+    function loginRows(kind) {
+      const L = state.logins || {};
+      return (kind === 'week' ? L.week : L.today) || [];
+    }
+    function empNameOf(id) { const e = getEmp(id); return e ? e.name : id; }
+    function fmtClock(ts) {
+      if (!ts) return '';
+      try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    }
+    function loginFlags() {
+      const rows = loginRows('today');
+      const total = state.employees.length;
+      const dev = {};
+      rows.forEach(function (r) {
+        (r.devices || []).forEach(function (d) {
+          if (!dev[d]) dev[d] = [];
+          if (dev[d].indexOf(r.id) < 0) dev[d].push(r.id);
+        });
+      });
+      const out = [];
+      const devs = Object.keys(dev);
+      if (devs.length > total) out.push('أجهزة أكتر من عدد الفريق النهارده: ' + devs.length + ' جهاز على ' + total + ' موظف');
+      devs.forEach(function (d) {
+        if (dev[d].length > 1) out.push('جهاز واحد دخل باسم ' + dev[d].map(empNameOf).join(' و '));
+      });
+      rows.forEach(function (r) {
+        const n = (r.devices || []).length;
+        if (n > 1) out.push(empNameOf(r.id) + ' دخل من ' + n + ' أجهزة النهارده');
+      });
+      return out;
+    }
+    function renderLogins() {
+      const card = document.getElementById('loginCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', !isMgr);
+      if (!isMgr) return;
+      const total = state.employees.length;
+      document.getElementById('loginTodayLine').textContent = loginRows('today').length + ' من ' + total;
+      document.getElementById('loginWeekLine').textContent = loginRows('week').length + ' من ' + total;
+      const flags = loginFlags();
+      const box = document.getElementById('loginFlags');
+      box.classList.toggle('hidden', !flags.length);
+      box.innerHTML = flags.map(function (f) { return '• ' + f; }).join('<br>');
+    }
+    function loginRowHTML(r, withTime) {
+      const n = r.n || 1;
+      const devs = (r.devices || []).length;
+      const tail = withTime ? (n + ' مرة · آخر دخول ' + fmtClock(r.last) + ' · ' + devs + ' جهاز') : (n + ' مرة · ' + devs + ' جهاز');
+      return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2"><span class="font-extrabold text-slate-800">' + empNameOf(r.id) + '</span><span class="text-[10px] text-slate-500 font-bold">' + tail + '</span></div>';
+    }
+    function renderLoginList() {
+      const box = document.getElementById('loginList');
+      if (!box) return;
+      const rows = loginRows('today');
+      const week = loginRows('week');
+      const head = '<div class="text-[11px] font-extrabold text-slate-700">النهارده (' + rows.length + ')</div>';
+      const body = rows.length ? rows.map(function (r) { return loginRowHTML(r, true); }).join('') : '<div class="text-slate-500 font-bold">محدش دخل النهارده لسه.</div>';
+      const weekHead = '<div class="text-[11px] font-extrabold text-slate-700 pt-1">الأسبوع ده (' + week.length + ')</div>';
+      const weekBody = week.length ? week.map(function (r) { return loginRowHTML(r, false); }).join('') : '<div class="text-slate-500 font-bold">مفيش دخول الأسبوع ده.</div>';
+      const flags = loginFlags();
+      const flagBox = flags.length ? '<div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-800 leading-relaxed">' + flags.map(function (f) { return '• ' + f; }).join('<br>') + '</div>' : '';
+      box.innerHTML = head + body + weekHead + weekBody + flagBox;
+    }
+    function loginLogFor(empId) {
+      if (!sessionCode || !empId || sessionRole === 'manager') return;
+      apiRpc('app_login_log', { p_team: TEAM_ID, p_code: sessionCode, p_emp: empId }).catch(function () {});
+    }
+    document.getElementById('loginBtn').addEventListener('click', function () { renderLoginList(); openModal('loginModal'); });
     function empCodeInfo(id) { return (state.empCodes || {})[id] || null; }
     function empCodeLabel(id) {
       const c = empCodeInfo(id);
@@ -2955,6 +3142,8 @@
       const scBar = document.getElementById('sharedCodeBar');
       if (scBar) scBar.classList.toggle('hidden', sessionRole !== 'manager');
       geoRender();
+      renderPresence();
+      renderLogins();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2984,6 +3173,7 @@
     document.getElementById('geoWho').addEventListener('change', function () {
       geoStore(GEO_WHO_KEY, this.value || null);
       geoMsg = '';
+      loginLogFor(this.value);
       geoMaybe();
     });
     document.getElementById('empCodeSave').addEventListener('click', async function () {
@@ -3301,6 +3491,7 @@
     });
 
     function logout(msg) {
+      presenceStop();
       sessionCode = '';
       sessionRole = 'staff';
       sessionEmp = '';
