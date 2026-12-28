@@ -184,6 +184,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <button type="button" id="reportBtn" class="text-[10px] font-bold text-indigo-600 underline">تقرير الشهر</button>
+            <button type="button" id="backupBtn" class="text-[10px] font-bold text-indigo-600 underline">نسخة احتياطية</button>
             <button type="button" id="notifyBtn" class="text-[10px] font-bold text-indigo-600 underline">فعّل تنبيهات الموبايل</button>
           </div>
         </div>
@@ -478,6 +479,7 @@
           <button id="attTodayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-extrabold shrink-0">النهارده</button>
         </div>
         <div id="attNotToday" class="hidden mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-extrabold text-amber-800 leading-relaxed">—</div>
+        <div id="attLockBar" class="hidden mt-2"></div>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 flex-1">
@@ -1391,6 +1393,17 @@
       <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">لو اسمك مش في القايمة، كلّم المدير يضيفك الأول.</p>
     </div>
   </div>
+  <div id="backupModal" class="fixed inset-0 z-[57] hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h3 class="text-base font-extrabold text-slate-900">النسخ الاحتياطية</h3>
+        <button type="button" data-close-modal="backupModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <button type="button" id="backupNowBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">خد نسخة دلوقتي</button>
+      <div id="backupList" class="mt-3 space-y-1.5 text-xs"></div>
+      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">نسخة تلقائية كل أسبوع (الأحد ٢ الفجر) — بنحتفظ بآخر ٨ نسخ. النسخة فيها الموظفين وكل أيام الحضور والإجازات والجدول والملاحظات وأيام التأكيد. أكواد الدخول مش بتتحفظ وبتفضل زي ما هي.</p>
+    </div>
+  </div>
   <div id="noteModal" class="fixed inset-0 z-[56] hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2 mb-2">
@@ -1642,7 +1655,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261229-012245';
+    const BUILD_ID = '20261229-012959';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1893,6 +1906,7 @@
           state.presence = (res.data && res.data.presence) || null;
           state.logins = (res.data && res.data.logins) || null;
           state.staffCodeOn = !(res.data && res.data.meta && res.data.meta.staffCodeOn === false);
+          state.dayLocks = ((res.data && res.data.day_locks) || []).map(function (x) { return x.day; });
           applyOrder();
           takeSnapshot();
           renderAll();
@@ -1960,6 +1974,7 @@
       state.teamSchedule = Array.isArray(data.team_schedule) ? data.team_schedule : null;
       state.empCodes = data.emp_codes || null;
       state.staffCodeOn = !(data.meta && data.meta.staffCodeOn === false);
+      state.dayLocks = (data.day_locks || []).map(function (x) { return x.day; });
       applyOrder();
       if (Array.isArray(data.employees)) {
         takeSnapshot();
@@ -1974,6 +1989,7 @@
       presenceStart();
       versionGuard();
       fetchNotes();
+      flushAttQueue();
       if (sessionRole === 'manager') loginLogFor('manager');
       else if (sessionRole === 'emp' && sessionEmp) loginLogFor(sessionEmp);
       else if (sessionRole === 'staff') {
@@ -2195,6 +2211,45 @@
       renderAttDateBar();
       renderAttendanceTable();
     }
+    // ====== تأكيد اليوم (قفل) ======
+    function isDayLocked(day) { return (state.dayLocks || []).indexOf(day) > -1; }
+    async function confirmDay() {
+      try {
+        const res = await apiRpc('app_day_confirm', { p_team: TEAM_ID, p_code: sessionCode, p_day: attDate });
+        if (!res || res.ok !== true) { showToast('اليوم مااتأكدش — جرّب تاني'); return; }
+        await refreshFromServer(true, true);
+        renderAll();
+        showToast('اليوم اتأكد — التعديل اتقفل عليه');
+      } catch (e) { showToast('مفيش نت — اليوم مااتأكدش'); }
+    }
+    async function reopenDay() {
+      try {
+        const res = await apiRpc('app_day_reopen', { p_team: TEAM_ID, p_code: sessionCode, p_day: attDate });
+        if (!res || res.ok !== true) { showToast('اليوم مااتفتحش — جرّب تاني'); return; }
+        await refreshFromServer(true, true);
+        renderAll();
+        showToast('اليوم اتفتح تاني — التعديل رجع');
+      } catch (e) { showToast('مفيش نت — اليوم مااتفتحش'); }
+    }
+    function renderLockBar() {
+      const bar = document.getElementById('attLockBar');
+      if (!bar) return;
+      if (sessionRole !== 'manager') { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+      bar.classList.remove('hidden');
+      if (isDayLocked(attDate)) {
+        bar.innerHTML = '<div class="flex items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2">'
+          + '<span class="text-[11px] font-extrabold text-emerald-800">اليوم ده متأكد ✓ — التعديل مقفول عليه</span>'
+          + '<button type="button" id="attReopenBtn" class="px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-emerald-800 text-[11px] font-extrabold shrink-0">فتح اليوم</button></div>';
+        const b = document.getElementById('attReopenBtn');
+        if (b) b.addEventListener('click', reopenDay);
+      } else {
+        bar.innerHTML = '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">'
+          + '<span class="text-[11px] font-bold text-slate-600">اليوم ده لسه مفتوح — لما تخلص، اقفله</span>'
+          + '<button type="button" id="attConfirmBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold shrink-0">تأكيد اليوم</button></div>';
+        const b = document.getElementById('attConfirmBtn');
+        if (b) b.addEventListener('click', confirmDay);
+      }
+    }
     function renderAttDateBar() {
       const today = isoDate();
       const isToday = attDate === today;
@@ -2213,6 +2268,7 @@
       }
       const attLbl = document.getElementById('attTodayLabel');
       if (attLbl) attLbl.textContent = attDateLabel(attDate);
+      renderLockBar();
     }
 
     // ====== الحضور من الموقع ======
@@ -2266,6 +2322,42 @@
       if (!geoRan) { geoRan = true; geoMaybe(); }
     }
 
+    // ====== طابور الحضور المحفوظ على الموبايل ======
+    const ATT_QUEUE_KEY = 'att_queue_v1';
+    function attQueue() { try { return JSON.parse(localStorage.getItem(ATT_QUEUE_KEY) || '[]'); } catch (e) { return []; } }
+    function attQueueSave(q) { try { localStorage.setItem(ATT_QUEUE_KEY, JSON.stringify(q)); } catch (e) {} }
+    function attQueueAdd(empId, date, at) {
+      const q = attQueue().filter(function (x) { return !(x.emp === empId && x.d === date); });
+      q.push({ emp: empId, d: date, at: at });
+      attQueueSave(q);
+    }
+    function attQueueLine() {
+      const n = attQueue().length;
+      return n ? ('فيه ' + n + ' تسجيل محفوظ على الموبايل — هيتبعت لوحده لما النت يرجع.') : '';
+    }
+    async function flushAttQueue() {
+      const q = attQueue();
+      if (!q.length || !sessionCode) return;
+      const keep = [];
+      let sent = 0;
+      for (let i = 0; i < q.length; i++) {
+        const item = q[i];
+        try {
+          const r = await apiRpc('app_att_geo_at', { p_team: TEAM_ID, p_code: sessionCode, p_emp: item.emp, p_date: item.d, p_at: item.at });
+          if (r && r.ok === true) { sent += 1; continue; }
+          if (r && (r.error === 'locked_day' || r.error === 'bad_date' || r.error === 'no_emp' || r.error === 'bad_code')) continue;
+          keep.push(item);
+        } catch (e) { keep.push(item); }
+      }
+      attQueueSave(keep);
+      if (sent) {
+        showToast(sent === 1 ? 'اتسجل حضور محفوظ من الموبايل' : ('اتسجل ' + sent + ' تسجيل محفوظ من الموبايل'));
+        refreshFromServer(true, true);
+      }
+      if (keep.length) geoSetLine(attQueueLine());
+    }
+    window.addEventListener('online', function () { flushAttQueue(); });
+
     function geoMaybe() {
       if (state.role === 'manager') return;
       const empId = geoWhoId();
@@ -2311,13 +2403,16 @@
             renderAll();
             const lbl = (STATUS_META[r.status] || {}).label || 'حالة';
             geoSetLine('النهارده متسجل «' + lbl + '» ومش هيتغير من الموقع.');
+          } else if (r && r.error === 'locked_day') {
+            geoSetLine('اليوم ده متأكد من المدير — الحضور مقفول. لو فيه تصحيح، كلّمه.');
           } else if (r && r.error === 'locked') {
             geoSetLine('محاولات غلط كتير على الكود — استنى دقيقة وجرّب تاني.');
           } else {
             geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');
           }
         } catch (e) {
-          geoSetLine('مفيش نت كفاية لتسجيل الحضور — قول للمدير يسجله.');
+          attQueueAdd(emp.id, t, new Date().toISOString());
+          geoSetLine('مفيش نت — حفظنا حضورك على الموبايل وهيتسجل لوحده لما النت يرجع.');
         }
       }, function (err) {
         if (err && err.code === 1) geoStore(GEO_PERM_KEY, 'denied');
@@ -2638,6 +2733,7 @@
       if (geoLoad(GEO_PERM_KEY) === 'denied') return;
       navigator.geolocation.getCurrentPosition(function (pos) {
         presenceSend(geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG) <= GEO_RADIUS);
+        if (attQueue().length) flushAttQueue();
       }, function () {}, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
     }
     function presenceStart() {
@@ -2971,6 +3067,8 @@
         const idx = state.employees.findIndex(e => e.id === emp.id);
         const vStat = statusOn(emp, attDate);
         const meta = STATUS_META[vStat] || STATUS_META.none;
+        const lateMark = (emp.attSrc && emp.attSrc[attDate] === 'geo-late')
+          ? '<div class="text-[10px] font-extrabold text-amber-700 mt-0.5">اتسجل متأخر من الموبايل</div>' : '';
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
         const controls = isManager
           ? `
@@ -3001,7 +3099,7 @@
                 <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
                 ${meta.label}
               </span>
-              ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}
+              ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'text-amber-700' : 'text-slate-400')} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'من الموقع — اتسجل متأخر' : 'بالإيد')}</span>` : ''}
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
@@ -3252,7 +3350,7 @@
         if (nowMin < start + ALERT_LATE_MIN) return;
         const st = (emp.att || {})[t];
         if (st) return;                           // اتسجل — مفيش تنبيه
-        out.push({ id: 'shift:' + t + ':' + emp.id, kind: 'shift', emp: emp, shift: shift, txt: emp.name + ' شيفته بدأ ' + SHIFT_START_TXT[shift] + ' ومفيش تسجيل حضور' });
+        out.push({ id: 'shift:' + t + ':' + emp.id, kind: 'shift', emp: emp, shift: shift, txt: emp.name + ' شيفته بدأ ' + SHIFT_START_TXT[shift] + ' — التطبيق لسه ما شافوش في النطاق' });
       });
       return out;
     }
@@ -3303,6 +3401,77 @@
           }
         }
       } catch (e) {}
+    }
+    // ====== النسخ الاحتياطية ======
+    let backupRows = [];
+    function fmtBackupDate(ts) {
+      try { return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts)); } catch (e) { return ts; }
+    }
+    async function loadBackups() {
+      try {
+        const res = await apiRpc('app_backup_list', { p_team: TEAM_ID, p_code: sessionCode });
+        backupRows = (res && res.ok && res.backups) ? res.backups : [];
+      } catch (e) { backupRows = []; }
+      renderBackups();
+    }
+    function renderBackups() {
+      const box = document.getElementById('backupList');
+      if (!box) return;
+      box.innerHTML = backupRows.length ? backupRows.map(function (b) {
+        return '<div class="rounded-xl border border-slate-200 px-3 py-2">'
+          + '<div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-800">' + fmtBackupDate(b.created_at) + '</span>'
+          + '<span class="text-[10px] font-bold text-slate-400">' + Math.round((b.bytes || 0) / 1024) + ' كيلو</span></div>'
+          + '<div class="flex items-center gap-3 mt-1">'
+          + '<button type="button" data-backup-dl="' + b.id + '" class="text-[11px] font-extrabold text-indigo-600 underline">تحميل CSV</button>'
+          + '<button type="button" data-backup-restore="' + b.id + '" class="text-[11px] font-extrabold text-rose-600 underline">رجوع للنسخة دي</button>'
+          + '</div></div>';
+      }).join('') : '<div class="text-[11px] text-slate-400 font-bold">مفيش نسخ لسه.</div>';
+    }
+    function backupToCsv(p) {
+      const rows = [];
+      const push = function (a) { rows.push(a.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',')); };
+      push(['النوع', 'الموظف', 'الاسم', 'التاريخ', 'الحالة', 'ملاحظات']);
+      const emps = ((p.state || {}).employees) || [];
+      emps.forEach(function (e) {
+        push(['موظف', e.id, e.name, '', '', (e.role || '') + ' · ' + (e.dept || '')]);
+        Object.keys(e.att || {}).forEach(function (d) { push(['حضور', e.id, e.name, d, (STATUS_META[e.att[d]] || {}).label || e.att[d], ((e.attSrc || {})[d] === 'geo-late') ? 'اتسجل متأخر' : ((e.attSrc || {})[d] === 'geo' ? 'من الموقع' : '')]); });
+        const weeks = e.weeks || {};
+        Object.keys(weeks).forEach(function (w) { push(['جدول', e.id, e.name, w, (weeks[w] || []).join(' '), 'أسبوع يبدأ ' + w]); });
+      });
+      ((p.state || {}).leaves || []).forEach(function (l) {
+        const emp = emps.filter(function (x) { return x.id === l.empId; })[0];
+        push(['إجازة', l.empId, emp ? emp.name : '', (l.from || '') + ' → ' + (l.to || ''), l.status || '', l.type || '']);
+      });
+      (p.notes || []).forEach(function (n) {
+        const emp = emps.filter(function (x) { return x.id === n.emp_id; })[0];
+        push(['ملاحظة', n.emp_id, emp ? emp.name : '', String(n.created_at || '').slice(0, 10), n.read_at ? 'اتقريت' : 'لسه', n.body || '']);
+      });
+      (p.locks || []).forEach(function (l) { push(['تأكيد يوم', '', '', l.day, l.reopened_at ? 'اتفتح' : 'متأكد', '']); });
+      return String.fromCharCode(65279) + rows.join(String.fromCharCode(13, 10));
+    }
+    async function downloadBackup(id) {
+      try {
+        const res = await apiRpc('app_backup_get', { p_team: TEAM_ID, p_code: sessionCode, p_id: Number(id) });
+        if (!res || res.ok !== true) { showToast('النسخة مااتقرتش'); return; }
+        const csv = backupToCsv(res.payload || {});
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'نسخة-دفتر-الفريق-' + id + '.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('النسخة اتحملت');
+      } catch (e) { showToast('مفيش نت — النسخة مااتحملتش'); }
+    }
+    async function restoreBackup(id) {
+      if (!window.confirm('هترجع البيانات زي ما كانت في النسخة دي. أي تغيير بعدها هيتشال. متأكد؟')) return;
+      try {
+        const res = await apiRpc('app_backup_restore', { p_team: TEAM_ID, p_code: sessionCode, p_id: Number(id) });
+        if (!res || res.ok !== true) { showToast('الرجوع مااتعملش'); return; }
+        await refreshFromServer(true, true);
+        await loadBackups();
+        renderAll();
+        showToast('البيانات رجعت للنسخة دي');
+      } catch (e) { showToast('مفيش نت — الرجوع مااتعملش'); }
     }
     // ====== ملاحظات المدير ======
     let noteEmpId = '';
@@ -3433,7 +3602,9 @@
       x.fillText(String(tot.total), colX.total, y);
       x.fillStyle = '#94a3b8';
       x.font = '12px system-ui, -apple-system, sans-serif';
-      x.fillText('الأرقام من الحضور بس — شغل / إجازة / راحة', W - 22, H - 20);
+      const locksInMonth = (state.dayLocks || []).filter(function (d) { return d.slice(0, 7) === ym; }).sort();
+      const lockTxt = locksInMonth.length ? (' · أيام متأكدة: ' + locksInMonth.map(function (d) { return String(Number(d.slice(8, 10))); }).join('، ')) : '';
+      x.fillText('الأرقام من الحضور بس — شغل / إجازة / راحة' + lockTxt, W - 22, H - 20);
     }
     function renderMyLeave() {
       const card = document.getElementById('myLeaveCard');
@@ -3484,6 +3655,24 @@
         await fetchNotes();
         showToast('الملاحظة اتبعتت');
       } catch (e) { showToast('مفيش نت — الملاحظة مااتبعتتش'); }
+    });
+    document.getElementById('backupBtn').addEventListener('click', function () {
+      openModal('backupModal');
+      loadBackups();
+    });
+    document.getElementById('backupNowBtn').addEventListener('click', async function () {
+      try {
+        const res = await apiRpc('app_backup_now', { p_team: TEAM_ID, p_code: sessionCode });
+        if (!res || res.ok !== true) { showToast('النسخة مااتاخدتش'); return; }
+        await loadBackups();
+        showToast('اتاخدت نسخة جديدة');
+      } catch (e) { showToast('مفيش نت — النسخة مااتاخدتش'); }
+    });
+    document.addEventListener('click', function (ev) {
+      const dl = ev.target.closest('[data-backup-dl]');
+      if (dl) { downloadBackup(dl.getAttribute('data-backup-dl')); return; }
+      const rs = ev.target.closest('[data-backup-restore]');
+      if (rs) { restoreBackup(rs.getAttribute('data-backup-restore')); }
     });
     document.getElementById('reportBtn').addEventListener('click', function () {
       const m = document.getElementById('reportMonth');

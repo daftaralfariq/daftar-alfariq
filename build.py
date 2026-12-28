@@ -4160,6 +4160,121 @@ rep("""        const vStat = statusOn(emp, attDate);
         const lateMark = (emp.attSrc && emp.attSrc[attDate] === 'geo-late')
           ? '<div class="text-[10px] font-extrabold text-amber-700 mt-0.5">اتسجل متأخر من الموبايل</div>' : '';""", 'attendance: late mark var')
 
+
+# ================= 29 Dec: النسخة الاحتياطية الأسبوعية =================
+rep("""            <button type="button" id="reportBtn" class="text-[10px] font-bold text-indigo-600 underline">تقرير الشهر</button>""",
+"""            <button type="button" id="reportBtn" class="text-[10px] font-bold text-indigo-600 underline">تقرير الشهر</button>
+            <button type="button" id="backupBtn" class="text-[10px] font-bold text-indigo-600 underline">نسخة احتياطية</button>""", 'alerts header: backup button')
+
+rep("""  <div id="noteModal" class="fixed inset-0 z-[56] hidden""",
+"""  <div id="backupModal" class="fixed inset-0 z-[57] hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h3 class="text-base font-extrabold text-slate-900">النسخ الاحتياطية</h3>
+        <button type="button" data-close-modal="backupModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <button type="button" id="backupNowBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">خد نسخة دلوقتي</button>
+      <div id="backupList" class="mt-3 space-y-1.5 text-xs"></div>
+      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">نسخة تلقائية كل أسبوع (الأحد ٢ الفجر) — بنحتفظ بآخر ٨ نسخ. النسخة فيها الموظفين وكل أيام الحضور والإجازات والجدول والملاحظات وأيام التأكيد. أكواد الدخول مش بتتحفظ وبتفضل زي ما هي.</p>
+    </div>
+  </div>
+  <div id="noteModal" class="fixed inset-0 z-[56] hidden""", 'backup modal')
+
+rep("""    // ====== ملاحظات المدير ======""",
+"""    // ====== النسخ الاحتياطية ======
+    let backupRows = [];
+    function fmtBackupDate(ts) {
+      try { return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts)); } catch (e) { return ts; }
+    }
+    async function loadBackups() {
+      try {
+        const res = await apiRpc('app_backup_list', { p_team: TEAM_ID, p_code: sessionCode });
+        backupRows = (res && res.ok && res.backups) ? res.backups : [];
+      } catch (e) { backupRows = []; }
+      renderBackups();
+    }
+    function renderBackups() {
+      const box = document.getElementById('backupList');
+      if (!box) return;
+      box.innerHTML = backupRows.length ? backupRows.map(function (b) {
+        return '<div class="rounded-xl border border-slate-200 px-3 py-2">'
+          + '<div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-800">' + fmtBackupDate(b.created_at) + '</span>'
+          + '<span class="text-[10px] font-bold text-slate-400">' + Math.round((b.bytes || 0) / 1024) + ' كيلو</span></div>'
+          + '<div class="flex items-center gap-3 mt-1">'
+          + '<button type="button" data-backup-dl="' + b.id + '" class="text-[11px] font-extrabold text-indigo-600 underline">تحميل CSV</button>'
+          + '<button type="button" data-backup-restore="' + b.id + '" class="text-[11px] font-extrabold text-rose-600 underline">رجوع للنسخة دي</button>'
+          + '</div></div>';
+      }).join('') : '<div class="text-[11px] text-slate-400 font-bold">مفيش نسخ لسه.</div>';
+    }
+    function backupToCsv(p) {
+      const rows = [];
+      const push = function (a) { rows.push(a.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',')); };
+      push(['النوع', 'الموظف', 'الاسم', 'التاريخ', 'الحالة', 'ملاحظات']);
+      const emps = ((p.state || {}).employees) || [];
+      emps.forEach(function (e) {
+        push(['موظف', e.id, e.name, '', '', (e.role || '') + ' · ' + (e.dept || '')]);
+        Object.keys(e.att || {}).forEach(function (d) { push(['حضور', e.id, e.name, d, (STATUS_META[e.att[d]] || {}).label || e.att[d], ((e.attSrc || {})[d] === 'geo-late') ? 'اتسجل متأخر' : ((e.attSrc || {})[d] === 'geo' ? 'من الموقع' : '')]); });
+        const weeks = e.weeks || {};
+        Object.keys(weeks).forEach(function (w) { push(['جدول', e.id, e.name, w, (weeks[w] || []).join(' '), 'أسبوع يبدأ ' + w]); });
+      });
+      ((p.state || {}).leaves || []).forEach(function (l) {
+        const emp = emps.filter(function (x) { return x.id === l.empId; })[0];
+        push(['إجازة', l.empId, emp ? emp.name : '', (l.from || '') + ' → ' + (l.to || ''), l.status || '', l.type || '']);
+      });
+      (p.notes || []).forEach(function (n) {
+        const emp = emps.filter(function (x) { return x.id === n.emp_id; })[0];
+        push(['ملاحظة', n.emp_id, emp ? emp.name : '', String(n.created_at || '').slice(0, 10), n.read_at ? 'اتقريت' : 'لسه', n.body || '']);
+      });
+      (p.locks || []).forEach(function (l) { push(['تأكيد يوم', '', '', l.day, l.reopened_at ? 'اتفتح' : 'متأكد', '']); });
+      return String.fromCharCode(65279) + rows.join(String.fromCharCode(13, 10));
+    }
+    async function downloadBackup(id) {
+      try {
+        const res = await apiRpc('app_backup_get', { p_team: TEAM_ID, p_code: sessionCode, p_id: Number(id) });
+        if (!res || res.ok !== true) { showToast('النسخة مااتقرتش'); return; }
+        const csv = backupToCsv(res.payload || {});
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'نسخة-دفتر-الفريق-' + id + '.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('النسخة اتحملت');
+      } catch (e) { showToast('مفيش نت — النسخة مااتحملتش'); }
+    }
+    async function restoreBackup(id) {
+      if (!window.confirm('هترجع البيانات زي ما كانت في النسخة دي. أي تغيير بعدها هيتشال. متأكد؟')) return;
+      try {
+        const res = await apiRpc('app_backup_restore', { p_team: TEAM_ID, p_code: sessionCode, p_id: Number(id) });
+        if (!res || res.ok !== true) { showToast('الرجوع مااتعملش'); return; }
+        await refreshFromServer(true, true);
+        await loadBackups();
+        renderAll();
+        showToast('البيانات رجعت للنسخة دي');
+      } catch (e) { showToast('مفيش نت — الرجوع مااتعملش'); }
+    }
+    // ====== ملاحظات المدير ======""", 'backup logic')
+
+rep("""    document.getElementById('reportBtn').addEventListener('click', function () {""",
+"""    document.getElementById('backupBtn').addEventListener('click', function () {
+      openModal('backupModal');
+      loadBackups();
+    });
+    document.getElementById('backupNowBtn').addEventListener('click', async function () {
+      try {
+        const res = await apiRpc('app_backup_now', { p_team: TEAM_ID, p_code: sessionCode });
+        if (!res || res.ok !== true) { showToast('النسخة مااتاخدتش'); return; }
+        await loadBackups();
+        showToast('اتاخدت نسخة جديدة');
+      } catch (e) { showToast('مفيش نت — النسخة مااتاخدتش'); }
+    });
+    document.addEventListener('click', function (ev) {
+      const dl = ev.target.closest('[data-backup-dl]');
+      if (dl) { downloadBackup(dl.getAttribute('data-backup-dl')); return; }
+      const rs = ev.target.closest('[data-backup-restore]');
+      if (rs) { restoreBackup(rs.getAttribute('data-backup-restore')); }
+    });
+    document.getElementById('reportBtn').addEventListener('click', function () {""", 'backup wiring')
+
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
