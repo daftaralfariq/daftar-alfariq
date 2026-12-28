@@ -1570,7 +1570,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261228-1424';
+    const BUILD_ID = '20261228-1429';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2193,7 +2193,8 @@
       const t = isoDate();
       let raw = 'none';
       if (att[t]) raw = att[t];
-      else if (emp.status && emp.status !== 'none' && (!emp.statusDate || emp.statusDate === t)) raw = emp.status;
+      // الحالة القديمة (من غير تاريخ) مش «النهارده»: بناخدها بس لو تاريخها هو تاريخ النهارده
+      else if (emp.status && emp.status !== 'none' && emp.statusDate === t) raw = emp.status;
       return (raw === 'absent' || raw === 'late') ? 'none' : raw;
     }
 
@@ -2423,7 +2424,7 @@
       if (!isMgr) return;
       const total = state.employees.length;
       const t = isoDate();
-      const present = state.employees.filter(function (e) { return (e.att || {})[t] === 'present'; }).length;
+      const present = presentTodayCount();
       document.getElementById('presTodayLine').textContent = present + ' من ' + total;
       document.getElementById('presInsideLine').textContent = presenceInside().length + ' من ' + total;
     }
@@ -2625,9 +2626,14 @@
       });
     }
 
+    // مصدر واحد لعدد «شغل النهارده» — الكروت والبلوكات كلها بتقرا من هنا
+    function presentTodayCount() {
+      return state.employees.filter(function (e) { return displayStatus(e) === 'present'; }).length;
+    }
+
     function renderKPIs() {
       const total = state.employees.length;
-      const present = state.employees.filter(e => displayStatus(e) === 'present').length;
+      const present = presentTodayCount();
       const leave = state.employees.filter(e => displayStatus(e) === 'leave').length;
       const off = state.employees.filter(e => displayStatus(e) === 'off').length;
       const pending = state.leaves.filter(l => l.status === 'pending').length;

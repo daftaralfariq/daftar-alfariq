@@ -3014,6 +3014,28 @@ rep("""    function yearStartMs() { return Math.max(Date.parse(new Date().getFul
 rep("""      const y = String(Math.max(new Date().getFullYear(), Number(WORK_COUNT_START.slice(0, 4))));""",
 """      const y = String(Math.max(cairoYear(), Number(WORK_COUNT_START.slice(0, 4))));""", 'work days: cairo year')
 
+# ---- 28 Dec: كل أرقام «نظرة عامة» من نفس المصدر (displayStatus) ----
+rep("""      else if (emp.status && emp.status !== 'none' && (!emp.statusDate || emp.statusDate === t)) raw = emp.status;""",
+"""      // الحالة القديمة (من غير تاريخ) مش «النهارده»: بناخدها بس لو تاريخها هو تاريخ النهارده
+      else if (emp.status && emp.status !== 'none' && emp.statusDate === t) raw = emp.status;""", 'displayStatus: no stale legacy')
+
+rep("""    function renderKPIs() {
+      const total = state.employees.length;
+      const present = state.employees.filter(e => displayStatus(e) === 'present').length;""",
+"""    // مصدر واحد لعدد «شغل النهارده» — الكروت والبلوكات كلها بتقرا من هنا
+    function presentTodayCount() {
+      return state.employees.filter(function (e) { return displayStatus(e) === 'present'; }).length;
+    }
+
+    function renderKPIs() {
+      const total = state.employees.length;
+      const present = presentTodayCount();""", 'renderKPIs: shared present count')
+
+rep("""      const present = state.employees.filter(function (e) { return (e.att || {})[t] === 'present'; }).length;
+      document.getElementById('presTodayLine').textContent = present + ' من ' + total;""",
+"""      const present = presentTodayCount();
+      document.getElementById('presTodayLine').textContent = present + ' من ' + total;""", 'presence card: shared present count')
+
 import os
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(out)
