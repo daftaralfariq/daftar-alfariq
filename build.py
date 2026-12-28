@@ -2937,6 +2937,83 @@ rep("""    document.getElementById('geoWho').addEventListener('change', function
       geoMaybe();
     });""", 'geoWho: login log')
 
+# ---- 28 Dec: «النهارده» بتوقيت القاهرة + اليوم بيتقلب لوحده ----
+rep("""    function isoDate(d) {
+      d = d || new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }""",
+"""    // التاريخ دايمًا بتوقيت القاهرة — مش بتوقيت الموبايل، ولو ساعة الجهاز أو توقيتها غلط
+    function cairoToday(d) {
+      d = d || new Date();
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+      } catch (e) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+    }
+    function isoDate(d) { return cairoToday(d); }
+    function cairoYear() { return Number(isoDate().slice(0, 4)); }
+    function cairoLabel(opts) {
+      try { return new Intl.DateTimeFormat('ar-EG', Object.assign({ timeZone: 'Africa/Cairo' }, opts)).format(new Date()); }
+      catch (e) { return new Date().toLocaleDateString('ar-EG', opts); }
+    }
+    let daySeen = cairoToday();
+    function refreshDateLabels() {
+      try {
+        const a = document.getElementById('todayDateLabel');
+        if (a) a.textContent = cairoLabel({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const b = document.getElementById('attTodayLabel');
+        if (b) b.textContent = cairoLabel({ weekday: 'long', day: 'numeric', month: 'long' });
+      } catch (e) {}
+    }
+    // لو اليوم اتقلب واحنا فاتحين (أو التطبيق رجع من الخلفية)، نعيد الرسم على يوم القاهرة الجديد
+    function maybeDayRollover() {
+      refreshDateLabels();
+      const t = cairoToday();
+      if (t !== daySeen) {
+        daySeen = t;
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof refreshFromServer === 'function') refreshFromServer(true);
+      }
+    }""", 'isoDate: cairo + rollover')
+
+rep("""    function todayIdx() { return (new Date().getDay() + 1) % 7; }""",
+"""    function todayIdx() { return (new Date(isoDate() + 'T12:00:00Z').getUTCDay() + 1) % 7; }""", 'todayIdx: cairo weekday')
+
+rep("""      document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const attLbl = document.getElementById('attTodayLabel');
+      if (attLbl) attLbl.textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });""",
+"""      refreshDateLabels();""", 'date labels: cairo')
+
+rep("""    const todayStr = new Date().toISOString().slice(0, 10);""",
+"""    const todayStr = isoDate();""", 'leave defaults: cairo today')
+
+rep("""        if (typing || modalOpen()) return;
+        refreshFromServer(true);""",
+"""        if (typing || modalOpen()) return;
+        maybeDayRollover();
+        refreshFromServer(true);""", 'poll: day rollover')
+
+rep("""    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkFreshBuild(); });""",
+"""    document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkFreshBuild(); maybeDayRollover(); } });""", 'visible: day rollover')
+
+rep("""      window.addEventListener('focus', function () { if (!modalOpen()) refreshFromServer(true); });""",
+"""      window.addEventListener('focus', function () { maybeDayRollover(); if (!modalOpen()) refreshFromServer(true); });""", 'focus: day rollover')
+
+rep("""      renderLogins();""", """      renderLogins();
+      refreshDateLabels();""", 'renderAll: date labels')
+
+rep("""      const yearStr = String(new Date().getFullYear());""",
+"""      const yearStr = String(cairoYear());""", 'annual dates: cairo year')
+
+rep("""    function yearStartMs() { return Math.max(Date.parse(new Date().getFullYear() + '-01-01T00:00:00Z'), Date.parse(LEAVE_COUNT_START + 'T00:00:00Z')); }
+    function yearEndMs() { return Date.parse(new Date().getFullYear() + '-12-31T00:00:00Z'); }""",
+"""    function yearStartMs() { return Math.max(Date.parse(cairoYear() + '-01-01T00:00:00Z'), Date.parse(LEAVE_COUNT_START + 'T00:00:00Z')); }
+    function yearEndMs() { return Date.parse(cairoYear() + '-12-31T00:00:00Z'); }""", 'year helpers: cairo year')
+
+rep("""      const y = String(Math.max(new Date().getFullYear(), Number(WORK_COUNT_START.slice(0, 4))));""",
+"""      const y = String(Math.max(cairoYear(), Number(WORK_COUNT_START.slice(0, 4))));""", 'work days: cairo year')
+
 import os
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 open(OUT, 'w', encoding='utf-8').write(out)
