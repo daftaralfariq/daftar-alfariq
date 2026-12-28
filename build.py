@@ -3821,7 +3821,7 @@ rep("""    function renderMyLeave() {""",
       x.fillStyle = '#ffffff';
       x.font = 'bold 22px system-ui, -apple-system, sans-serif';
       x.fillText('دفتر الفريق — تقرير ' + monthLabel(ym), W - 22, 32);
-      const colX = { name: W - 22, work: 300, leave: 210, off: 120, total: 40 };
+      const colX = { name: W - 22, work: 330, leave: 240, off: 150, total: 80 };
       x.fillStyle = '#334155';
       x.font = 'bold 15px system-ui, -apple-system, sans-serif';
       x.fillText('الموظف', colX.name, headH - 18);
