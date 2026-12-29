@@ -107,6 +107,17 @@
 - Restore proven on `zz-bk`: reopen a lock, change attendance, delete an employee → restore → all three reverted identically.
 - **Still to build**: shift swap (employee asks → colleague agrees → manager approves; the roster shows it, attendance still decides the day), the missing check-out alert, and an edit log.
 
+## 29 Dec 2026, 13:47 — shift swap (built, NOT live yet)
+
+- **Server** (`swaps.sql`): `app_swaps` table + `app_swap_look` / `app_swap_request` / `app_swap_answer` / `app_swap_decide` / `app_swaps_list`, plus helpers `_roster_code`, `_roster_swap`, `_emp_name`, `_emp_has_code`.
+- **Flow**: employee asks a colleague for one day (today .. +60) → colleague agrees → manager approves → `app_swap_decide` swaps the two codes in `employees[].weeks[weekStart][dow]` in one transaction. Attendance is untouched; a confirmed day (day lock) refuses both the request and the approval.
+- **Refused cases**: past day, > 60 days, no roster cell for either side, same shift on both sides, a `V` (annual leave) on either side, an already-open swap on that day for either person, locked day.
+- **Who can do what**: request = the employee himself (personal code, or staff code + name); agree = the colleague only (or the manager); approve/reject = manager only. Employee sees only swaps he is part of.
+- **Colleague without a personal code**: the request still records, but the app tells the employee it goes straight to the manager, and the manager's card says «الزميل ملوش كود».
+- **UI**: «تبديل شيفت» next to «طلب إجازة» on the employee's requests card, with the swap list (status + موافق/لأ buttons for the colleague); the manager sees open swaps in «محتاج مراجعتك» with اعتمد / ارفض, and the roster updates after approval.
+- Tested on `zz-look` (real RPCs, real roster write, permission refusals, locked day). Real team untouched: 13 employees, weeks and 2 leaves unchanged, zero swap rows.
+- **Not pushed**: live is still build 20261229-123011.
+
 ## 29 Dec 2026, 12:30 — design pass: simpler overview, minimal employee screen (build 20261229-123011)
 
 - **Manager overview**: the weekly shift chart is removed (owner's call) together with the chart.js CDN. The four KPI tiles are compact (icon + 10 px label, one number, one thin sub-line) and keep every number: total, شغل النهارده + %, إجازات اليوم + راحة النهارده, طلبات إجازة معلقة. The presence and login counters are one card with two rows, each still opening its own list. تقرير الشهر / نسخة احتياطية / تنبيهات الموبايل are one thin text row. The «محتاج مراجعتك» box appears only when there is something to review.
