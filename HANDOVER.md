@@ -116,7 +116,7 @@
 - **Colleague without a personal code**: the request still records, but the app tells the employee it goes straight to the manager, and the manager's card says «الزميل ملوش كود».
 - **UI**: «تبديل شيفت» next to «طلب إجازة» on the employee's requests card, with the swap list (status + موافق/لأ buttons for the colleague); the manager sees open swaps in «محتاج مراجعتك» with اعتمد / ارفض, and the roster updates after approval.
 - Tested on `zz-look` (real RPCs, real roster write, permission refusals, locked day). Real team untouched: 13 employees, weeks and 2 leaves unchanged, zero swap rows.
-- **Not pushed**: live is still build 20261229-123011.
+- **Live**: build 20261229-135719 (pushed 29 Dec 13:57).
 
 ## 29 Dec 2026, 12:30 — design pass: simpler overview, minimal employee screen (build 20261229-123011)
 
