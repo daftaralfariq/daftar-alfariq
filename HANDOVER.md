@@ -107,6 +107,14 @@
 - Restore proven on `zz-bk`: reopen a lock, change attendance, delete an employee → restore → all three reverted identically.
 - **Still to build**: shift swap (employee asks → colleague agrees → manager approves; the roster shows it, attendance still decides the day), the missing check-out alert, and an edit log.
 
+## 30 Dec 2026, 00:03 — Karim اتضاف بكود مؤقت (build 20261230-000307)
+
+- **م14 «Karim»**: اتضاف في آخر القايمة (ord 13)، روم سيرفيس، من غير حضور ولا جدول ولا رصيد مسجل، وحالته «لسه».
+- **الكود**: 4200 مؤقت (رقم ورقته لسه ماوصلش). علامة `codeTemp: true` على السجل، والكارت بيعرض «كود شخصي: 4200 · مؤقت»، ومودال الكود بيقول إنه مؤقت.
+- **مفيش تعارض**: 4200 مش مستخدم لموظف تاني، ومش كود المدير ولا كود الفريق.
+- **الفريق بقى 14**، و13 كود كلهم 4 أرقام ومختلفين. Kirollos (0756) وEhab (1241) زي ما هما، مفيش حذف.
+- **ملاحظة**: الكود المؤقت لازم يتغيّر لما رقم ورقة كريم ييجي — من «الموظفين» ← «كود الموظف».
+
 ## 29 Dec 2026, 17:35 — تغيير كود المدير من جوه الجلسة (build 20261229-173555)
 
 - **السؤال**: «بيبان فين الكود ليا؟» — كود المدير مش بيتعرض في أي مكان، ومفيش طريقة لقراءته (هاش bcrypt بس).

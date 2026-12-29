@@ -1,0 +1,10 @@
+import re
+s = open('/workspace/daftar-alfariq/build.py', encoding='utf-8').read()
+i = s.find('function statusOn')
+print(s[i:i + 500])
+j = s.find('DEFAULT_ENTITLEMENT')
+print('---')
+print(s[j - 100:j + 200])
+k = s.find('const STATUS_META')
+print('---')
+print(s[k:k + 700])
