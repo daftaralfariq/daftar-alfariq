@@ -106,3 +106,12 @@
 - **Weekly backups** (`backups.sql`): `app_backups` + `app_backup_snapshot` (pg_cron job `daftar-weekly-backup`, Sunday 00:00 UTC = 02:00 Cairo, keeps 8) + `app_backup_now/list/get/restore` (manager only). Restore takes a safety snapshot first, then restores team_state, notes and day locks; codes are not copied. UI: overview → «نسخة احتياطية» (take, download CSV, restore).
 - Restore proven on `zz-bk`: reopen a lock, change attendance, delete an employee → restore → all three reverted identically.
 - **Still to build**: shift swap (employee asks → colleague agrees → manager approves; the roster shows it, attendance still decides the day), the missing check-out alert, and an edit log.
+
+## 29 Dec 2026, 12:30 — design pass: simpler overview, minimal employee screen (build 20261229-123011)
+
+- **Manager overview**: the weekly shift chart is removed (owner's call) together with the chart.js CDN. The four KPI tiles are compact (icon + 10 px label, one number, one thin sub-line) and keep every number: total, شغل النهارده + %, إجازات اليوم + راحة النهارده, طلبات إجازة معلقة. The presence and login counters are one card with two rows, each still opening its own list. تقرير الشهر / نسخة احتياطية / تنبيهات الموبايل are one thin text row. The «محتاج مراجعتك» box appears only when there is something to review.
+- **Employees sheet**: the overview name list is gone; one row «الموظفين — N موظف» opens `teamModal` (same pattern as the presence list) with everyone's status and a link to the attendance screen. `renderOverviewLists` now fills `#teamList`.
+- **Employee screen** (role `emp` and the shared-code session): one card with his name, status today, وقت الحضور and his leave balance; then his manager notes, then «طلباتك» with «طلب إجازة» and his own requests, then «حضورك من الموقع». Hidden for employees: the day stepper and date picker (`#attDayNav`), the search/department/status filters (`#attFilterCard`), the attendance table (`#attTableCard`), the «تحديث الحالة» column, and the manager explainer box. The weekly roster tab is unchanged and still visible to employees.
+- The employee banner no longer says he can see the team's status; it says he sees his own attendance, balance and requests.
+- Server-side rules are untouched: an employee session still receives only his own record.
+- Verified at 400 px on a throwaway copy of the team (`zz-look`), with before/after screenshots sent to the owner for approval; approved («تمام») before publishing.

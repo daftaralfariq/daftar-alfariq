@@ -179,174 +179,102 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
     <!-- OVERVIEW TAB -->
-    <section id="tab-overview" class="tab-panel fade-in space-y-5">
-      <div id="mgrAlertsCard" class="hidden bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <button type="button" id="reportBtn" class="text-[10px] font-bold text-indigo-600 underline">تقرير الشهر</button>
-            <button type="button" id="notifyBtn" class="text-[10px] font-bold text-indigo-600 underline">فعّل تنبيهات الموبايل</button>
-          </div>
+    <section id="tab-overview" class="tab-panel fade-in space-y-3">
+      <div id="mgrToolsRow" class="hidden">
+        <div class="flex items-center justify-center gap-2.5 text-[10px] font-bold">
+          <button type="button" id="reportBtn" class="text-indigo-600">تقرير الشهر</button>
+          <span class="text-slate-300">·</span>
+          <button type="button" id="backupBtn" class="text-indigo-600">نسخة احتياطية</button>
+          <span class="text-slate-300">·</span>
+          <button type="button" id="notifyBtn" class="text-indigo-600">تنبيهات الموبايل</button>
         </div>
-        <div id="mgrAlertsList" class="mt-2 space-y-1.5 text-xs"></div>
+      </div>
+      <div id="mgrAlertsCard" class="hidden bg-white rounded-2xl border border-amber-200 p-3 shadow-sm">
+        <div class="text-[10px] font-bold text-amber-700 mb-1.5">محتاج مراجعتك</div>
+        <div id="mgrAlertsList" class="space-y-1.5 text-xs"></div>
       </div>
       <!-- KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-slate-500">إجمالي الموظفين</span>
-            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" class="lucide lucide-users w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+            <span class="text-[10px] font-bold text-slate-500 truncate">إجمالي الموظفين</span>
           </div>
-          <div id="kpiTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900">6</div>
-          <div class="text-[11px] text-slate-500 mt-1">نشط على القوة</div>
+          <div id="kpiTotal" class="mt-1 text-xl font-extrabold text-slate-900 leading-none">0</div>
+          <div class="text-slate-400 text-[9px] leading-tight mt-1">نشط على القوة</div>
         </div>
-        <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-emerald-700">شغل النهارده</span>
-            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle" class="lucide lucide-check-circle w-4 h-4"><path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path></svg></span>
+        <div class="bg-white rounded-2xl border border-emerald-100 p-2.5 shadow-sm">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path></svg></span>
+            <span class="text-[10px] font-bold text-emerald-700 truncate">شغل النهارده</span>
           </div>
-          <div id="kpiPresent" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">3</div>
-          <div id="kpiPresentPct" class="text-[11px] text-emerald-600 font-semibold mt-1">50% من الفريق</div>
+          <div id="kpiPresent" class="mt-1 text-xl font-extrabold text-emerald-700 leading-none">0</div>
+          <div class="text-emerald-600 font-bold text-[9px] leading-tight mt-1"><span id="kpiPresentPct">— من الفريق</span></div>
         </div>
-        <div class="bg-white rounded-2xl border border-indigo-100 p-4 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-indigo-700">إجازات اليوم</span>
-            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-circle" class="lucide lucide-alert-circle w-4 h-4"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>
+        <div class="bg-white rounded-2xl border border-indigo-100 p-2.5 shadow-sm">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>
+            <span class="text-[10px] font-bold text-indigo-700 truncate">إجازات اليوم</span>
           </div>
-          <div id="kpiLeaveToday" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">0</div>
-          <div id="kpiOffToday" class="text-[11px] text-slate-500 mt-1">راحة النهارده: 0</div>
+          <div id="kpiLeaveToday" class="mt-1 text-xl font-extrabold text-indigo-700 leading-none">0</div>
+          <div class="text-slate-400 text-[9px] leading-tight mt-1"><span id="kpiOffToday">راحة النهارده: 0</span></div>
         </div>
-        <div class="bg-white rounded-2xl border border-amber-100 p-4 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-amber-700">طلبات إجازة معلقة</span>
-            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clock" class="lucide lucide-clock w-4 h-4"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>
+        <div class="bg-white rounded-2xl border border-amber-100 p-2.5 shadow-sm">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>
+            <span class="text-[10px] font-bold text-amber-700 truncate">طلبات إجازة</span>
           </div>
-          <div id="kpiPendingLeaves" class="text-2xl sm:text-3xl font-extrabold text-amber-700">2</div>
-          <div class="text-[11px] text-amber-600 mt-1">تحتاج مراجعة المدير</div>
+          <div id="kpiPendingLeaves" class="mt-1 text-xl font-extrabold text-amber-700 leading-none">0</div>
+          <div class="text-amber-600 text-[9px] leading-tight mt-1">تحتاج مراجعة المدير</div>
         </div>
       </div>
 
       <!-- سجّلوا حضور النهارده + جوه النطاق دلوقتي -->
-      <div id="presenceCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-500">سجّلوا حضور النهارده</span>
-          <span id="presTodayLine" class="text-xs font-extrabold text-slate-900">— من —</span>
+      <div id="countersCard" class="hidden bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">
+        <div id="presenceCard" class="hidden">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold text-slate-500">سجّلوا حضور النهارده</span>
+            <span id="presTodayLine" class="text-[11px] font-extrabold text-slate-900">— من —</span>
+          </div>
+          <button type="button" id="presenceBtn" class="mt-1 w-full flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5">
+            <span class="text-[11px] font-extrabold text-emerald-800">جوه الفندق دلوقتي: <span id="presInsideLine">— من —</span></span>
+            <span class="text-[10px] font-bold text-emerald-700 underline">اعرف مين</span>
+          </button>
+          <div class="text-[9px] text-slate-400 mt-1">نبضة من أقل من 5 دقايق · مفيش إحداثيات بتتخزن.</div>
         </div>
-        <button type="button" id="presenceBtn" class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
-          <span class="text-xs font-extrabold text-emerald-800">جوه الفندق دلوقتي: <span id="presInsideLine">— من —</span></span>
-          <span class="text-[10px] font-bold text-emerald-700 underline">اعرف مين</span>
-        </button>
-        <div class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">الرقم ده بيعد الموبايلات اللي التطبيق فاتح عليها دلوقتي وبعتت نبضة من أقل من 5 دقايق. مفيش أي إحداثيات بتتخزن.</div>
+        <div id="loginCard" class="hidden mt-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold text-slate-500">دخلوا النهارده</span>
+            <span id="loginTodayLine" class="text-[11px] font-extrabold text-slate-900">— من —</span>
+          </div>
+          <button type="button" id="loginBtn" class="mt-1 w-full flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5">
+            <span class="text-[11px] font-extrabold text-indigo-800">دخلوا الأسبوع ده: <span id="loginWeekLine">— من —</span></span>
+            <span class="text-[10px] font-bold text-indigo-700 underline">اعرف مين</span>
+          </button>
+          <div id="loginFlags" class="hidden mt-1.5 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold text-amber-800 leading-relaxed"></div>
+          <div class="text-[9px] text-slate-400 mt-1">للمتابعة بس — مش بيمنع حد.</div>
+        </div>
       </div>
 
-      <!-- الدخول: مين فتح التطبيق بالكود واختار اسمه -->
-      <div id="loginCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-500">دخلوا النهارده</span>
-          <span id="loginTodayLine" class="text-xs font-extrabold text-slate-900">— من —</span>
-        </div>
-        <button type="button" id="loginBtn" class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2">
-          <span class="text-xs font-extrabold text-indigo-800">دخلوا الأسبوع ده: <span id="loginWeekLine">— من —</span></span>
-          <span class="text-[10px] font-bold text-indigo-700 underline">اعرف مين</span>
+      <!-- الموظفين: زرار واحد بيفتح القايمة -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">
+        <button type="button" id="teamListBtn" class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+          <span class="flex items-center gap-2 min-w-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" class="lucide lucide-users w-4 h-4 text-slate-600"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span class="text-xs font-extrabold text-slate-800">الموظفين</span>
+          </span>
+          <span class="flex items-center gap-1.5 shrink-0">
+            <span id="teamListCount" class="text-[10px] font-bold text-slate-500">— موظف</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-slate-400"><path d="m15 18-6-6 6-6"></path></svg>
+          </span>
         </button>
-        <div id="loginFlags" class="hidden mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-800 leading-relaxed"></div>
-        <div class="text-[10px] text-slate-400 mt-1.5 leading-relaxed">بيتسجل وقت الدخول بالكود واسم صاحبه — للمتابعة بس، مش بيمنع حد.</div>
-      </div>
-
-      <!-- Chart + Quick Status -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">توزيع الشيفتات على الأسبوع</h2>
-              <p class="text-xs text-slate-500">عدد الموظفين في كل شيفت، يوم بيوم</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">هذا الأسبوع</span>
-          </div>
-          <div class="relative h-64">
-            <canvas id="attendanceChart" style="box-sizing: border-box; display: block; height: 256px; width: 748px;" width="748" height="256"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">حالة الفريق دلوقتي</h2>
-            <button type="button" data-goto-tab="attendance" class="text-xs font-bold text-indigo-600 hover:underline">عرض الكل</button>
-          </div>
-          <div id="overviewTeamList" class="space-y-2.5 overflow-y-auto max-h-64 pr-0.5">
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0">أم</div>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">أحمد محمود</div>
-                <div class="text-[11px] text-slate-500 truncate">مدير تشغيل</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
-          </div>
-        
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">سع</div>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">سارة علي</div>
-                <div class="text-[11px] text-slate-500 truncate">مصممة جرافيك</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
-          </div>
-        
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs flex items-center justify-center shrink-0">مح</div>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">محمد حسن</div>
-                <div class="text-[11px] text-slate-500 truncate">مسؤول مبيعات</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-600 border-slate-200 shrink-0">لسه</span>
-          </div>
-        
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 font-extrabold text-xs flex items-center justify-center shrink-0">نإ</div>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">نور إبراهيم</div>
-                <div class="text-[11px] text-slate-500 truncate">خدمة عملاء</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-sky-50 text-sky-700 border-sky-200 shrink-0">إجازة</span>
-          </div>
-        
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 font-extrabold text-xs flex items-center justify-center shrink-0">يط</div>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">يوسف طارق</div>
-                <div class="text-[11px] text-slate-500 truncate">محاسب</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">شغل</span>
-          </div>
-        
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-slate-50 transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-extrabold text-xs flex items-center justify-center shrink-0">مع</div>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-900 truncate">منى عادل</div>
-                <div class="text-[11px] text-slate-500 truncate">موارد بشرية</div>
-              </div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-600 border-slate-200 shrink-0">لسه</span>
-          </div>
-        </div>
-        </div>
       </div>
 
       <!-- Pending Leaves Preview -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">آخر طلبات الإجازات</h2>
+            <h2 class="text-sm font-extrabold text-slate-900">آخر طلبات الإجازات</h2>
             <p class="text-xs text-slate-500">الكل يقدر يشوف حالة الطلبات بشفافية</p>
           </div>
           <button type="button" id="quickAddLeaveBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5">
@@ -427,18 +355,20 @@
     </section>
 
     <!-- ATTENDANCE TAB -->
-    <section id="tab-attendance" class="tab-panel hidden fade-in space-y-4">
-      <div id="myNotesCard" class="hidden bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+    <section id="tab-attendance" class="tab-panel hidden fade-in space-y-3">
+      <div id="myDayCard" class="hidden"></div>
+      <div id="myNotesCard" class="hidden bg-white rounded-2xl border border-amber-200 p-3 shadow-sm">
         <div class="text-xs font-extrabold text-slate-800 mb-2">ملاحظات من المدير</div>
         <div id="myNotesList" class="space-y-1.5 text-xs"></div>
       </div>
-      <div id="myLeaveCard" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div id="myLeaveCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
         <div class="flex items-center justify-between gap-2">
-          <div>
+          <div id="myLeaveBalBox">
             <div class="text-[11px] font-bold text-slate-500">رصيد إجازاتك</div>
             <div id="myLeaveBalance" class="text-lg font-extrabold text-slate-900">—</div>
             <div id="myLeaveDetail" class="text-[10px] text-slate-500 mt-0.5">—</div>
           </div>
+          <div id="myLeaveTitleEmp" class="hidden text-xs font-extrabold text-slate-800">طلباتك</div>
           <button type="button" id="myLeaveBtn" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">طلب إجازة</button>
         </div>
         <div id="myLeavesList" class="mt-3 space-y-1.5 text-xs"></div>
@@ -452,19 +382,22 @@
         </div>
         <div id="geoLine" class="text-[11px] font-bold text-slate-500 mt-1.5">—</div>
       </div>
-      <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3 text-[11px] sm:text-xs text-indigo-900 leading-relaxed">
-        <span class="font-extrabold">حالة اليوم بتتحدد من هنا بس</span>
-        <span class="text-indigo-500 font-bold">·</span>
+      <div id="attHintBox" class="bg-white border border-slate-200 rounded-2xl px-3 py-2.5 text-[10px] text-slate-500 leading-relaxed">
+        <span class="font-extrabold text-slate-800">حالة اليوم بتتحدد من هنا بس</span>
+        <span class="text-slate-300 font-bold">·</span>
         <span id="attTodayLabel" class="font-extrabold"></span>
-        <div class="mt-1">
+        <div id="attMgrHint" class="mt-1">
           دوس على حالة كل موظف في عمود «تحديث الحالة»:
           <span class="font-extrabold">إجازة</span> ·
           <span class="font-extrabold">راحة</span> يوم الراحة الأسبوعية.
           الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
         </div>
+        <div id="attEmpHint" class="mt-1 hidden">
+          حالتك بتتسجل لوحدها من التطبيق وانت جوه الفندق. الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
+        </div>
         <div id="leaveStartNote" class="mt-1.5 font-extrabold"></div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+      <div id="attDayNav" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
         <div class="flex items-center justify-between gap-2">
           <button id="attPrevDay" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-[11px] font-extrabold text-slate-700 hover:bg-slate-50">‹ اليوم اللي قبله</button>
           <div class="text-center flex-1 min-w-0">
@@ -480,7 +413,8 @@
         <div id="attNotToday" class="hidden mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-extrabold text-amber-800 leading-relaxed">—</div>
         <div id="attLockBar" class="hidden mt-2"></div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+
+      <div id="attFilterCard" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 flex-1">
           <div class="relative flex-1 min-w-[180px] max-w-xs">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
@@ -502,7 +436,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="attTableCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-right border-collapse">
             <thead>
@@ -512,7 +446,7 @@
                 <th class="px-4 py-3">الحالة اليوم</th>
                 <th class="px-4 py-3 hidden md:table-cell">وقت الحضور</th>
                 <th class="px-4 py-3 hidden sm:table-cell">رصيد الإجازة السنوية</th>
-                <th class="px-4 py-3">تحديث الحالة</th>
+                <th id="attActionsTh" class="px-4 py-3">تحديث الحالة</th>
               </tr>
             </thead>
             <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -1392,6 +1326,17 @@
       <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">لو اسمك مش في القايمة، كلّم المدير يضيفك الأول.</p>
     </div>
   </div>
+  <div id="backupModal" class="fixed inset-0 z-[57] hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h3 class="text-base font-extrabold text-slate-900">النسخ الاحتياطية</h3>
+        <button type="button" data-close-modal="backupModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <button type="button" id="backupNowBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">خد نسخة دلوقتي</button>
+      <div id="backupList" class="mt-3 space-y-1.5 text-xs"></div>
+      <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">نسخة تلقائية كل أسبوع (الأحد ٢ الفجر) — بنحتفظ بآخر ٨ نسخ. النسخة فيها الموظفين وكل أيام الحضور والإجازات والجدول والملاحظات وأيام التأكيد. أكواد الدخول مش بتتحفظ وبتفضل زي ما هي.</p>
+    </div>
+  </div>
   <div id="noteModal" class="fixed inset-0 z-[56] hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2 mb-2">
@@ -1425,6 +1370,16 @@
       </div>
       <div id="presenceList" class="space-y-2 text-xs"></div>
       <p class="text-[10px] text-slate-400 mt-3 leading-relaxed">جوه = نبضة من أقل من 5 دقايق وهو في النطاق · بره النطاق = نبضة حديثة من بره النطاق · مفيش نبضة = فتح التطبيق بس مفيش نبضة حديثة (مقفول أو من غير إذن الموقع).</p>
+    </div>
+  </div>
+  <div id="teamModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">الموظفين</h3>
+        <button type="button" data-close-modal="teamModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <div id="teamList" class="space-y-2 text-xs max-h-[55vh] overflow-y-auto"></div>
+      <button type="button" id="teamOpenAttendance" class="mt-3 w-full py-2 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700">افتح شاشة الحضور</button>
     </div>
   </div>
   <div id="empCodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
@@ -1643,7 +1598,7 @@
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261229-012514';
+    const BUILD_ID = '20261229-120926';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1940,6 +1895,22 @@
       if (!mgrSession && mgrTabs.indexOf(state.activeTab) > -1) state.activeTab = 'attendance';
       const toggle = document.getElementById('roleToggle');
       if (toggle) toggle.classList.toggle('hidden', sessionRole !== 'manager');
+      const fCard = document.getElementById('attFilterCard');
+      if (fCard) fCard.classList.toggle('hidden', !mgrSession);
+      const aTh = document.getElementById('attActionsTh');
+      if (aTh) aTh.classList.toggle('hidden', !mgrSession);
+      const mHint = document.getElementById('attMgrHint');
+      if (mHint) mHint.classList.toggle('hidden', !mgrSession);
+      const eHint = document.getElementById('attEmpHint');
+      if (eHint) eHint.classList.toggle('hidden', mgrSession);
+      const dayNav = document.getElementById('attDayNav');
+      if (dayNav) dayNav.classList.toggle('hidden', !mgrSession);
+      const hintBox = document.getElementById('attHintBox');
+      if (hintBox) hintBox.classList.toggle('hidden', !mgrSession);
+      const balBox = document.getElementById('myLeaveBalBox');
+      if (balBox) balBox.classList.toggle('hidden', !mgrSession);
+      const leaveTitle = document.getElementById('myLeaveTitleEmp');
+      if (leaveTitle) leaveTitle.classList.toggle('hidden', mgrSession);
       const empTabBtn = document.querySelector('[data-tab="employees"]');
       if (empTabBtn) empTabBtn.classList.toggle('hidden', sessionRole !== 'manager');
       if (sessionRole === 'emp' && state.activeTab === 'employees') state.activeTab = 'overview';
@@ -1977,6 +1948,7 @@
       presenceStart();
       versionGuard();
       fetchNotes();
+      flushAttQueue();
       if (sessionRole === 'manager') loginLogFor('manager');
       else if (sessionRole === 'emp' && sessionEmp) loginLogFor(sessionEmp);
       else if (sessionRole === 'staff') {
@@ -2309,6 +2281,42 @@
       if (!geoRan) { geoRan = true; geoMaybe(); }
     }
 
+    // ====== طابور الحضور المحفوظ على الموبايل ======
+    const ATT_QUEUE_KEY = 'att_queue_v1';
+    function attQueue() { try { return JSON.parse(localStorage.getItem(ATT_QUEUE_KEY) || '[]'); } catch (e) { return []; } }
+    function attQueueSave(q) { try { localStorage.setItem(ATT_QUEUE_KEY, JSON.stringify(q)); } catch (e) {} }
+    function attQueueAdd(empId, date, at) {
+      const q = attQueue().filter(function (x) { return !(x.emp === empId && x.d === date); });
+      q.push({ emp: empId, d: date, at: at });
+      attQueueSave(q);
+    }
+    function attQueueLine() {
+      const n = attQueue().length;
+      return n ? ('فيه ' + n + ' تسجيل محفوظ على الموبايل — هيتبعت لوحده لما النت يرجع.') : '';
+    }
+    async function flushAttQueue() {
+      const q = attQueue();
+      if (!q.length || !sessionCode) return;
+      const keep = [];
+      let sent = 0;
+      for (let i = 0; i < q.length; i++) {
+        const item = q[i];
+        try {
+          const r = await apiRpc('app_att_geo_at', { p_team: TEAM_ID, p_code: sessionCode, p_emp: item.emp, p_date: item.d, p_at: item.at });
+          if (r && r.ok === true) { sent += 1; continue; }
+          if (r && (r.error === 'locked_day' || r.error === 'bad_date' || r.error === 'no_emp' || r.error === 'bad_code')) continue;
+          keep.push(item);
+        } catch (e) { keep.push(item); }
+      }
+      attQueueSave(keep);
+      if (sent) {
+        showToast(sent === 1 ? 'اتسجل حضور محفوظ من الموبايل' : ('اتسجل ' + sent + ' تسجيل محفوظ من الموبايل'));
+        refreshFromServer(true, true);
+      }
+      if (keep.length) geoSetLine(attQueueLine());
+    }
+    window.addEventListener('online', function () { flushAttQueue(); });
+
     function geoMaybe() {
       if (state.role === 'manager') return;
       const empId = geoWhoId();
@@ -2362,7 +2370,8 @@
             geoSetLine('مش قادرين نسجل الحضور دلوقتي — قول للمدير يسجله.');
           }
         } catch (e) {
-          geoSetLine('مفيش نت كفاية لتسجيل الحضور — قول للمدير يسجله.');
+          attQueueAdd(emp.id, t, new Date().toISOString());
+          geoSetLine('مفيش نت — حفظنا حضورك على الموبايل وهيتسجل لوحده لما النت يرجع.');
         }
       }, function (err) {
         if (err && err.code === 1) geoStore(GEO_PERM_KEY, 'denied');
@@ -2600,11 +2609,20 @@
     function presenceInside() {
       return presenceFresh().filter(function (p) { return p.inside; });
     }
+    function syncCountersCard() {
+      const cc = document.getElementById('countersCard');
+      if (!cc) return;
+      const p = document.getElementById('presenceCard');
+      const l = document.getElementById('loginCard');
+      const any = (p && !p.classList.contains('hidden')) || (l && !l.classList.contains('hidden'));
+      cc.classList.toggle('hidden', !any);
+    }
     function renderPresence() {
       const card = document.getElementById('presenceCard');
       if (!card) return;
       const isMgr = sessionRole === 'manager';
       card.classList.toggle('hidden', !isMgr);
+      syncCountersCard();
       if (!isMgr) return;
       const total = state.employees.length;
       const t = isoDate();
@@ -2683,6 +2701,7 @@
       if (geoLoad(GEO_PERM_KEY) === 'denied') return;
       navigator.geolocation.getCurrentPosition(function (pos) {
         presenceSend(geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG) <= GEO_RADIUS);
+        if (attQueue().length) flushAttQueue();
       }, function () {}, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
     }
     function presenceStart() {
@@ -2698,6 +2717,8 @@
       if (document.hidden) presenceStop(); else presenceStart();
     });
     document.getElementById('presenceBtn').addEventListener('click', function () { renderPresenceList(); openModal('presenceModal'); });
+    document.getElementById('teamListBtn').addEventListener('click', function () { renderOverviewLists(); openModal('teamModal'); });
+    document.getElementById('teamOpenAttendance').addEventListener('click', function () { closeModal('teamModal'); setTab('attendance'); });
 
     // ====== سجل الدخول ======
     function loginRows(kind) {
@@ -2736,6 +2757,7 @@
       if (!card) return;
       const isMgr = sessionRole === 'manager';
       card.classList.toggle('hidden', !isMgr);
+      syncCountersCard();
       if (!isMgr) return;
       const total = state.employees.length;
       document.getElementById('loginTodayLine').textContent = loginRows('today').length + ' من ' + total;
@@ -2870,7 +2892,7 @@
       } else {
         empBtn.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-indigo-700 shadow-sm';
         mgrBtn.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-        document.getElementById('roleNoticeText').innerHTML = '<strong>وضع الموظف مفعّل:</strong> تقدر تشوف حالة الفريق، الجدول الأسبوعي، وتقدّم طلب إجازة جديدة.';
+        document.getElementById('roleNoticeText').innerHTML = '<strong>وضع الموظف مفعّل:</strong> بتشوف حضورك ورصيدك وطلباتك، والجدول الأسبوعي. مش بتشوف بيانات حد تاني.';
         document.getElementById('scheduleHint').textContent = 'جدول الشيفتات المشترك — للعرض فقط في وضع الموظف.';
       }
       document.querySelectorAll('.manager-only').forEach(el => {
@@ -2954,7 +2976,9 @@
     }
 
     function renderOverviewLists() {
-      const teamEl = document.getElementById('overviewTeamList');
+      const teamEl = document.getElementById('teamList');
+      const cntEl = document.getElementById('teamListCount');
+      if (cntEl) cntEl.textContent = state.employees.length + ' موظف';
       teamEl.innerHTML = state.employees.map((emp, idx) => {
         const meta = STATUS_META[displayStatus(emp)] || STATUS_META.none;
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
@@ -2993,7 +3017,68 @@
       if (depts.includes(current) || current === 'all') sel.value = current;
     }
 
+    function myBalanceHTML(emp) {
+      const b = balanceOf(emp);
+      if (!b.started) {
+        return '<span class="text-xs font-extrabold text-slate-800">' + b.base + ' يوم</span>'
+          + '<div class="text-[9px] font-bold text-indigo-600">من 1 يناير</div>';
+      }
+      if (!b.known) return '<span class="text-xs font-extrabold text-slate-400">لسه</span>';
+      const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
+      return '<span class="text-xs font-extrabold ' + cls + '">' + b.remaining + '</span>'
+        + '<span class="text-[9px] font-bold text-slate-400"> من ' + b.base + '</span>';
+    }
+
+    function renderMyDayCard(emp) {
+      const card = document.getElementById('myDayCard');
+      if (!card) return;
+      if (!emp) { card.classList.add('hidden'); card.innerHTML = ''; return; }
+      const idx = state.employees.findIndex(e => e.id === emp.id);
+      const vStat = statusOn(emp, attDate);
+      const meta = STATUS_META[vStat] || STATUS_META.none;
+      const src = (emp.attSrc || {})[attDate];
+      const srcTxt = src === 'geo' ? 'اتسجل من الموقع' : (src === 'geo-late' ? 'اتسجل من الموقع — متأخر' : (src === 'manual' ? 'سجّله المدير' : ''));
+      card.classList.remove('hidden');
+      card.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${avatarHTML(emp, idx < 0 ? 0 : idx, 'w-8 h-8', 'rounded-full', 'text-xs')}
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${emp.name}</div>
+                <div class="text-[10px] text-slate-500 truncate">${emp.role}</div>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${meta.badge} shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>${meta.label}
+            </span>
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+              <div class="text-[9px] font-bold text-slate-400">وقت الحضور</div>
+              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${emp.checkIn || '—'}</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+              <div class="text-[9px] font-bold text-slate-400">رصيد الإجازة</div>
+              <div class="mt-0.5 leading-tight">${myBalanceHTML(emp)}</div>
+            </div>
+          </div>
+          ${srcTxt ? `<div class="text-[9px] font-bold text-slate-400 mt-1.5">${srcTxt}</div>` : ''}
+        </div>`;
+    }
+
     function renderAttendanceTable() {
+      const isMgrNow = state.role === 'manager';
+      const tableCard = document.getElementById('attTableCard');
+      const dayCard = document.getElementById('myDayCard');
+      if (!isMgrNow) {
+        if (tableCard) tableCard.classList.add('hidden');
+        if (dayCard) dayCard.classList.remove('hidden');
+        renderMyDayCard(state.employees.length === 1 ? state.employees[0] : (getEmp(sessionEmp) || state.employees[0]));
+        return;
+      }
+      if (tableCard) tableCard.classList.remove('hidden');
+      if (dayCard) { dayCard.classList.add('hidden'); dayCard.innerHTML = ''; }
       const q = (document.getElementById('attSearch').value || '').trim().toLowerCase();
       const dept = document.getElementById('attDeptFilter').value;
       const st = document.getElementById('attStatusFilter').value;
@@ -3016,6 +3101,8 @@
         const idx = state.employees.findIndex(e => e.id === emp.id);
         const vStat = statusOn(emp, attDate);
         const meta = STATUS_META[vStat] || STATUS_META.none;
+        const lateMark = (emp.attSrc && emp.attSrc[attDate] === 'geo-late')
+          ? '<div class="text-[10px] font-extrabold text-amber-700 mt-0.5">اتسجل متأخر من الموبايل</div>' : '';
         const avatarCls = AVATAR_COLORS[idx % AVATAR_COLORS.length];
         const controls = isManager
           ? `
@@ -3046,7 +3133,7 @@
                 <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
                 ${meta.label}
               </span>
-              ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : 'text-slate-400'} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : 'بالإيد'}</span>` : ''}
+              ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'text-amber-700' : 'text-slate-400')} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'من الموقع — اتسجل متأخر' : 'بالإيد')}</span>` : ''}
             </td>
             <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
@@ -3311,14 +3398,16 @@
       const card = document.getElementById('mgrAlertsCard');
       if (!card) return;
       const isMgr = sessionRole === 'manager';
-      card.classList.toggle('hidden', !isMgr);
-      if (!isMgr) return;
+      const tools = document.getElementById('mgrToolsRow');
+      if (tools) tools.classList.toggle('hidden', !isMgr);
+      if (!isMgr) { card.classList.add('hidden'); return; }
       const leaveAlerts = pendingLeaveAlerts();
       const shiftAlerts = shiftAlertsToday();
       const all = leaveAlerts.concat(shiftAlerts);
       const box = document.getElementById('mgrAlertsList');
+      card.classList.toggle('hidden', !all.length);
       if (!all.length) {
-        box.innerHTML = '<div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">مفيش تنبيهات دلوقتي — كل حاجة متسجلة.</div>';
+        box.innerHTML = '';
       } else {
         box.innerHTML = all.map(function (a) {
           const cls = a.kind === 'leave' ? 'bg-indigo-50 border-indigo-200 text-indigo-900' : 'bg-amber-50 border-amber-200 text-amber-900';
@@ -3348,6 +3437,77 @@
           }
         }
       } catch (e) {}
+    }
+    // ====== النسخ الاحتياطية ======
+    let backupRows = [];
+    function fmtBackupDate(ts) {
+      try { return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts)); } catch (e) { return ts; }
+    }
+    async function loadBackups() {
+      try {
+        const res = await apiRpc('app_backup_list', { p_team: TEAM_ID, p_code: sessionCode });
+        backupRows = (res && res.ok && res.backups) ? res.backups : [];
+      } catch (e) { backupRows = []; }
+      renderBackups();
+    }
+    function renderBackups() {
+      const box = document.getElementById('backupList');
+      if (!box) return;
+      box.innerHTML = backupRows.length ? backupRows.map(function (b) {
+        return '<div class="rounded-xl border border-slate-200 px-3 py-2">'
+          + '<div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-800">' + fmtBackupDate(b.created_at) + '</span>'
+          + '<span class="text-[10px] font-bold text-slate-400">' + Math.round((b.bytes || 0) / 1024) + ' كيلو</span></div>'
+          + '<div class="flex items-center gap-3 mt-1">'
+          + '<button type="button" data-backup-dl="' + b.id + '" class="text-[11px] font-extrabold text-indigo-600 underline">تحميل CSV</button>'
+          + '<button type="button" data-backup-restore="' + b.id + '" class="text-[11px] font-extrabold text-rose-600 underline">رجوع للنسخة دي</button>'
+          + '</div></div>';
+      }).join('') : '<div class="text-[11px] text-slate-400 font-bold">مفيش نسخ لسه.</div>';
+    }
+    function backupToCsv(p) {
+      const rows = [];
+      const push = function (a) { rows.push(a.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',')); };
+      push(['النوع', 'الموظف', 'الاسم', 'التاريخ', 'الحالة', 'ملاحظات']);
+      const emps = ((p.state || {}).employees) || [];
+      emps.forEach(function (e) {
+        push(['موظف', e.id, e.name, '', '', (e.role || '') + ' · ' + (e.dept || '')]);
+        Object.keys(e.att || {}).forEach(function (d) { push(['حضور', e.id, e.name, d, (STATUS_META[e.att[d]] || {}).label || e.att[d], ((e.attSrc || {})[d] === 'geo-late') ? 'اتسجل متأخر' : ((e.attSrc || {})[d] === 'geo' ? 'من الموقع' : '')]); });
+        const weeks = e.weeks || {};
+        Object.keys(weeks).forEach(function (w) { push(['جدول', e.id, e.name, w, (weeks[w] || []).join(' '), 'أسبوع يبدأ ' + w]); });
+      });
+      ((p.state || {}).leaves || []).forEach(function (l) {
+        const emp = emps.filter(function (x) { return x.id === l.empId; })[0];
+        push(['إجازة', l.empId, emp ? emp.name : '', (l.from || '') + ' → ' + (l.to || ''), l.status || '', l.type || '']);
+      });
+      (p.notes || []).forEach(function (n) {
+        const emp = emps.filter(function (x) { return x.id === n.emp_id; })[0];
+        push(['ملاحظة', n.emp_id, emp ? emp.name : '', String(n.created_at || '').slice(0, 10), n.read_at ? 'اتقريت' : 'لسه', n.body || '']);
+      });
+      (p.locks || []).forEach(function (l) { push(['تأكيد يوم', '', '', l.day, l.reopened_at ? 'اتفتح' : 'متأكد', '']); });
+      return String.fromCharCode(65279) + rows.join(String.fromCharCode(13, 10));
+    }
+    async function downloadBackup(id) {
+      try {
+        const res = await apiRpc('app_backup_get', { p_team: TEAM_ID, p_code: sessionCode, p_id: Number(id) });
+        if (!res || res.ok !== true) { showToast('النسخة مااتقرتش'); return; }
+        const csv = backupToCsv(res.payload || {});
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'نسخة-دفتر-الفريق-' + id + '.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('النسخة اتحملت');
+      } catch (e) { showToast('مفيش نت — النسخة مااتحملتش'); }
+    }
+    async function restoreBackup(id) {
+      if (!window.confirm('هترجع البيانات زي ما كانت في النسخة دي. أي تغيير بعدها هيتشال. متأكد؟')) return;
+      try {
+        const res = await apiRpc('app_backup_restore', { p_team: TEAM_ID, p_code: sessionCode, p_id: Number(id) });
+        if (!res || res.ok !== true) { showToast('الرجوع مااتعملش'); return; }
+        await refreshFromServer(true, true);
+        await loadBackups();
+        renderAll();
+        showToast('البيانات رجعت للنسخة دي');
+      } catch (e) { showToast('مفيش نت — الرجوع مااتعملش'); }
     }
     // ====== ملاحظات المدير ======
     let noteEmpId = '';
@@ -3531,6 +3691,24 @@
         await fetchNotes();
         showToast('الملاحظة اتبعتت');
       } catch (e) { showToast('مفيش نت — الملاحظة مااتبعتتش'); }
+    });
+    document.getElementById('backupBtn').addEventListener('click', function () {
+      openModal('backupModal');
+      loadBackups();
+    });
+    document.getElementById('backupNowBtn').addEventListener('click', async function () {
+      try {
+        const res = await apiRpc('app_backup_now', { p_team: TEAM_ID, p_code: sessionCode });
+        if (!res || res.ok !== true) { showToast('النسخة مااتاخدتش'); return; }
+        await loadBackups();
+        showToast('اتاخدت نسخة جديدة');
+      } catch (e) { showToast('مفيش نت — النسخة مااتاخدتش'); }
+    });
+    document.addEventListener('click', function (ev) {
+      const dl = ev.target.closest('[data-backup-dl]');
+      if (dl) { downloadBackup(dl.getAttribute('data-backup-dl')); return; }
+      const rs = ev.target.closest('[data-backup-restore]');
+      if (rs) { restoreBackup(rs.getAttribute('data-backup-restore')); }
     });
     document.getElementById('reportBtn').addEventListener('click', function () {
       const m = document.getElementById('reportMonth');
@@ -4094,10 +4272,10 @@
       const startNote = document.getElementById('leaveStartNote');
       if (startNote) {
         if (leavesCounted()) {
-          startNote.className = 'mt-1.5 font-extrabold text-emerald-700';
+          startNote.className = 'mt-1.5 font-bold text-emerald-700';
           startNote.textContent = 'من 1 يناير 2027: كل يوم إجازة بينقص يوم من الرصيد.';
         } else {
-          startNote.className = 'mt-1.5 font-extrabold text-rose-700';
+          startNote.className = 'mt-1.5 font-bold text-amber-700';
           startNote.textContent = 'قبل 1 يناير 2027 مفيش خصم إجازات خالص: علّامة «إجازة» بتتسجل بس ومش بتنقص من الرصيد. العد والخصم يبدأ 1 يناير 2027.';
         }
       }

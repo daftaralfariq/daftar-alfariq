@@ -4275,6 +4275,435 @@ rep("""    document.getElementById('reportBtn').addEventListener('click', functi
     });
     document.getElementById('reportBtn').addEventListener('click', function () {""", 'backup wiring')
 
+# ================= 29 Dec: نظرة عامة أبسط وأصغر (شكل هادي ومنظم) =================
+# طلبه: البلاطات فوق أصغر، الكارت اللي فيه العدادات أصغر، والشيفت شارت يتشال،
+# وأسماء الموظفين تحت تبقى أيقونة واحدة تفتح القايمة. مفيش رقم بيتشال.
+
+# 1) الشيفت شارت بيتشال بالكامل، ومكانه زرار واحد للـ«الموظفين»
+_ch_s = out.index('      <!-- Chart + Quick Status -->')
+_ch_e = out.index('      <!-- Pending Leaves Preview -->')
+TEAM_BTN = '''      <!-- الموظفين: زرار واحد بيفتح القايمة -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">
+        <button type="button" id="teamListBtn" class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+          <span class="flex items-center gap-2 min-w-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" class="lucide lucide-users w-4 h-4 text-slate-600"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span class="text-xs font-extrabold text-slate-800">الموظفين</span>
+          </span>
+          <span class="flex items-center gap-1.5 shrink-0">
+            <span id="teamListCount" class="text-[10px] font-bold text-slate-500">— موظف</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-slate-400"><path d="m15 18-6-6 6-6"></path></svg>
+          </span>
+        </button>
+      </div>
+
+'''
+out = out[: _ch_s] + TEAM_BTN + out[_ch_e :]
+print('chart removed:', 'attendanceChart' not in out.split('<!-- Pending Leaves Preview -->')[0][-4000:])
+
+# 2) بلاطات الأرقام فوق: أصغر وأهدى، نفس الأرقام
+_k_s = out.index('      <!-- KPI Cards -->')
+_k_e = out.index('      <!-- سجّلوا حضور النهارده + جوه النطاق دلوقتي -->')
+kpi = out[_k_s:_k_e]
+kpi = kpi.replace('gap-3 sm:gap-4', 'gap-2')
+kpi = kpi.replace(' p-4 shadow-sm', ' p-2.5 shadow-sm')
+kpi = kpi.replace('flex items-center justify-between mb-2', 'flex items-center justify-between mb-1')
+kpi = kpi.replace('w-8 h-8 rounded-xl', 'w-6 h-6 rounded-xl')
+kpi = kpi.replace('w-4 h-4', 'w-3 h-3')
+kpi = kpi.replace('text-2xl sm:text-3xl font-extrabold', 'text-lg sm:text-xl font-extrabold')
+kpi = kpi.replace('text-xs font-bold', 'text-[10px] font-bold')
+kpi = kpi.replace('text-[11px] text-slate-500 mt-1', 'text-[10px] text-slate-500 mt-0.5')
+kpi = kpi.replace('text-[11px] text-emerald-600 font-semibold mt-1', 'text-[9px] text-emerald-600 font-semibold mt-0.5')
+kpi = kpi.replace('text-[11px] text-amber-600 mt-1', 'text-[9px] text-amber-600 mt-0.5')
+out = out[:_k_s] + kpi + out[_k_e:]
+
+# 3) الكارت اللي فوق اللي فيه العدادات (حضور النهارده + الدخول): أصغر
+out = out.replace('<div id="presenceCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">',
+                  '<div id="presenceCard" class="hidden bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">')
+out = out.replace('<div id="loginCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">',
+                  '<div id="loginCard" class="hidden bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">')
+out = out.replace('id="presenceBtn" class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2"',
+                  'id="presenceBtn" class="mt-1.5 w-full flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5"')
+out = out.replace('id="loginBtn" class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2"',
+                  'id="loginBtn" class="mt-1.5 w-full flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5"')
+out = out.replace('class="text-[10px] text-slate-400 mt-1.5 leading-relaxed"', 'class="text-[9px] text-slate-400 mt-1 leading-relaxed"')
+
+# 4) مسافات النظرة العامة: أهدى
+out = out.replace('<section id="tab-overview" class="tab-panel fade-in space-y-5">',
+                  '<section id="tab-overview" class="tab-panel fade-in space-y-3">')
+out = out.replace('<div id="mgrAlertsCard" class="hidden bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">',
+                  '<div id="mgrAlertsCard" class="hidden bg-white rounded-2xl border border-amber-200 p-3 shadow-sm">')
+out = out.replace('<div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">\n        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">\n          <div>\n            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">آخر طلبات الإجازات</h2>',
+                  '<div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">\n        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">\n          <div>\n            <h2 class="text-sm font-extrabold text-slate-900">آخر طلبات الإجازات</h2>')
+
+# 5) نافذة الموظفين (زي نافذة «جوه الفندق دلوقتي»)
+rep('''  <div id="empCodeModal"''',
+'''  <div id="teamModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-900">الموظفين</h3>
+        <button type="button" data-close-modal="teamModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
+      </div>
+      <div id="teamList" class="space-y-2 text-xs max-h-[55vh] overflow-y-auto"></div>
+      <button type="button" id="teamOpenAttendance" class="mt-3 w-full py-2 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700">افتح شاشة الحضور</button>
+    </div>
+  </div>
+  <div id="empCodeModal"''', 'team modal markup')
+
+# 6) القايمة بقت في النافذة
+rep("""    function renderOverviewLists() {
+      const teamEl = document.getElementById('overviewTeamList');""",
+"""    function renderOverviewLists() {
+      const teamEl = document.getElementById('teamList');
+      const cntEl = document.getElementById('teamListCount');
+      if (cntEl) cntEl.textContent = state.employees.length + ' موظف';""", 'team list into modal')
+
+rep("""    document.getElementById('presenceBtn').addEventListener('click', function () { renderPresenceList(); openModal('presenceModal'); });""",
+"""    document.getElementById('presenceBtn').addEventListener('click', function () { renderPresenceList(); openModal('presenceModal'); });
+    document.getElementById('teamListBtn').addEventListener('click', function () { renderOverviewLists(); openModal('teamModal'); });
+    document.getElementById('teamOpenAttendance').addEventListener('click', function () { closeModal('teamModal'); setTab('attendance'); });""", 'team button wiring')
+
+# ================= 29 Dec (2): البلاطات بشكل أوضح + شاشة الموظف بنفس الهدوء =================
+
+_k_s = out.index('      <!-- KPI Cards -->')
+_k_e = out.index('      <!-- سجّلوا حضور النهارده + جوه النطاق دلوقتي -->')
+def _tile(border, label, lab_cls, icon_cls, icon_path, num_id, num_cls, sub, sub_cls):
+    return f'''        <div class="bg-white rounded-2xl border {border} p-2.5 shadow-sm">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-lg {icon_cls} flex items-center justify-center shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3">{icon_path}</svg></span>
+            <span class="text-[10px] font-bold {lab_cls} truncate">{label}</span>
+          </div>
+          <div id="{num_id}" class="mt-1 text-xl font-extrabold {num_cls} leading-none">0</div>
+          <div class="{sub_cls} text-[9px] leading-tight mt-1">{sub}</div>
+        </div>
+'''
+KPI_NEW = '      <!-- KPI Cards -->\n      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">\n' + \
+  _tile('border-slate-200', 'إجمالي الموظفين', 'text-slate-500', 'bg-slate-100 text-slate-600',
+        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+        'kpiTotal', 'text-slate-900', 'نشط على القوة', 'text-slate-400') + \
+  _tile('border-emerald-100', 'شغل النهارده', 'text-emerald-700', 'bg-emerald-50 text-emerald-600',
+        '<path d="M21.801 10A10 10 0 1 1 17 3.335"></path><path d="m9 11 3 3L22 4"></path>',
+        'kpiPresent', 'text-emerald-700', '<span id="kpiPresentPct">— من الفريق</span>', 'text-emerald-600 font-bold') + \
+  _tile('border-indigo-100', 'إجازات اليوم', 'text-indigo-700', 'bg-indigo-50 text-indigo-600',
+        '<circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line>',
+        'kpiLeaveToday', 'text-indigo-700', '<span id="kpiOffToday">راحة النهارده: 0</span>', 'text-slate-400') + \
+  _tile('border-amber-100', 'طلبات معلقة', 'text-amber-700', 'bg-amber-50 text-amber-600',
+        '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
+        'kpiPendingLeaves', 'text-amber-700', 'تحتاج مراجعة المدير', 'text-amber-600') + \
+  '      </div>\n\n'
+out = out[: _k_s] + KPI_NEW + out[_k_e :]
+
+_old_alerts = out[out.index('      <div id="mgrAlertsCard"'): out.index('      <!-- KPI Cards -->')]
+NEW_TOP = '''      <div id="mgrToolsRow" class="hidden">
+        <div class="flex items-center justify-center gap-2.5 text-[10px] font-bold">
+          <button type="button" id="reportBtn" class="text-indigo-600">تقرير الشهر</button>
+          <span class="text-slate-300">·</span>
+          <button type="button" id="backupBtn" class="text-indigo-600">نسخة احتياطية</button>
+          <span class="text-slate-300">·</span>
+          <button type="button" id="notifyBtn" class="text-indigo-600">تنبيهات الموبايل</button>
+        </div>
+      </div>
+      <div id="mgrAlertsCard" class="hidden bg-white rounded-2xl border border-amber-200 p-3 shadow-sm">
+        <div class="text-[10px] font-bold text-amber-700 mb-1.5">محتاج مراجعتك</div>
+        <div id="mgrAlertsList" class="space-y-1.5 text-xs"></div>
+      </div>
+'''
+out = out.replace(_old_alerts, NEW_TOP, 1)
+
+rep("""      const card = document.getElementById('mgrAlertsCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', !isMgr);
+      if (!isMgr) return;""",
+"""      const card = document.getElementById('mgrAlertsCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      const tools = document.getElementById('mgrToolsRow');
+      if (tools) tools.classList.toggle('hidden', !isMgr);
+      if (!isMgr) { card.classList.add('hidden'); return; }""", 'alerts: tools row')
+
+rep("""      if (!all.length) {
+        box.innerHTML = '<div class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">مفيش تنبيهات دلوقتي — كل حاجة متسجلة.</div>';
+      } else {""",
+"""      card.classList.toggle('hidden', !all.length);
+      if (!all.length) {
+        box.innerHTML = '';
+      } else {""", 'alerts: hide empty card')
+
+rep('''        <div class="mt-1">
+          دوس على حالة كل موظف في عمود «تحديث الحالة»:''',
+'''        <div id="attMgrHint" class="mt-1">
+          دوس على حالة كل موظف في عمود «تحديث الحالة»:''', 'att explainer: manager hint id')
+rep('''          الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
+        </div>''',
+'''          الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
+        </div>
+        <div id="attEmpHint" class="mt-1 hidden">
+          حالتك بتتسجل لوحدها من التطبيق وانت جوه الفندق. الجدول الأسبوعي خطة بس ومش بيأثر على الرصيد.
+        </div>''', 'att explainer: employee hint')
+
+rep('''      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">''',
+'''      <div id="attFilterCard" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">''', 'att filter card id')
+
+rep('''                <th class="px-4 py-3">تحديث الحالة</th>''',
+'''                <th id="attActionsTh" class="px-4 py-3">تحديث الحالة</th>''', 'att actions th id')
+
+rep("""      const toggle = document.getElementById('roleToggle');
+      if (toggle) toggle.classList.toggle('hidden', sessionRole !== 'manager');""",
+"""      const toggle = document.getElementById('roleToggle');
+      if (toggle) toggle.classList.toggle('hidden', sessionRole !== 'manager');
+      const fCard = document.getElementById('attFilterCard');
+      if (fCard) fCard.classList.toggle('hidden', !mgrSession);
+      const aTh = document.getElementById('attActionsTh');
+      if (aTh) aTh.classList.toggle('hidden', !mgrSession);
+      const mHint = document.getElementById('attMgrHint');
+      if (mHint) mHint.classList.toggle('hidden', !mgrSession);
+      const eHint = document.getElementById('attEmpHint');
+      if (eHint) eHint.classList.toggle('hidden', mgrSession);""", 'employee attendance: hide manager bits')
+
+_a_s = out.index('    <section id="tab-attendance"')
+_a_e = out.index('    <section id="tab-schedule"')
+att = out[_a_s:_a_e]
+att = att.replace('class="tab-panel hidden fade-in space-y-4"', 'class="tab-panel hidden fade-in space-y-3"')
+att = att.replace(' p-4 shadow-sm', ' p-3 shadow-sm')
+out = out[:_a_s] + att + out[_a_e:]
+
+# ================= 29 Dec (3): شاشة الموظف — كارت واحد لحالته بدل جدول فاضي =================
+
+# 1) كارت الموظف + إخفاء الجدول للموظف
+rep('''      <div id="attFilterCard" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">''',
+'''      <div id="myDayCard" class="hidden"></div>
+      <div id="attFilterCard" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">''', 'my day card slot')
+
+rep('''      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">''',
+'''      <div id="attTableCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">''', 'att table card id')
+
+# 2) الموظف: مفيش جدول ولا فلتر — كارت حالته هو
+rep('''    function renderAttendanceTable() {
+      const q = (document.getElementById('attSearch').value || '').trim().toLowerCase();''',
+'''    function renderMyDayCard(emp) {
+      const card = document.getElementById('myDayCard');
+      if (!card) return;
+      if (!emp) { card.classList.add('hidden'); card.innerHTML = ''; return; }
+      const idx = state.employees.findIndex(e => e.id === emp.id);
+      const vStat = statusOn(emp, attDate);
+      const meta = STATUS_META[vStat] || STATUS_META.none;
+      const src = (emp.attSrc || {})[attDate];
+      const srcTxt = src === 'geo' ? 'اتسجل من الموقع' : (src === 'geo-late' ? 'اتسجل من الموقع — متأخر' : (src === 'manual' ? 'سجّله المدير' : ''));
+      card.classList.remove('hidden');
+      card.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              ${avatarHTML(emp, idx < 0 ? 0 : idx, 'w-8 h-8', 'rounded-full', 'text-xs')}
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${emp.name}</div>
+                <div class="text-[10px] text-slate-500 truncate">${emp.role}</div>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${meta.badge} shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>${meta.label}
+            </span>
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+              <div class="text-[9px] font-bold text-slate-400">وقت الحضور</div>
+              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${emp.checkIn || '—'}</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+              <div class="text-[9px] font-bold text-slate-400">رصيد الإجازة</div>
+              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${balanceCellHTML(emp, true)}</div>
+            </div>
+          </div>
+          ${srcTxt ? `<div class="text-[9px] font-bold text-slate-400 mt-1.5">${srcTxt}</div>` : ''}
+        </div>`;
+    }
+
+    function renderAttendanceTable() {
+      const isMgrNow = state.role === 'manager';
+      const tableCard = document.getElementById('attTableCard');
+      const dayCard = document.getElementById('myDayCard');
+      if (!isMgrNow) {
+        if (tableCard) tableCard.classList.add('hidden');
+        if (dayCard) dayCard.classList.remove('hidden');
+        renderMyDayCard(state.employees.length === 1 ? state.employees[0] : (getEmp(sessionEmp) || state.employees[0]));
+        return;
+      }
+      if (tableCard) tableCard.classList.remove('hidden');
+      if (dayCard) { dayCard.classList.add('hidden'); dayCard.innerHTML = ''; }
+      const q = (document.getElementById('attSearch').value || '').trim().toLowerCase();''', 'employee day card render')
+
+# 3) نص البانر للموظف يوصف اللي بيشوفه فعلاً
+rep("""        document.getElementById('roleNoticeText').innerHTML = '<strong>وضع الموظف مفعّل:</strong> تقدر تشوف حالة الفريق، الجدول الأسبوعي، وتقدّم طلب إجازة جديدة.';""",
+"""        document.getElementById('roleNoticeText').innerHTML = '<strong>وضع الموظف مفعّل:</strong> بتشوف حضورك ورصيدك وطلباتك، والجدول الأسبوعي. مش بتشوف بيانات حد تاني.';""", 'employee banner text')
+
+# ================= 29 Dec (4): تفاصيل الشكل — رصيد مختصر في كارت الموظف، وصندوق الشرح أهدى =================
+
+rep("""            <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+              <div class="text-[9px] font-bold text-slate-400">رصيد الإجازة</div>
+              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${balanceCellHTML(emp, true)}</div>
+            </div>""",
+"""            <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
+              <div class="text-[9px] font-bold text-slate-400">رصيد الإجازة</div>
+              <div class="mt-0.5 leading-tight">${myBalanceHTML(emp)}</div>
+            </div>""", 'my day card: compact balance')
+
+rep("""    function renderMyDayCard(emp) {""",
+"""    function myBalanceHTML(emp) {
+      const b = balanceOf(emp);
+      if (!b.started) {
+        return '<span class="text-xs font-extrabold text-slate-800">' + b.base + ' يوم</span>'
+          + '<div class="text-[9px] font-bold text-indigo-600">الخصم يبدأ 1 يناير</div>';
+      }
+      if (!b.known) return '<span class="text-xs font-extrabold text-slate-400">لسه</span>';
+      const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
+      return '<span class="text-xs font-extrabold ' + cls + '">' + b.remaining + '</span>'
+        + '<span class="text-[9px] font-bold text-slate-400 whitespace-nowrap"> من ' + b.base + '</span>';
+    }
+
+    function renderMyDayCard(emp) {""", 'myBalanceHTML helper')
+
+# صندوق الشرح: أبيض هادي بدل الأزرق الكبير
+rep('''      <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl px-4 py-3 text-[11px] sm:text-xs text-indigo-900 leading-relaxed">
+        <span class="font-extrabold">حالة اليوم بتتحدد من هنا بس</span>
+        <span class="text-indigo-500 font-bold">·</span>''',
+'''      <div class="bg-white border border-slate-200 rounded-2xl px-3 py-2.5 text-[10px] text-slate-500 leading-relaxed">
+        <span class="font-extrabold text-slate-800">حالة اليوم بتتحدد من هنا بس</span>
+        <span class="text-slate-300 font-bold">·</span>''', 'explainer: calm box')
+
+rep("""          startNote.className = 'mt-1.5 font-extrabold text-emerald-700';""",
+"""          startNote.className = 'mt-1.5 font-bold text-emerald-700';""", 'start note: calmer emerald')
+rep("""          startNote.className = 'mt-1.5 font-extrabold text-rose-700';""",
+"""          startNote.className = 'mt-1.5 font-bold text-amber-700';""", 'start note: calmer amber')
+
+# ================= 29 Dec (5): العدادات في كارت واحد بدل اتنين =================
+_c_s = out.index('      <div id="presenceCard"')
+_c_e = out.index('      <!-- الموظفين: زرار واحد بيفتح القايمة -->')
+COUNTERS = '''      <div id="countersCard" class="hidden bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">
+        <div id="presenceCard" class="hidden">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold text-slate-500">سجّلوا حضور النهارده</span>
+            <span id="presTodayLine" class="text-[11px] font-extrabold text-slate-900">— من —</span>
+          </div>
+          <button type="button" id="presenceBtn" class="mt-1 w-full flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5">
+            <span class="text-[11px] font-extrabold text-emerald-800">جوه الفندق دلوقتي: <span id="presInsideLine">— من —</span></span>
+            <span class="text-[10px] font-bold text-emerald-700 underline">اعرف مين</span>
+          </button>
+          <div class="text-[9px] text-slate-400 mt-1">نبضة من أقل من 5 دقايق · مفيش إحداثيات بتتخزن.</div>
+        </div>
+        <div id="loginCard" class="hidden mt-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold text-slate-500">دخلوا النهارده</span>
+            <span id="loginTodayLine" class="text-[11px] font-extrabold text-slate-900">— من —</span>
+          </div>
+          <button type="button" id="loginBtn" class="mt-1 w-full flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5">
+            <span class="text-[11px] font-extrabold text-indigo-800">دخلوا الأسبوع ده: <span id="loginWeekLine">— من —</span></span>
+            <span class="text-[10px] font-bold text-indigo-700 underline">اعرف مين</span>
+          </button>
+          <div id="loginFlags" class="hidden mt-1.5 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold text-amber-800 leading-relaxed"></div>
+          <div class="text-[9px] text-slate-400 mt-1">للمتابعة بس — مش بيمنع حد.</div>
+        </div>
+      </div>
+
+'''
+out = out[: _c_s] + COUNTERS + out[_c_e :]
+
+rep("""    function renderPresence() {
+      const card = document.getElementById('presenceCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', !isMgr);
+      if (!isMgr) return;""",
+"""    function syncCountersCard() {
+      const cc = document.getElementById('countersCard');
+      if (!cc) return;
+      const p = document.getElementById('presenceCard');
+      const l = document.getElementById('loginCard');
+      const any = (p && !p.classList.contains('hidden')) || (l && !l.classList.contains('hidden'));
+      cc.classList.toggle('hidden', !any);
+    }
+    function renderPresence() {
+      const card = document.getElementById('presenceCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', !isMgr);
+      syncCountersCard();
+      if (!isMgr) return;""", 'counters: presence sync')
+
+rep("""    function renderLogins() {
+      const card = document.getElementById('loginCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', !isMgr);
+      if (!isMgr) return;""",
+"""    function renderLogins() {
+      const card = document.getElementById('loginCard');
+      if (!card) return;
+      const isMgr = sessionRole === 'manager';
+      card.classList.toggle('hidden', !isMgr);
+      syncCountersCard();
+      if (!isMgr) return;""", 'counters: login sync')
+
+# اسم البلاطة يفضل واضح
+out = out.replace('<span class="text-[10px] font-bold text-amber-700 truncate">طلبات معلقة</span>',
+                  '<span class="text-[10px] font-bold text-amber-700 truncate">طلبات إجازة</span>')
+# سطر الرصيد في كارت الموظف يبقى سطر واحد
+out = out.replace("""+ '<div class="text-[9px] font-bold text-indigo-600">الخصم يبدأ 1 يناير</div>';""",
+                  """+ '<div class="text-[9px] font-bold text-indigo-600 whitespace-nowrap">من 1 يناير</div>';""")
+
+# ================= 29 Dec (6): شاشة الموظف بقت كارت واحد بس =================
+
+# 1) كارت الموظف يبقى أول حاجة في الشاشة
+_md = '      <div id="myDayCard" class="hidden"></div>'
+_sec = '    <section id="tab-attendance" class="tab-panel hidden fade-in space-y-3">'
+assert out.count(_md) == 1 and out.count(_sec) == 1
+out = out.replace(_md, '', 1)
+out = out.replace(_sec, _sec + '\n' + _md, 1)
+
+# 2) اللي بيتشال من شاشة الموظف: شريط الأيام والتاريخ، وصندوق الشرح
+rep('''      <div class="bg-white border border-slate-200 rounded-2xl px-3 py-2.5 text-[10px] text-slate-500 leading-relaxed">''',
+'''      <div id="attHintBox" class="bg-white border border-slate-200 rounded-2xl px-3 py-2.5 text-[10px] text-slate-500 leading-relaxed">''', 'hint box id')
+rep('''      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <button id="attPrevDay"''',
+'''      <div id="attDayNav" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <button id="attPrevDay"''', 'day nav id')
+
+# 3) كارت الإجازات: للموظف يبقى طلباته بس (الرصيد بقى في كارت حالته)
+rep('''      <div id="myLeaveCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold text-slate-500">رصيد إجازاتك</div>''',
+'''      <div id="myLeaveCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div id="myLeaveBalBox">
+            <div class="text-[11px] font-bold text-slate-500">رصيد إجازاتك</div>''', 'leave card: balance box id')
+rep('''          <button type="button" id="myLeaveBtn" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">طلب إجازة</button>''',
+'''          <div id="myLeaveTitleEmp" class="hidden text-xs font-extrabold text-slate-800">طلباتك</div>
+          <button type="button" id="myLeaveBtn" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">طلب إجازة</button>''', 'leave card: employee title')
+
+rep("""      const eHint = document.getElementById('attEmpHint');
+      if (eHint) eHint.classList.toggle('hidden', mgrSession);""",
+"""      const eHint = document.getElementById('attEmpHint');
+      if (eHint) eHint.classList.toggle('hidden', mgrSession);
+      const dayNav = document.getElementById('attDayNav');
+      if (dayNav) dayNav.classList.toggle('hidden', !mgrSession);
+      const hintBox = document.getElementById('attHintBox');
+      if (hintBox) hintBox.classList.toggle('hidden', !mgrSession);
+      const balBox = document.getElementById('myLeaveBalBox');
+      if (balBox) balBox.classList.toggle('hidden', !mgrSession);
+      const leaveTitle = document.getElementById('myLeaveTitleEmp');
+      if (leaveTitle) leaveTitle.classList.toggle('hidden', mgrSession);""", 'employee screen: strip manager bits')
+
+# الشيفت شارت اتشال، فمكتبة الرسم مش محتاجة تتحمل على الموبايل
+_chart_cdn = '  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>'
+if _chart_cdn in out:
+    out = out.replace(_chart_cdn, '  <!-- chart.js اتشال مع الشيفت شارت -->')
+
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
