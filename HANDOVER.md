@@ -107,6 +107,15 @@
 - Restore proven on `zz-bk`: reopen a lock, change attendance, delete an employee → restore → all three reverted identically.
 - **Still to build**: shift swap (employee asks → colleague agrees → manager approves; the roster shows it, attendance still decides the day), the missing check-out alert, and an edit log.
 
+## 29 Dec 2026, 14:17 — الألوان: كحلي + ذهبي دافي (build 20261229-141730)
+
+- **القرار**: صاحب العمل شاف معاينتين واختار الكحلي: «الأزرق أحلى». النبيتي (burgundy) اترفض: «مش حلوة» ومش منشور.
+- **الطبقة**: `<style id="palette-navy">` بتتحقن قبل `</head>` من `patch_navy.py` في آخر build.py — مفيش أي تغيير في الماركب أو الجافاسكريبت أو الأرقام.
+- **الألوان**: أبيض للصفحة، كحلي `#16324F` للتاب النشط والأزرار الأساسية، ذهبي `#B08D3F` للانتظار والتنبيه بس، نص `#1F2933`، وحدود `#E1E7ED`.
+- **الحالات**: شغل أخضر `#2C6B4F`، إجازة أزرق مطفّي `#2F5D7C`، راحة/لسه ذهبي مطفي، رفض `#9B3B47`.
+- اتأكد على 400 px: نظرة عامة المدير، شاشة الموظف، وقايمة الموظفين (شغل / لسه / إجازة) — كلها مقروءة والثلاث حالات متفرقة باللون.
+- الفرق الوحيد بين البناء السابق والبناء ده هو بلوك الستايل (اتأكد بمقارنة الملفين بعد شيل البلوك ورقم البناء: متطابقين).
+
 ## 29 Dec 2026, 13:47 — shift swap (built, NOT live yet)
 
 - **Server** (`swaps.sql`): `app_swaps` table + `app_swap_look` / `app_swap_request` / `app_swap_answer` / `app_swap_decide` / `app_swaps_list`, plus helpers `_roster_code`, `_roster_swap`, `_emp_name`, `_emp_has_code`.
