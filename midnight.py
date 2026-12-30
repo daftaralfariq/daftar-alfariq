@@ -23,11 +23,18 @@ CLEAR_TABLES = ['app_notes', 'app_logins', 'presence', 'app_swaps', 'app_day_loc
                 'auth_throttle', 'auth_device_throttle']
 
 
-def reset_state_sql(team):
-    """Zeroes every employee's December data and every leave, keeps the roster and the profile fields."""
+def reset_state_sql(team, keep_leaves=None):
+    """Zeroes every employee's December data and every leave, keeps the roster and the profile fields.
+    keep_leaves: leave ids to spare (the owner may decide to keep an already-approved one)."""
+    keep = list(keep_leaves or [])
+    if keep:
+        leaves = ("coalesce((select jsonb_agg(l) from jsonb_array_elements(coalesce(data->'leaves','[]'::jsonb)) l "
+                  "where l->>'id' in (" + ','.join("'" + i + "'" for i in keep) + ")), '[]'::jsonb)")
+    else:
+        leaves = "'[]'::jsonb"
     return """
 update team_state set data = jsonb_set(
-    jsonb_set(coalesce(data,'{}'::jsonb), '{leaves}', '[]'::jsonb, true),
+    jsonb_set(coalesce(data,'{}'::jsonb), '{leaves}', """ + leaves + """, true),
     '{employees}',
     coalesce((
       select jsonb_agg(
@@ -169,7 +176,9 @@ def do_rehearse():
     print('\n=== real team after'); print(fingerprint(TEAM))
 
 
-def do_run():
+def do_run(keep_leaves=None):
+    if keep_leaves:
+        print('keeping these leave requests:', keep_leaves)
     print('--- 1. export')
     path, csv_path = do_export_full('midnight-')
     print('export:', path); print('csv   :', csv_path)
@@ -182,7 +191,7 @@ def do_run():
     print('--- 5. shared team code off')
     print(rl.q("update team_state set data = jsonb_set(coalesce(data,'{}'::jsonb),'{meta}', coalesce(data->'meta','{}'::jsonb) || jsonb_build_object('staffCodeOn', false), true), updated_at=now() where team_id='%s' returning public._staff_on('%s') as staff_on" % (TEAM, TEAM), write=True))
     print('--- 6. reset December data')
-    print(rl.q(reset_state_sql(TEAM), write=True))
+    print(rl.q(reset_state_sql(TEAM, keep_leaves), write=True))
     print(clear_tables(TEAM))
     print('--- 7. verify')
     verify(TEAM)
@@ -190,4 +199,8 @@ def do_run():
 
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'preview'
-    {'preview': do_preview, 'rehearse': do_rehearse, 'run': do_run}[cmd]()
+    keep = []
+    for i, a in enumerate(sys.argv):
+        if a == '--keep-leaves' and i + 1 < len(sys.argv):
+            keep = [x.strip() for x in sys.argv[i + 1].split(',') if x.strip()]
+    {'preview': do_preview, 'rehearse': do_rehearse, 'run': lambda: do_run(keep)}[cmd]()
