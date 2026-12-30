@@ -3,7 +3,8 @@
 Usage:
   python3 remove_leavers.py export            # read-only: write the December record to /workspace/exports/
   python3 remove_leavers.py verify            # read-only: current state of both men and the team
-  python3 remove_leavers.py remove            # MUTATING: snapshot, then remove both + their code rows
+  python3 remove_leavers.py remove            # MUTATING: snapshot, then remove both + their code rows,
+                                              # then turn the shared team code off (owner's order, 30 Dec)
   python3 remove_leavers.py remove --dry-run  # show exactly what would change, change nothing
 
 Nothing here is run automatically: 'remove' only acts when called.
@@ -75,6 +76,34 @@ def codes_for():
     return rows if isinstance(rows, list) else []
 
 
+def working_codes():
+    """Employees who can still get in with their own code (names only - never print a code)."""
+    sql = """
+    select e.v->>'name' as name, e.v->>'ord' as ord
+    from team_state t,
+         jsonb_array_elements(coalesce(t.data->'employees','[]'::jsonb)) e(v)
+    where t.team_id='%s'
+      and exists (select 1 from emp_codes c
+                  where c.team_id='%s' and c.emp_id = e.v->>'id'
+                    and c.disabled = false and c.code_hash is not null)
+    order by (e.v->>'ord')::int nulls last, e.v->>'name'
+    """ % (TEAM, TEAM)
+    rows = q(sql)
+    return [r['name'] for r in rows] if isinstance(rows, list) else []
+
+
+def employees_without_code():
+    with_code = set(working_codes())
+    rows = q("select e.v->>'name' as name from team_state t, jsonb_array_elements(coalesce(t.data->'employees','[]'::jsonb)) e(v) where t.team_id='%s' order by (e.v->>'ord')::int nulls last" % TEAM)
+    names = [r['name'] for r in rows] if isinstance(rows, list) else []
+    return [n for n in names if n not in with_code]
+
+
+def staff_code_on():
+    rows = q("select public._staff_on('%s') as staff_on" % TEAM)
+    return rows[0]['staff_on'] if isinstance(rows, list) and rows else None
+
+
 def team_count():
     rows = q("select jsonb_array_length(data->'employees') n from team_state where team_id='%s'" % TEAM)
     return rows[0]['n'] if isinstance(rows, list) and rows else None
@@ -119,6 +148,12 @@ def do_verify():
         print(emp_id, name, 'in team:', present[0]['n'] if isinstance(present, list) else present,
               'code row:', code)
     print('codes total:', q("select count(*) n from emp_codes where team_id='%s'" % TEAM))
+    print('shared team code on:', staff_code_on())
+    print('working personal codes (%d):' % len(working_codes()))
+    for n in working_codes():
+        print('   -', n)
+    no_code = employees_without_code()
+    print('no working personal code:', no_code if no_code else 'none')
 
 
 def do_remove(dry):
@@ -150,7 +185,16 @@ def do_remove(dry):
     else:
         print(q(sql2, write=True))
 
-    print('--- step 5: verify')
+    print('--- step 5: turn the shared team code off')
+    sql3 = ("update team_state set data = jsonb_set(coalesce(data,'{}'::jsonb),'{meta}',"
+            " coalesce(data->'meta','{}'::jsonb) || jsonb_build_object('staffCodeOn', false), true),"
+            " updated_at = now() where team_id='%s' returning public._staff_on('%s') as staff_on" % (TEAM, TEAM))
+    if dry:
+        print('(dry run) would set meta.staffCodeOn = false')
+    else:
+        print(q(sql3, write=True))
+
+    print('--- step 6: verify')
     do_verify()
 
 
