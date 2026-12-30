@@ -19,7 +19,7 @@ sh as (
   select emp.id, emp.name,
          upper(coalesce((emp.weeks -> (t.week_start::text) -> (extract(dow from t.d)::int)) #>> '{}', '')) as code,
          case upper(coalesce((emp.weeks -> (t.week_start::text) -> (extract(dow from t.d)::int)) #>> '{}', ''))
-           when 'M'        then 9 * 60      -- صباحي 9-5 (زي ما التطبيق بيسميه)
+           when 'M'        then 7 * 60      -- صباحي (قرار صاحب العمل 30 ديسمبر: 7 الصبح)
            when 'A'        then 13 * 60     -- مسائي 1-9
            when 'N'        then 21 * 60     -- نايت
            when 'M7-7'     then 7 * 60      -- 7 الصبح - 7 بالليل
@@ -28,6 +28,9 @@ sh as (
            when 'M-B7'     then 7 * 60      -- 7 الصبح (قرار صاحب العمل 30 ديسمبر)
            when 'B-M'      then 7 * 60      -- 7 الصبح
            when 'B-A'      then 15 * 60     -- 3 العصر
+           when 'M7'       then 7 * 60      -- 7 الصبح (كود جديد من صاحب العمل 30 ديسمبر)
+           when 'A3'       then 15 * 60     -- 3 العصر
+           when 'N11'      then 23 * 60     -- 11 بالليل
            -- M-B / M-B5 / THE / END: صاحب العمل قال «الباقى عادى كنسليه» — مفيش تنبيه ليهم
            else null                        -- OFF / V / M-B / M-B5 / THE / END
          end as start_min
