@@ -20,7 +20,7 @@ sh as (
          upper(coalesce((emp.weeks -> (t.week_start::text) -> (extract(dow from t.d)::int)) #>> '{}', '')) as code,
          case upper(coalesce((emp.weeks -> (t.week_start::text) -> (extract(dow from t.d)::int)) #>> '{}', ''))
            when 'M'        then 7 * 60      -- صباحي (قرار صاحب العمل 30 ديسمبر: 7 الصبح)
-           when 'A'        then 13 * 60     -- مسائي 1-9
+           when 'A'        then 15 * 60     -- مسائي (قرار صاحب العمل 30 ديسمبر: 3 العصر)
            when 'N'        then 21 * 60     -- نايت
            when 'M7-7'     then 7 * 60      -- 7 الصبح - 7 بالليل
            when 'N7-7'     then 19 * 60     -- 7 بالليل - 7 الصبح
