@@ -1685,7 +1685,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261229-173555';
+    const BUILD_ID = '20261230-092119';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2594,6 +2594,11 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       };
     }
 
+    function carryNotLoaded(emp) { return carryOf(emp) === null; }
+    function carryPillHTML() {
+      return '<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[9px] font-extrabold text-amber-700 align-middle whitespace-nowrap">لسه مش متحمّل</span>';
+    }
+
     function balanceCellHTML(emp, compact) {
       const b = balanceOf(emp);
       if (!b.started) {
@@ -2603,7 +2608,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       }
       if (!b.known) {
         return '<span class="inline-flex flex-col leading-tight"><span class="font-extrabold text-slate-400">لسه</span>'
-          + '<span class="text-[10px] font-bold text-amber-600">الرصيد الافتتاحي مش متحدد</span></span>';
+          + '<span class="text-[10px] font-bold text-amber-600">الرصيد الافتتاحي مش متحدد</span> '
+          + '<span class="mt-0.5">' + carryPillHTML() + '</span></span>';
       }
       const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
       const txt = '<span class="font-extrabold ' + cls + '">' + b.remaining + '</span>'
@@ -2902,6 +2908,10 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     }
     document.getElementById('loginBtn').addEventListener('click', function () { renderLoginList(); openModal('loginModal'); });
     function empCodeInfo(id) { return (state.empCodes || {})[id] || null; }
+    function empCodeIsTemp(id) {
+      const e = getEmp(id);
+      return !!(e && e.codeTemp);
+    }
     function empCodePlainOf(id) {
       const p = (state.empCodePlain || {})[id];
       return (p && p.code) ? String(p.code) : '';
@@ -2910,8 +2920,9 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const c = empCodeInfo(id);
       if (!c) return 'مفيش كود شخصي';
       const code = empCodePlainOf(id);
-      if (c.disabled) return code ? ('الكود موقوف — ' + code) : 'الكود موقوف';
-      return code ? ('كود شخصي: ' + code) : 'كود شخصي شغال';
+      const tmp = empCodeIsTemp(id) ? ' · مؤقت' : '';
+      if (c.disabled) return code ? ('الكود موقوف — ' + code + tmp) : 'الكود موقوف';
+      return code ? ('كود شخصي: ' + code + tmp) : 'كود شخصي شغال';
     }
     async function fetchEmpCodes() {
       if (!sessionCode || sessionRole !== 'manager') return;
@@ -2933,6 +2944,9 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       document.getElementById('empCodeState').textContent = c
         ? ((c.disabled ? 'الكود متسجل وموقوف دلوقتي' : 'الكود متسجل وشغال') + (c.len ? ' — ' + c.len + ' أرقام' : '') + (shown ? ' — الكود: ' + shown : ''))
         : 'مفيش كود شخصي لسه';
+      if (shown && empCodeIsTemp(id)) {
+        document.getElementById('empCodeState').textContent += ' — كود مؤقت، يتغيّر لما رقم الورقة ييجي';
+      }
       document.getElementById('empCodeToggle').textContent = (c && !c.disabled) ? 'إيقاف الكود' : 'تشغيل الكود';
       openModal('empCodeModal');
     }
@@ -3129,14 +3143,17 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
     function myBalanceHTML(emp) {
       const b = balanceOf(emp);
+      const pill = carryNotLoaded(emp) ? '<div class="mt-0.5">' + carryPillHTML() + '</div>' : '';
       if (!b.started) {
         return '<span class="text-xs font-extrabold text-slate-800">' + b.base + ' يوم</span>'
-          + '<div class="text-[9px] font-bold text-indigo-600 whitespace-nowrap">من 1 يناير</div>';
+          + '<div class="text-[9px] font-bold text-indigo-600">الخصم يبدأ 1 يناير</div>'
+          + pill;
       }
-      if (!b.known) return '<span class="text-xs font-extrabold text-slate-400">لسه</span>';
+      if (!b.known) return '<span class="text-xs font-extrabold text-slate-400">لسه</span>' + pill;
       const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
       return '<span class="text-xs font-extrabold ' + cls + '">' + b.remaining + '</span>'
-        + '<span class="text-[9px] font-bold text-slate-400 whitespace-nowrap"> من ' + b.base + '</span>';
+        + '<span class="text-[9px] font-bold text-slate-400 whitespace-nowrap"> من ' + b.base + '</span>'
+        + pill;
     }
 
     function renderMyDayCard(emp) {
@@ -3876,6 +3893,10 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const b = balanceOf(emp);
       balEl.textContent = b.known ? (b.remaining + ' يوم من ' + b.base) : 'لسه';
       detEl.textContent = b.known ? balanceDetailText(emp) : 'الرصيد الافتتاحي لسه مااتحددش — كلّم المدير.';
+      if (carryNotLoaded(emp)) {
+        balEl.innerHTML = balEl.textContent + ' ' + carryPillHTML();
+        detEl.textContent = detEl.textContent + ' · الرصيد لسه مش متحمّل — الرقم مش نهائي.';
+      }
       const mine = (state.leaves || []).filter(function (l) { return l.empId === emp.id; });
       const stWord = { pending: 'منتظر', approved: 'موافق', rejected: 'مرفوض' };
       listEl.innerHTML = mine.length ? mine.slice(-6).reverse().map(function (l) {

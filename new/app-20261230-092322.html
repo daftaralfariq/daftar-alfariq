@@ -1182,6 +1182,18 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
     <!-- EMPLOYEES TAB -->
     <section id="tab-employees" class="tab-panel hidden fade-in space-y-4">
+      <div id="mgrCodeCard" class="hidden bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[11px] font-extrabold text-slate-700">كود المدير</div>
+          <button type="button" id="mgrCodeToggleBtn" class="text-[10px] font-bold text-indigo-600 underline">تغيير الكود</button>
+        </div>
+        <div class="text-[10px] text-slate-400 mt-1 leading-relaxed">كودك مش بيتعرض في التطبيق ومحدش يقدر يقراه — لا انت ولا أي حد تاني. لو حسيت إنه اتنسي، غيّره من هنا وانت داخل بكود المدير.</div>
+        <div id="mgrCodeForm" class="hidden mt-2 space-y-1.5">
+          <input id="mgrCodeNew" type="text" inputmode="numeric" maxlength="12" placeholder="الكود الجديد (4 أرقام على الأقل)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-center text-sm font-extrabold tracking-widest">
+          <input id="mgrCodeNew2" type="text" inputmode="numeric" maxlength="12" placeholder="اكتبه تاني" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-center text-sm font-extrabold tracking-widest">
+          <button type="button" id="mgrCodeSaveBtn" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">حفظ كود المدير</button>
+        </div>
+      </div>
       <div id="sharedCodeBar" class="hidden bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between gap-2">
         <div>
           <div class="text-[11px] font-extrabold text-slate-700">الكود المشترك للفريق</div>
@@ -1464,7 +1476,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         <button type="button" data-close-modal="empCodeModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">إغلاق</button>
       </div>
       <div id="empCodeWho" class="text-xs font-bold text-slate-700 mb-2">—</div>
-      <input id="empCodeInput" type="text" inputmode="numeric" placeholder="كود من 6 أرقام على الأقل" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-center text-base font-extrabold tracking-widest mb-2">
+      <input id="empCodeInput" type="text" inputmode="numeric" maxlength="12" placeholder="كود من 4 أرقام (مثال: 1234)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-center text-base font-extrabold tracking-widest mb-2">
       <div id="empCodeState" class="text-[11px] font-bold text-slate-500 mb-3">—</div>
       <div class="flex flex-wrap gap-2">
         <button type="button" id="empCodeSave" class="flex-1 px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">حفظ الكود</button>
@@ -1673,7 +1685,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261229-141730';
+    const BUILD_ID = '20261230-092322';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2582,6 +2594,14 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       };
     }
 
+    function carryNotLoaded(emp) {
+      const c = emp ? emp.carry : null;
+      return c === null || c === undefined || c === '';
+    }
+    function carryPillHTML() {
+      return '<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[9px] font-extrabold text-amber-700 align-middle whitespace-nowrap">لسه مش متحمّل</span>';
+    }
+
     function balanceCellHTML(emp, compact) {
       const b = balanceOf(emp);
       if (!b.started) {
@@ -2591,7 +2611,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       }
       if (!b.known) {
         return '<span class="inline-flex flex-col leading-tight"><span class="font-extrabold text-slate-400">لسه</span>'
-          + '<span class="text-[10px] font-bold text-amber-600">الرصيد الافتتاحي مش متحدد</span></span>';
+          + '<span class="text-[10px] font-bold text-amber-600">الرصيد الافتتاحي مش متحدد</span> '
+          + '<span class="mt-0.5">' + carryPillHTML() + '</span></span>';
       }
       const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
       const txt = '<span class="font-extrabold ' + cls + '">' + b.remaining + '</span>'
@@ -2890,12 +2911,31 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     }
     document.getElementById('loginBtn').addEventListener('click', function () { renderLoginList(); openModal('loginModal'); });
     function empCodeInfo(id) { return (state.empCodes || {})[id] || null; }
+    function empCodeIsTemp(id) {
+      const e = getEmp(id);
+      return !!(e && e.codeTemp);
+    }
+    function empCodePlainOf(id) {
+      const p = (state.empCodePlain || {})[id];
+      return (p && p.code) ? String(p.code) : '';
+    }
     function empCodeLabel(id) {
       const c = empCodeInfo(id);
       if (!c) return 'مفيش كود شخصي';
-      if (c.disabled) return 'الكود موقوف';
-      if (c.len && c.len < 6) return 'كود شخصي شغال — قصير، يفضّل تغييره لـ 6 أرقام';
-      return 'كود شخصي شغال';
+      const code = empCodePlainOf(id);
+      const tmp = empCodeIsTemp(id) ? ' · مؤقت' : '';
+      if (c.disabled) return code ? ('الكود موقوف — ' + code + tmp) : 'الكود موقوف';
+      return code ? ('كود شخصي: ' + code + tmp) : 'كود شخصي شغال';
+    }
+    async function fetchEmpCodes() {
+      if (!sessionCode || sessionRole !== 'manager') return;
+      try {
+        const res = await apiRpc('app_emp_codes_read', { p_team: TEAM_ID, p_code: sessionCode });
+        if (res && res.ok === true) {
+          state.empCodePlain = res.codes || {};
+          renderAll();
+        }
+      } catch (e) {}
     }
     function openEmpCode(id) {
       codeEmpId = id;
@@ -2903,7 +2943,13 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       document.getElementById('empCodeWho').textContent = emp ? emp.name : id;
       document.getElementById('empCodeInput').value = '';
       const c = empCodeInfo(id);
-      document.getElementById('empCodeState').textContent = c ? ((c.disabled ? 'الكود متسجل وموقوف دلوقتي' : 'الكود متسجل وشغال') + (c.len ? ' — ' + c.len + ' أرقام' : '')) : 'مفيش كود شخصي لسه';
+      const shown = empCodePlainOf(id);
+      document.getElementById('empCodeState').textContent = c
+        ? ((c.disabled ? 'الكود متسجل وموقوف دلوقتي' : 'الكود متسجل وشغال') + (c.len ? ' — ' + c.len + ' أرقام' : '') + (shown ? ' — الكود: ' + shown : ''))
+        : 'مفيش كود شخصي لسه';
+      if (shown && empCodeIsTemp(id)) {
+        document.getElementById('empCodeState').textContent += ' — كود مؤقت، يتغيّر لما رقم الورقة ييجي';
+      }
       document.getElementById('empCodeToggle').textContent = (c && !c.disabled) ? 'إيقاف الكود' : 'تشغيل الكود';
       openModal('empCodeModal');
     }
@@ -2923,10 +2969,15 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         const r = await apiRpc('app_emp_code', { p_team: TEAM_ID, p_code: sessionCode, p_emp: codeEmpId, p_new_code: newCode, p_disabled: disabled });
         if (!r || r.ok !== true) {
           const e = r && r.error;
-          showToast(e === 'code_short' ? 'الكود لازم 6 أرقام على الأقل' : e === 'code_digits' ? 'الكود أرقام بس' : e === 'locked' ? LOCK_MSG : 'مش عارف أحفظ الكود');
+          showToast(e === 'code_short' ? 'الكود 4 أرقام على الأقل'
+            : e === 'code_digits' ? 'الكود أرقام بس'
+            : e === 'dup_emp' ? 'الكود ده مستخدم لموظف تاني — اختار كود غيره'
+            : e === 'dup_team' ? 'الكود ده هو كود المدير أو كود الفريق — اختار كود غيره'
+            : e === 'locked' ? LOCK_MSG : 'مش عارف أحفظ الكود');
           return false;
         }
         await refreshCodes();
+        await fetchEmpCodes();
         return true;
       } catch (e) { showToast('مفيش نت — جرّب تاني'); return false; }
     }
@@ -3095,14 +3146,17 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
     function myBalanceHTML(emp) {
       const b = balanceOf(emp);
+      const pill = carryNotLoaded(emp) ? '<div class="mt-0.5">' + carryPillHTML() + '</div>' : '';
       if (!b.started) {
         return '<span class="text-xs font-extrabold text-slate-800">' + b.base + ' يوم</span>'
-          + '<div class="text-[9px] font-bold text-indigo-600 whitespace-nowrap">من 1 يناير</div>';
+          + '<div class="text-[9px] font-bold text-indigo-600">الخصم يبدأ 1 يناير</div>'
+          + pill;
       }
-      if (!b.known) return '<span class="text-xs font-extrabold text-slate-400">لسه</span>';
+      if (!b.known) return '<span class="text-xs font-extrabold text-slate-400">لسه</span>' + pill;
       const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
       return '<span class="text-xs font-extrabold ' + cls + '">' + b.remaining + '</span>'
-        + '<span class="text-[9px] font-bold text-slate-400 whitespace-nowrap"> من ' + b.base + '</span>';
+        + '<span class="text-[9px] font-bold text-slate-400 whitespace-nowrap"> من ' + b.base + '</span>'
+        + pill;
     }
 
     function renderMyDayCard(emp) {
@@ -3612,6 +3666,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         const res = await apiRpc('app_notes_list', { p_team: TEAM_ID, p_code: sessionCode, p_emp: (geoWhoId() || null) });
         if (res && res.ok === true) { state.notes = res.notes || []; renderNotes(); }
         fetchSwaps();
+        fetchEmpCodes();
       } catch (e) {}
     }
     function renderNotes() {
@@ -3841,6 +3896,10 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const b = balanceOf(emp);
       balEl.textContent = b.known ? (b.remaining + ' يوم من ' + b.base) : 'لسه';
       detEl.textContent = b.known ? balanceDetailText(emp) : 'الرصيد الافتتاحي لسه مااتحددش — كلّم المدير.';
+      if (carryNotLoaded(emp)) {
+        balEl.innerHTML = balEl.textContent + ' ' + carryPillHTML();
+        detEl.textContent = detEl.textContent + ' · الرصيد لسه مش متحمّل — الرقم مش نهائي.';
+      }
       const mine = (state.leaves || []).filter(function (l) { return l.empId === emp.id; });
       const stWord = { pending: 'منتظر', approved: 'موافق', rejected: 'مرفوض' };
       listEl.innerHTML = mine.length ? mine.slice(-6).reverse().map(function (l) {
@@ -3960,6 +4019,41 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         } catch (e) { showToast('مفيش نت — مااتنفذش'); }
       }
     });
+    // ====== كود المدير: يتغير من جوه جلسة مدير، ومش بيتعرض في أي مكان ======
+    function syncMgrCodeCard() {
+      const card = document.getElementById('mgrCodeCard');
+      if (!card) return;
+      card.classList.toggle('hidden', sessionRole !== 'manager');
+    }
+    document.getElementById('mgrCodeToggleBtn').addEventListener('click', function () {
+      const f = document.getElementById('mgrCodeForm');
+      if (f) f.classList.toggle('hidden');
+    });
+    document.getElementById('mgrCodeSaveBtn').addEventListener('click', async function () {
+      const a = (document.getElementById('mgrCodeNew').value || '').trim();
+      const b = (document.getElementById('mgrCodeNew2').value || '').trim();
+      if (!/^[0-9]+$/.test(a)) { showToast('الكود أرقام بس'); return; }
+      if (a.length < 4) { showToast('الكود 4 أرقام على الأقل'); return; }
+      if (a !== b) { showToast('الكودين مش زي بعض'); return; }
+      try {
+        const r = await apiRpc('app_manager_code_set', { p_team: TEAM_ID, p_code: sessionCode, p_new_code: a });
+        if (!r || r.ok !== true) {
+          const e = r && r.error;
+          showToast(e === 'dup_emp' ? 'الكود ده مستخدم لموظف — اختار غيره'
+            : e === 'dup_team' ? 'الكود ده هو كود الفريق — اختار غيره'
+            : e === 'code_short' ? 'الكود 4 أرقام على الأقل'
+            : e === 'code_digits' ? 'الكود أرقام بس'
+            : e === 'locked' ? LOCK_MSG : 'مش عارف أغيّر الكود');
+          return;
+        }
+        localStorage.setItem(CODE_KEY, a);
+        sessionCode = a;
+        document.getElementById('mgrCodeNew').value = '';
+        document.getElementById('mgrCodeNew2').value = '';
+        document.getElementById('mgrCodeForm').classList.add('hidden');
+        showToast('كود المدير اتغيّر — استخدم الجديد من دلوقتي');
+      } catch (e) { showToast('مفيش نت — الكود مااتغيّرش'); }
+    });
     document.getElementById('notifyBtn').addEventListener('click', function () {
       if (!window.Notification) { showToast('المتصفح ده مش بيدعم التنبيهات'); return; }
       Notification.requestPermission().then(function (p) {
@@ -4053,7 +4147,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               </div>` : ''}
             </div>
             <div class="text-[11px] text-slate-500 mb-2">${balanceDetailText(emp)}</div>
-            ${isManager ? `<div class="text-[10px] font-bold mb-1 ${empCodeInfo(emp.id) ? (empCodeInfo(emp.id).disabled ? 'text-rose-600' : (empCodeInfo(emp.id).len && empCodeInfo(emp.id).len < 6 ? 'text-amber-600' : 'text-emerald-700')) : 'text-slate-400'}">${empCodeLabel(emp.id)}</div>` : ''}
+            ${isManager ? `<div class="text-[10px] font-bold mb-1 ${empCodeInfo(emp.id) ? (empCodeInfo(emp.id).disabled ? 'text-rose-600' : (empCodeInfo(emp.id).len && empCodeInfo(emp.id).len < 4 ? 'text-amber-600' : 'text-emerald-700')) : 'text-slate-400'}">${empCodeLabel(emp.id)}</div>` : ''}
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
               <span class="text-slate-500 font-semibold dir-ltr">${emp.phone || 'بدون رقم'}</span>
               ${isManager ? `<span class="flex items-center gap-2 shrink-0"><span class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0"><button type="button" data-move-emp="${emp.id}" data-move-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="نقل لأعلى" title="نقل لأعلى" class="px-1.5 py-1.5 text-slate-600 hover:bg-slate-200 disabled:opacity-25 disabled:cursor-default"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button><button type="button" data-move-emp="${emp.id}" data-move-dir="1" ${idx === state.employees.length - 1 ? 'disabled' : ''} aria-label="نقل لأسفل" title="نقل لأسفل" class="px-1.5 py-1.5 text-slate-600 hover:bg-slate-200 disabled:opacity-25 disabled:cursor-default border-r border-slate-200"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></span><button type="button" data-edit-emp="${emp.id}" class="text-slate-700 hover:text-slate-900 font-bold text-[11px]">تعديل</button><button type="button" data-emp-code="${emp.id}" class="text-emerald-700 hover:text-emerald-900 font-bold text-[11px]">كود الموظف</button><button type="button" data-emp-note="${emp.id}" class="text-amber-700 hover:text-amber-900 font-bold text-[11px]">ملاحظة</button><button type="button" data-edit-balance="${emp.id}" class="text-indigo-600 hover:text-indigo-800 font-bold text-[11px]">تعديل الرصيد</button><button type="button" data-delete-emp="${emp.id}" class="text-rose-500 hover:text-rose-700 font-bold text-[11px]">حذف</button></span>` : ''}
@@ -4123,6 +4217,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       renderMyLeave();
       renderNotes();
       renderMySwaps();
+      syncMgrCodeCard();
       renderMgrAlerts();
       renderEmployees();
       populateLeaveEmpSelect();
@@ -4215,7 +4310,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     document.getElementById('empCodeSave').addEventListener('click', async function () {
       const v = document.getElementById('empCodeInput').value.trim();
       if (!/^[0-9]+$/.test(v)) { showToast('الكود أرقام بس'); return; }
-      if (v.length < 6) { showToast('الكود لازم 6 أرقام على الأقل'); return; }
+      if (v.length < 4) { showToast('الكود 4 أرقام على الأقل'); return; }
       if (await setEmpCode(v, false)) { showToast('تم حفظ الكود'); closeModal('empCodeModal'); }
     });
     document.getElementById('empCodeToggle').addEventListener('click', async function () {
