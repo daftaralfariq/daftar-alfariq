@@ -25,7 +25,11 @@ sh as (
            when 'M7-7'     then 7 * 60      -- 7 الصبح - 7 بالليل
            when 'N7-7'     then 19 * 60     -- 7 بالليل - 7 الصبح
            when '12-08 PM' then 12 * 60     -- 12 الضهر - 8 بالليل
-           else null                        -- OFF / V / أكواد محتاجة تأكيد
+           when 'M-B7'     then 7 * 60      -- 7 الصبح (قرار صاحب العمل 30 ديسمبر)
+           when 'B-M'      then 7 * 60      -- 7 الصبح
+           when 'B-A'      then 15 * 60     -- 3 العصر
+           -- M-B / M-B5 / THE / END: صاحب العمل قال «الباقى عادى كنسليه» — مفيش تنبيه ليهم
+           else null                        -- OFF / V / M-B / M-B5 / THE / END
          end as start_min
   from emp, t
 )
