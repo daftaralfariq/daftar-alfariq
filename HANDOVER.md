@@ -184,3 +184,12 @@
 - The employee banner no longer says he can see the team's status; it says he sees his own attendance, balance and requests.
 - Server-side rules are untouched: an employee session still receives only his own record.
 - Verified at 400 px on a throwaway copy of the team (`zz-look`), with before/after screenshots sent to the owner for approval; approved («تمام») before publishing.
+
+## 31 Dec 2026, 12:32 — manager saves were failing (fixed, server only)
+
+- **Symptom**: the owner's edits never persisted. He removed two employees and they came back; he renamed one and the old name stayed.
+- **Cause**: the app adds `p_device` to every RPC call (device lock, `auth_security.sql`). But a later migration — `rbac.sql` line 190 — ran `drop function if exists public.app_patch(text, text, jsonb, text)` and re-created only the three-argument `app_patch`. So every manager save returned PostgREST 404 "no such function". `apiRpc` throws on a non-200, `pushChanges` shows «مفيش نت — التعديل لسه ما اتحفظش على السيرفر», and the 10-second `refreshFromServer` puts the server copy back on screen. Reads were fine (`app_get` kept `p_device`), which is why the app looked half-working.
+- **Fix (server, no app build, no data change)**: `app_patch(p_team, p_code, p_patch, p_device default null)` with the body and rules that were live (day locks, manager-only), `_role_for(p_team, p_code, p_device)` and the `locked` / `bad_code` split. The default keeps an older cached app (3-arg call) working. Grants moved to the 4-arg signature.
+- **Durability**: `schema.sql`, `emp_codes.sql`, `rbac.sql`, `locks.sql` now all define the device-aware signature and grant it, and the dropping line in `rbac.sql` is gone. Re-applying any of them can no longer re-break the app.
+- Verified on a throwaway team: manager save ok (4-arg and 3-arg), shared code forbidden, personal code forbidden, wrong code refused. Real team untouched by the test.
+- **Side effect on the owner's device**: the first successful save carried his pending removal, so the two employees left the list at 12:32 on 31 Dec, ahead of the midnight job. Their December record was already exported on 30 Dec (`/workspace/exports/leavers-dec-record-final-20261230-172848.json`) and is in the 28 Dec app backup. Their personal code rows were deleted at 12:33 on the owner's instruction.

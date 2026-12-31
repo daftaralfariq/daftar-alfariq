@@ -149,12 +149,12 @@ end $$;
 grant execute on function public.app_get(text, text, text, text) to anon;
 
 -- app_patch: ممنوع أي تغيير حضور أو إجازة في يوم متأكد
-create or replace function public.app_patch(p_team text, p_code text, p_patch jsonb)
+create or replace function public.app_patch(p_team text, p_code text, p_patch jsonb, p_device text default null)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare r text; d jsonb; u timestamptz;
 begin
-  r := public._role_for(p_team, p_code);
-  if r is null then return jsonb_build_object('ok', false, 'error', 'bad_code'); end if;
+  r := public._role_for(p_team, p_code, p_device);
+  if r is null then return jsonb_build_object('ok', false, 'error', case when public._locked(p_team, p_device) then 'locked' else 'bad_code' end); end if;
 
   if (p_patch ? 'employees') or (p_patch ? 'employees_deleted') or (p_patch ? 'meta')
      or (p_patch ? 'leaves') or (p_patch ? 'leaves_deleted') then
@@ -235,8 +235,8 @@ create or replace function public.app_att_geo(p_team text, p_code text, p_emp te
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare r text; d jsonb; emp jsonb; cur text; today text; st text;
 begin
-  r := public._role_for(p_team, p_code);
-  if r is null then return jsonb_build_object('ok', false, 'error', 'bad_code'); end if;
+  r := public._role_for(p_team, p_code, p_device);
+  if r is null then return jsonb_build_object('ok', false, 'error', case when public._locked(p_team, p_device) then 'locked' else 'bad_code' end); end if;
   today := to_char((now() at time zone 'Africa/Cairo')::date, 'YYYY-MM-DD');
   if p_date is null or p_date <> today then return jsonb_build_object('ok', false, 'error', 'bad_date'); end if;
   if public._day_locked(p_team, p_date::date) then return jsonb_build_object('ok', false, 'error', 'locked_day'); end if;

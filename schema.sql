@@ -57,8 +57,8 @@ create or replace function public.app_get(p_team text, p_code text)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare r text; d jsonb; u timestamptz;
 begin
-  r := public._role_for(p_team, p_code);
-  if r is null then return jsonb_build_object('ok', false, 'error', 'bad_code'); end if;
+  r := public._role_for(p_team, p_code, p_device);
+  if r is null then return jsonb_build_object('ok', false, 'error', case when public._locked(p_team, p_device) then 'locked' else 'bad_code' end); end if;
   select data, updated_at into d, u from team_state where team_id = p_team;
   return jsonb_build_object('ok', true, 'role', r, 'data', coalesce(d, '{}'::jsonb), 'updated_at', u);
 end $$;
@@ -88,12 +88,12 @@ returns jsonb language sql immutable as $$
   where not exists (select 1 from jsonb_array_elements_text(coalesce(ids, '[]'::jsonb)) x where x = v->>'id');
 $$;
 
-create or replace function public.app_patch(p_team text, p_code text, p_patch jsonb)
+create or replace function public.app_patch(p_team text, p_code text, p_patch jsonb, p_device text default null)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare r text; d jsonb; u timestamptz;
 begin
-  r := public._role_for(p_team, p_code);
-  if r is null then return jsonb_build_object('ok', false, 'error', 'bad_code'); end if;
+  r := public._role_for(p_team, p_code, p_device);
+  if r is null then return jsonb_build_object('ok', false, 'error', case when public._locked(p_team, p_device) then 'locked' else 'bad_code' end); end if;
 
   if (p_patch ? 'employees') or (p_patch ? 'employees_deleted') or (p_patch ? 'meta') then
     if r <> 'manager' then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
@@ -128,4 +128,4 @@ end $$;
 grant execute on function public.app_status(text) to anon;
 grant execute on function public.app_setup(text, text, text) to anon;
 grant execute on function public.app_get(text, text) to anon;
-grant execute on function public.app_patch(text, text, jsonb) to anon;
+grant execute on function public.app_patch(text, text, jsonb, text) to anon;

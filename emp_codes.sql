@@ -42,8 +42,8 @@ create or replace function public.app_get(p_team text, p_code text)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare r text; d jsonb; u timestamptz; me text;
 begin
-  r := public._role_for(p_team, p_code);
-  if r is null then return jsonb_build_object('ok', false, 'error', 'bad_code'); end if;
+  r := public._role_for(p_team, p_code, p_device);
+  if r is null then return jsonb_build_object('ok', false, 'error', case when public._locked(p_team, p_device) then 'locked' else 'bad_code' end); end if;
   select data, updated_at into d, u from team_state where team_id = p_team;
   d := coalesce(d, '{}'::jsonb);
   if r = 'emp' then
@@ -60,12 +60,12 @@ begin
   return jsonb_build_object('ok', true, 'role', r, 'emp_id', public._emp_for(p_team, p_code), 'data', d, 'updated_at', u);
 end $$;
 
-create or replace function public.app_patch(p_team text, p_code text, p_patch jsonb)
+create or replace function public.app_patch(p_team text, p_code text, p_patch jsonb, p_device text default null)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare r text; d jsonb; u timestamptz; me text;
 begin
-  r := public._role_for(p_team, p_code);
-  if r is null then return jsonb_build_object('ok', false, 'error', 'bad_code'); end if;
+  r := public._role_for(p_team, p_code, p_device);
+  if r is null then return jsonb_build_object('ok', false, 'error', case when public._locked(p_team, p_device) then 'locked' else 'bad_code' end); end if;
 
   if (p_patch ? 'employees') or (p_patch ? 'employees_deleted') or (p_patch ? 'meta') then
     if r <> 'manager' then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
@@ -133,7 +133,7 @@ begin
 end $$;
 
 grant execute on function public.app_get(text, text) to anon;
-grant execute on function public.app_patch(text, text, jsonb) to anon;
+grant execute on function public.app_patch(text, text, jsonb, text) to anon;
 grant execute on function public.app_emp_code(text, text, text, text, boolean) to anon;
 grant execute on function public.app_shared_code(text, text, boolean) to anon;
 grant execute on function public._emp_for(text, text) to anon;
@@ -162,8 +162,8 @@ create or replace function public.app_att_geo(p_team text, p_code text, p_emp te
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare r text; d jsonb; emp jsonb; cur text; today text; st text; me text;
 begin
-  r := public._role_for(p_team, p_code);
-  if r is null then return jsonb_build_object('ok', false, 'error', 'bad_code'); end if;
+  r := public._role_for(p_team, p_code, p_device);
+  if r is null then return jsonb_build_object('ok', false, 'error', case when public._locked(p_team, p_device) then 'locked' else 'bad_code' end); end if;
   if r = 'emp' then
     me := public._emp_for(p_team, p_code);
     if me is null or me <> p_emp then return jsonb_build_object('ok', false, 'error', 'forbidden'); end if;
