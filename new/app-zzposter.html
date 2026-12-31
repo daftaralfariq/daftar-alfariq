@@ -1701,7 +1701,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261231-155912';
+    const BUILD_ID = '20261231-155959';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2849,7 +2849,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         let h = parseInt(hh.value, 10) % 24;
         const suffix = h >= 12 ? 'م' : 'ص';
         h = h % 12 || 12;
-        return String(h).padStart(2, '0') + ':' + mm.value + ' ' + suffix;
+        return String(h).padStart(2, '0') + ':' + mm.value + ' ' + suffix;
       } catch (e) { return ''; }
     }
 

@@ -526,7 +526,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-600">
                 <th class="px-4 py-3">الموظف</th>
                 <th class="px-4 py-3">الحالة اليوم</th>
-                <th class="px-4 py-3 hidden md:table-cell">وقت الحضور</th>
+                <th class="px-4 py-3">وقت الحضور</th>
                 <th class="px-4 py-3 hidden sm:table-cell text-indigo-700">Vacation</th>
                 <th id="attActionsTh" class="px-4 py-3">تحديث الحالة</th>
               </tr>
@@ -1701,7 +1701,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261231-134640';
+    const BUILD_ID = '20261231-160031';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2837,6 +2837,43 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       return `${String(h).padStart(2, '0')}:${m} ${suffix}`;
     }
 
+    // وقت الحضور بتاع يوم معيّن: الطابع الزمني المحفوظ (attAt)، وإلا وقت النهاردة القديم
+    function clockFromISO(iso) {
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const parts = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Cairo' }).formatToParts(d);
+        const hh = parts.find(function (p) { return p.type === 'hour'; });
+        const mm = parts.find(function (p) { return p.type === 'minute'; });
+        if (!hh || !mm) return '';
+        let h = parseInt(hh.value, 10) % 24;
+        const suffix = h >= 12 ? 'م' : 'ص';
+        h = h % 12 || 12;
+        return String(h).padStart(2, '0') + ':' + mm.value + ' ' + suffix;
+      } catch (e) { return ''; }
+    }
+
+    function attClockOf(emp, date) {
+      const at = ((emp && emp.attAt) || {})[date];
+      if (at) {
+        const t = clockFromISO(at);
+        if (t) return t;
+      }
+      if (date === isoDate()) return String((emp && emp.checkIn) || '—').replace(/ /g, ' ');
+      return '—';
+    }
+
+    function attClockCSV(emp) {
+      const t = attClockOf(emp, isoDate());
+      return t === '—' ? '' : t;
+    }
+
+    function setAttClock(emp, date, iso) {
+      if (!emp.attAt) emp.attAt = {};
+      if (iso) emp.attAt[date] = iso;
+      else delete emp.attAt[date];
+    }
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -3339,7 +3376,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           <div class="mt-2 grid grid-cols-2 gap-2">
             <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
               <div class="text-[9px] font-bold text-slate-400">وقت الحضور</div>
-              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${emp.checkIn || '—'}</div>
+              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${attClockOf(emp, isoDate())}</div>
             </div>
             <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
               <div class="text-[9px] font-bold text-slate-400">رصيد الإجازة</div>
@@ -3417,7 +3454,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               </span>
               ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'text-amber-700' : 'text-slate-400')} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'من الموقع — اتسجل متأخر' : 'بالإيد')}</span>` : ''}
             </td>
-            <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>
+            <td class="px-4 py-3 font-bold text-slate-600">${attClockOf(emp, attDate)}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
             <td class="px-4 py-3">${controls}</td>
           </tr>
@@ -4404,7 +4441,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       state.employees.forEach(e => {
         const label = (STATUS_META[displayStatus(e)] || {}).label || displayStatus(e);
         const bal = balanceOf(e);
-        lines.push([e.name, e.role, label, e.checkIn || '', bal.known ? String(bal.remaining) : 'غير محدد', String(bal.annualUsed), e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        lines.push([e.name, e.role, label, attClockCSV(e), bal.known ? String(bal.remaining) : 'غير محدد', String(bal.annualUsed), e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       });
       const csv = '\uFEFF' + lines.join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -4513,6 +4550,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           const onDay = attDate;
           setAttOn(emp, st, onDay);
           attSrcOf(emp)[onDay] = 'manual';
+          setAttClock(emp, onDay, st === 'present' ? new Date().toISOString() : null);
           if (onDay === isoDate()) emp.checkIn = (st === 'present') ? getNowTime() : '—';
           saveState();
           renderAll();
@@ -4591,6 +4629,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               const todayISO = isoDate();
               if (leave.from <= todayISO && leave.to >= todayISO) {
                 setAtt(emp, 'leave');
+                setAttClock(emp, todayISO, null);
                 emp.checkIn = '—';
               }
             }
@@ -4663,6 +4702,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         const cur = statusOn(e, onDay);
         if (cur !== 'leave' && cur !== 'off') {
           setAttOn(e, 'present', onDay);
+          setAttClock(e, onDay, new Date().toISOString());
           if (onDay === isoDate()) e.checkIn = now;
         }
       });

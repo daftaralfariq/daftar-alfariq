@@ -5620,7 +5620,7 @@ ATT_HELPERS = """    // وقت الحضور بتاع يوم معيّن: الطا
         const t = clockFromISO(at);
         if (t) return t;
       }
-      if (date === isoDate()) return (emp && emp.checkIn) || '—';
+      if (date === isoDate()) return String((emp && emp.checkIn) || '—').replace(/ /g, '\u00A0');
       return '—';
     }
 
