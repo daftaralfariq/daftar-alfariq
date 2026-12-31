@@ -5509,6 +5509,44 @@ if out.count("      document.getElementById('editRole').value = emp.role || '';"
 if out.count("      emp.role = document.getElementById('editRole').value.trim();") == 1:
     out = out.replace("      emp.role = document.getElementById('editRole').value.trim();", "      ")
 
+# كارت الموظف: أيام الراحة مكان القسم، والرصيد 21 يوم + المرحّل جنبه، وشيل سطر الخصم
+CARD_OLD = """            <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+              <div class="bg-slate-50 rounded-xl p-2">
+                <div class="text-[10px] text-slate-400 font-bold">رصيد الإجازة السنوية</div>
+                <div class="text-sm">${balanceCellHTML(emp)}</div>
+              </div>"""
+CARD_NEW = """            <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+              <div class="bg-slate-50 rounded-xl p-2">
+                <div class="text-[10px] text-slate-400 font-bold">أيام الراحة</div>
+                <div class="text-sm">${restDaysHTML(emp)}</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2">
+                <div class="text-[10px] text-slate-400 font-bold">رصيد الإجازة السنوية</div>
+                <div class="text-sm">${balanceCardHTML(emp)}</div>
+              </div>"""
+if out.count(CARD_OLD) != 1:
+    raise SystemExit('card grid not found: %d' % out.count(CARD_OLD))
+out = out.replace(CARD_OLD, CARD_NEW)
+
+DETAIL_OLD = """            <div class="text-[11px] text-slate-500 mb-2">${balanceDetailText(emp)}</div>\n"""
+if out.count(DETAIL_OLD) != 1:
+    raise SystemExit('detail line not found: %d' % out.count(DETAIL_OLD))
+out = out.replace(DETAIL_OLD, '')
+
+BALCARD = """    // رصيد الكارت: الاستحقاق السنوي زي ما هو، والمرحّل جنبه (مش مضاف عليه)
+    function balanceCardHTML(emp) {
+      const ent = entitlementOf(emp);
+      const carry = carryOf(emp);
+      return '<span class="inline-flex items-baseline gap-1 flex-wrap">'
+        + '<span class="font-extrabold text-slate-900">' + ent + ' يوم</span>'
+        + '<span class="text-[10px] font-bold text-slate-400">مرحّل ' + (carry === null ? 0 : carry) + '</span>'
+        + '</span>';
+    }
+
+"""
+if out.count('    function balanceCardHTML') == 0:
+    out = out.replace('    function balanceDetailText(emp) {', BALCARD + '    function balanceDetailText(emp) {')
+
 # الدالة نفسها بقت بلا وظيفة (العنصر اتشال)
 out = _re.sub(r"    function renderDeptFilter\(\) \{.*?\n    \}\n", "    function renderDeptFilter() { }\n", out, count=1, flags=_re.S)
 assert 'attDeptFilter' not in out, 'attDeptFilter reference left'
