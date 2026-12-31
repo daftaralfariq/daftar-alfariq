@@ -2,3 +2,7 @@
 .sb_pat_rw
 .sb_gh
 root_redirect.html
+
+.vapid_priv
+.vapid_pub
+.sb_pub
