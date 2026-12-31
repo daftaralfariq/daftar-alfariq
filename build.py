@@ -5597,6 +5597,80 @@ if out.count('    function leaveTypeLabel') == 0:
 out = _re.sub(r"    function renderDeptFilter\(\) \{.*?\n    \}\n", "    function renderDeptFilter() { }\n", out, count=1, flags=_re.S)
 assert 'attDeptFilter' not in out, 'attDeptFilter reference left'
 
+# ====== وقت الحضور لكل يوم على حدة (مش قيمة واحدة للموظف) ======
+ATT_HELPERS = """    // وقت الحضور بتاع يوم معيّن: الطابع الزمني المحفوظ (attAt)، وإلا وقت النهاردة القديم
+    function clockFromISO(iso) {
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const parts = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Cairo' }).formatToParts(d);
+        const hh = parts.find(function (p) { return p.type === 'hour'; });
+        const mm = parts.find(function (p) { return p.type === 'minute'; });
+        if (!hh || !mm) return '';
+        let h = parseInt(hh.value, 10) % 24;
+        const suffix = h >= 12 ? 'م' : 'ص';
+        h = h % 12 || 12;
+        return String(h).padStart(2, '0') + ':' + mm.value + ' ' + suffix;
+      } catch (e) { return ''; }
+    }
+
+    function attClockOf(emp, date) {
+      const at = ((emp && emp.attAt) || {})[date];
+      if (at) {
+        const t = clockFromISO(at);
+        if (t) return t;
+      }
+      if (date === isoDate()) return (emp && emp.checkIn) || '—';
+      return '—';
+    }
+
+    function attClockCSV(emp) {
+      const t = attClockOf(emp, isoDate());
+      return t === '—' ? '' : t;
+    }
+
+    function setAttClock(emp, date, iso) {
+      if (!emp.attAt) emp.attAt = {};
+      if (iso) emp.attAt[date] = iso;
+      else delete emp.attAt[date];
+    }
+
+"""
+rep("""    function openModal(id) {""", ATT_HELPERS + """    function openModal(id) {""", 'att clock helpers')
+
+rep("""            <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>""",
+    """            <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${attClockOf(emp, attDate)}</td>""",
+    'att table: per-date time')
+
+rep("""              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${emp.checkIn || '—'}</div>""",
+    """              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${attClockOf(emp, isoDate())}</div>""",
+    'employee card: per-date time')
+
+rep("""          setAttOn(emp, st, onDay);
+          attSrcOf(emp)[onDay] = 'manual';
+          if (onDay === isoDate()) emp.checkIn = (st === 'present') ? getNowTime() : '—';""",
+    """          setAttOn(emp, st, onDay);
+          attSrcOf(emp)[onDay] = 'manual';
+          setAttClock(emp, onDay, st === 'present' ? new Date().toISOString() : null);
+          if (onDay === isoDate()) emp.checkIn = (st === 'present') ? getNowTime() : '—';""",
+    'manual status: per-date time')
+
+rep("""          setAttOn(e, 'present', onDay);
+          if (onDay === isoDate()) e.checkIn = now;""",
+    """          setAttOn(e, 'present', onDay);
+          setAttClock(e, onDay, new Date().toISOString());
+          if (onDay === isoDate()) e.checkIn = now;""",
+    'mark all: per-date time')
+
+rep("""                setAtt(emp, 'leave');
+                emp.checkIn = '—';""",
+    """                setAtt(emp, 'leave');
+                setAttClock(emp, todayISO, null);
+                emp.checkIn = '—';""",
+    'leave approved: clear the time')
+
+rep("""e.checkIn || ''""", """attClockCSV(e)""", 'csv: per-date time')
+
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
 NEWDIR = os.path.join(ROOT, 'new')
 APP_FILE = 'app-%s.html' % BUILD_ID

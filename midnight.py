@@ -38,10 +38,11 @@ update team_state set data = jsonb_set(
     '{employees}',
     coalesce((
       select jsonb_agg(
-               (e.v - 'att' - 'attSrc')
+               (e.v - 'att' - 'attSrc' - 'attAt')
                || jsonb_build_object(
                     'att',       '{}'::jsonb,
                     'attSrc',    '{}'::jsonb,
+                    'attAt',     '{}'::jsonb,
                     'carry',     0,
                     'ent',       21,
                     'status',    'none',
