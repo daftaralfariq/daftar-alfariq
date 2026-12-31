@@ -5260,9 +5260,12 @@ REST_HELPER = """    // أيام الراحة: 4 في الشهر و48 في ال�
       const mo = Math.max(0, REST_MONTH_TOTAL - restDaysUsed(emp, 'month'));
       const cy = yr > 0 ? 'text-emerald-700' : 'text-rose-600';
       const cm = mo > 0 ? 'text-emerald-700' : 'text-rose-600';
-      return '<span class="font-extrabold ' + cy + '">' + yr + '/' + REST_YEAR_TOTAL + ' سنة</span>'
-        + '<span class="text-slate-300"> · </span>'
-        + '<span class="font-extrabold ' + cm + '">' + mo + '/' + REST_MONTH_TOTAL + ' شهر</span>';
+      return '<span class="inline-flex flex-col leading-tight">'
+        + '<span class="whitespace-nowrap font-extrabold ' + cy + '">' + yr + '/' + REST_YEAR_TOTAL
+        + '<span class="text-[8px] font-bold text-slate-400"> سنة</span></span>'
+        + '<span class="whitespace-nowrap font-extrabold ' + cm + '">' + mo + '/' + REST_MONTH_TOTAL
+        + '<span class="text-[8px] font-bold text-slate-400"> شهر</span></span>'
+        + '</span>';
     }
 
 """
