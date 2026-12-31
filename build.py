@@ -5610,7 +5610,7 @@ ATT_HELPERS = """    // وقت الحضور بتاع يوم معيّن: الطا
         let h = parseInt(hh.value, 10) % 24;
         const suffix = h >= 12 ? 'م' : 'ص';
         h = h % 12 || 12;
-        return String(h).padStart(2, '0') + ':' + mm.value + ' ' + suffix;
+        return String(h).padStart(2, '0') + ':' + mm.value + '\u00A0' + suffix;
       } catch (e) { return ''; }
     }
 
