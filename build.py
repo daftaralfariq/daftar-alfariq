@@ -5547,6 +5547,52 @@ BALCARD = """    // رصيد الكارت: الاستحقاق السنوي زي 
 if out.count('    function balanceCardHTML') == 0:
     out = out.replace('    function balanceDetailText(emp) {', BALCARD + '    function balanceDetailText(emp) {')
 
+# Dayoff / Vacation: الأسماء والألوان
+LABEL_SWAPS = [
+    ('<div class="text-[10px] text-slate-400 font-bold">أيام الراحة</div>',
+     '<div class="text-[10px] font-extrabold text-amber-700">Dayoff</div>', 'card: Dayoff label'),
+    ('<div class="text-[10px] text-slate-400 font-bold">رصيد الإجازة السنوية</div>',
+     '<div class="text-[10px] font-extrabold text-indigo-700">Vacation</div>', 'card: Vacation label'),
+    ('<th class="px-4 py-3 hidden sm:table-cell">رصيد الإجازة السنوية</th>',
+     '<th class="px-4 py-3 hidden sm:table-cell text-indigo-700">Vacation</th>', 'attendance th: Vacation'),
+    ("leave:   { label: 'إجازة', badge: 'bg-sky-50 text-sky-700 border-sky-200',             dot: 'bg-sky-500' },",
+     "leave:   { label: 'Vacation', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',   dot: 'bg-indigo-500' },", 'status: Vacation'),
+    ("off:     { label: 'راحة',  badge: 'bg-zinc-100 text-zinc-700 border-zinc-300',          dot: 'bg-zinc-500' },",
+     "off:     { label: 'Dayoff', badge: 'bg-amber-50 text-amber-700 border-amber-200',        dot: 'bg-amber-500' },", 'status: Dayoff'),
+    ('<option value="leave">إجازة</option>', '<option value="leave">Vacation</option>', 'select: Vacation'),
+    ('<option value="off">راحة</option>', '<option value="off">Dayoff</option>', 'select: Dayoff'),
+    ('<span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">OFF راحة</span>',
+     '<span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">OFF Dayoff</span>', 'legend: Dayoff'),
+    ('<span class="px-2 py-1 rounded-lg bg-rose-600 text-white border border-rose-700">V إجازة</span>',
+     '<span class="px-2 py-1 rounded-lg bg-indigo-600 text-white border border-indigo-700">V Vacation</span>', 'legend: Vacation'),
+    ("off:     { label: 'راحة OFF',     cls: 'bg-amber-50 text-amber-700 border-amber-200' },",
+     "off:     { label: 'Dayoff OFF',    cls: 'bg-amber-50 text-amber-700 border-amber-200' },", 'family label: Dayoff'),
+]
+for old, new, label in LABEL_SWAPS:
+    if out.count(old) != 1:
+        raise SystemExit('label swap failed: %s count=%d' % (label, out.count(old)))
+    out = out.replace(old, new)
+
+# نوع الإجازة السنوية يظهر Vacation، والاسم العربي في القوايم برضه
+TYPE_SWAPS = [
+    ('<option value="سنوية">إجازة سنوية</option>', '<option value="سنوية">Vacation</option>', 'leave form: Vacation option'),
+    ('${nDays} يوم · ${leave.type}', '${nDays} يوم · ${leaveTypeLabel(leave.type)}', 'leave list: type label'),
+    ("' · ' + (l.type || '')", "' · ' + leaveTypeLabel(l.type)", 'employee leave list: type label'),
+]
+for old, new, label in TYPE_SWAPS:
+    if out.count(old) != 1:
+        raise SystemExit('type swap failed: %s count=%d' % (label, out.count(old)))
+    out = out.replace(old, new)
+
+TYPE_HELPER = """    // اسم نوع الإجازة على الشاشة: السنوية بقت Vacation
+    function leaveTypeLabel(t) {
+      return String(t || '') === 'سنوية' ? 'Vacation' : String(t || '');
+    }
+
+"""
+if out.count('    function leaveTypeLabel') == 0:
+    out = out.replace('    function balanceDetailText(emp) {', TYPE_HELPER + '    function balanceDetailText(emp) {')
+
 # الدالة نفسها بقت بلا وظيفة (العنصر اتشال)
 out = _re.sub(r"    function renderDeptFilter\(\) \{.*?\n    \}\n", "    function renderDeptFilter() { }\n", out, count=1, flags=_re.S)
 assert 'attDeptFilter' not in out, 'attDeptFilter reference left'
