@@ -193,3 +193,12 @@
 - **Durability**: `schema.sql`, `emp_codes.sql`, `rbac.sql`, `locks.sql` now all define the device-aware signature and grant it, and the dropping line in `rbac.sql` is gone. Re-applying any of them can no longer re-break the app.
 - Verified on a throwaway team: manager save ok (4-arg and 3-arg), shared code forbidden, personal code forbidden, wrong code refused. Real team untouched by the test.
 - **Side effect on the owner's device**: the first successful save carried his pending removal, so the two employees left the list at 12:32 on 31 Dec, ahead of the midnight job. Their December record was already exported on 30 Dec (`/workspace/exports/leavers-dec-record-final-20261230-172848.json`) and is in the 28 Dec app backup. Their personal code rows were deleted at 12:33 on the owner's instruction.
+
+## 31 Dec 2026, 15:50 — وقت الحضور التلقائي كان بيتسجل فاضي (fixed, server only)
+
+- **Symptom**: anyone whose attendance came from location («من الموقع») showed «—» in the وقت الحضور column. The owner's own mark (manual) had a time; the one employee who clocked in from the site did not.
+- **Cause**: `app_att_geo` and `app_att_geo_at` wrote `att[date]`, `attSrc[date]` and `status`, but never `checkIn` — the field the table and the employee card print. Only the manual buttons set it (client-side). `attAt[date]` was written by `app_att_geo_at` only, and the app never reads it.
+- **Fix (server, no app build, no reload)**: both geo functions now write `attAt[date]` (the exact instant) and `checkIn` (Cairo wall clock, the same «03:46 م» format the app produces) through a new helper `_cairo_clock(timestamptz)`. `app_att_geo_at` uses the stored `p_at` for both, so a mark queued offline keeps its original time and stays tagged «اتسجل متأخر»; `checkIn` is only touched when the date is today.
+- **Durability**: `geo_attendance.sql`, `auth_security.sql`, `locks.sql` (both overloads) and `offline.sql` carry the new bodies plus `_cairo_clock`.
+- Verified on a throwaway team `zz-att`: online geo → checkIn 03:49 م and attAt set; a mark sent with a 40-minute-old `p_at` → checkIn 03:09 م, src `geo-late`. Real team untouched; every `zz-%` row purged.
+- **Still open**: `emp.checkIn` is one value per employee, not per date, so the time column shows today's time while the manager browses another day. Fixing that needs an app build (read `attAt[attDate]` when present).

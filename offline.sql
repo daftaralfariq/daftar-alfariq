@@ -8,7 +8,7 @@ drop function if exists public.app_att_geo_at(text, text, text, text, timestampt
 create or replace function public.app_att_geo_at(p_team text, p_code text, p_emp text, p_date text, p_at timestamptz default null, p_device text default null)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare
-  r text; d jsonb; emp jsonb; cur text; today text; st text; late boolean;
+  r text; d jsonb; emp jsonb; cur text; today text; st text; late boolean; at timestamptz;
 begin
   r := public._role_for(p_team, p_code, p_device);
   if r is null then
@@ -44,13 +44,13 @@ begin
 
   -- اتسجلت متأخر لو الوقت اللي اتاخدت فيه مش في نفس دقيقة الإرسال (أكتر من 10 دقايق فرق)
   late := p_at is not null and abs(extract(epoch from (now() - p_at))) > 600;
+  at := coalesce(p_at, now());
 
   emp := jsonb_set(emp, '{att}', coalesce(emp->'att','{}'::jsonb) || jsonb_build_object(p_date,'present'), true);
   emp := jsonb_set(emp, '{attSrc}', coalesce(emp->'attSrc','{}'::jsonb) || jsonb_build_object(p_date, case when late then 'geo-late' else 'geo' end), true);
-  if p_at is not null then
-    emp := jsonb_set(emp, '{attAt}', coalesce(emp->'attAt','{}'::jsonb) || jsonb_build_object(p_date, to_jsonb(p_at)), true);
-  end if;
+  emp := jsonb_set(emp, '{attAt}', coalesce(emp->'attAt','{}'::jsonb) || jsonb_build_object(p_date, to_jsonb(at)), true);
   if p_date = today then
+    emp := jsonb_set(emp, '{checkIn}', to_jsonb(public._cairo_clock(at)), true);
     emp := jsonb_set(emp, '{status}', to_jsonb('present'::text), true);
     emp := jsonb_set(emp, '{statusDate}', to_jsonb(p_date), true);
   end if;
@@ -59,5 +59,4 @@ begin
   update team_state set data = d, updated_at = now() where team_id = p_team;
   return jsonb_build_object('ok', true, 'recorded', true, 'status', 'present', 'late', late);
 end $$;
-
 grant execute on function public.app_att_geo_at(text, text, text, text, timestamptz, text) to anon;
