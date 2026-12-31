@@ -5638,8 +5638,12 @@ ATT_HELPERS = """    // وقت الحضور بتاع يوم معيّن: الطا
 """
 rep("""    function openModal(id) {""", ATT_HELPERS + """    function openModal(id) {""", 'att clock helpers')
 
+rep("""                <th class="px-4 py-3 hidden md:table-cell">وقت الحضور</th>""",
+    """                <th class="px-4 py-3">وقت الحضور</th>""",
+    'att table: time header on phones too')
+
 rep("""            <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>""",
-    """            <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${attClockOf(emp, attDate)}</td>""",
+    """            <td class="px-4 py-3 font-bold text-slate-600">${attClockOf(emp, attDate)}</td>""",
     'att table: per-date time')
 
 rep("""              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${emp.checkIn || '—'}</div>""",

@@ -507,9 +507,9 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           <select id="attStatusFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
             <option value="all">كل الحالات</option>
             <option value="present">شغل</option>
-             <option value="leave">إجازة</option>
+             <option value="leave">Vacation</option>
             <option value="none">لسه ما سجّلش</option>
-            <option value="off">راحة</option>
+            <option value="off">Dayoff</option>
           </select>
         </div>
         <div class="flex items-center gap-2 manager-only">
@@ -526,8 +526,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-600">
                 <th class="px-4 py-3">الموظف</th>
                 <th class="px-4 py-3">الحالة اليوم</th>
-                <th class="px-4 py-3 hidden md:table-cell">وقت الحضور</th>
-                <th class="px-4 py-3 hidden sm:table-cell">رصيد الإجازة السنوية</th>
+                <th class="px-4 py-3">وقت الحضور</th>
+                <th class="px-4 py-3 hidden sm:table-cell text-indigo-700">Vacation</th>
                 <th id="attActionsTh" class="px-4 py-3">تحديث الحالة</th>
               </tr>
             </thead>
@@ -760,8 +760,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">A أفترنون</span>
           <span class="px-2 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200">N نايت</span>
           <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">B-A باتلر</span>
-          <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">OFF راحة</span>
-          <span class="px-2 py-1 rounded-lg bg-rose-600 text-white border border-rose-700">V إجازة</span>
+          <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">OFF Dayoff</span>
+          <span class="px-2 py-1 rounded-lg bg-indigo-600 text-white border border-indigo-700">V Vacation</span>
         </div>
       </div>
 
@@ -1524,7 +1524,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">نوع الإجازة</label>
           <select id="leaveTypeSelect" required="" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
-            <option value="سنوية">إجازة سنوية</option>
+            <option value="سنوية">Vacation</option>
             <option value="عارضة">إجازة عارضة</option>
             <option value="مرضية">إجازة مرضية</option>
             <option value="بدون أجر">بدون أجر</option>
@@ -1701,7 +1701,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261231-125733';
+    const BUILD_ID = '20261231-155912';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1742,16 +1742,16 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       minibar: { label: 'ميني بار M-B', cls: 'bg-teal-50 text-teal-700 border-teal-200' },
       evening: { label: 'أفترنون A',    cls: 'bg-purple-50 text-purple-700 border-purple-200' },
       night:   { label: 'نايت N',       cls: 'bg-slate-800 text-white border-slate-700' },
-      off:     { label: 'راحة OFF',     cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      off:     { label: 'Dayoff OFF',    cls: 'bg-amber-50 text-amber-700 border-amber-200' },
       vacation:{ label: 'إجازة V',      cls: 'bg-rose-50 text-rose-700 border-rose-200' },
       butler:  { label: 'باتلر B',      cls: 'bg-sky-50 text-sky-700 border-sky-200' },
       none:    { label: '—',            cls: 'bg-slate-50 text-slate-300 border-slate-100' },
     };
     const STATUS_META = {
       present: { label: 'شغل',   badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
-      leave:   { label: 'إجازة', badge: 'bg-sky-50 text-sky-700 border-sky-200',             dot: 'bg-sky-500' },
+      leave:   { label: 'Vacation', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',   dot: 'bg-indigo-500' },
       none:    { label: 'لسه',   badge: 'bg-slate-100 text-slate-600 border-slate-200',       dot: 'bg-slate-400' },
-      off:     { label: 'راحة',  badge: 'bg-zinc-100 text-zinc-700 border-zinc-300',          dot: 'bg-zinc-500' },
+      off:     { label: 'Dayoff', badge: 'bg-amber-50 text-amber-700 border-amber-200',        dot: 'bg-amber-500' },
     };
     const AVATAR_COLORS = [
       'bg-indigo-100 text-indigo-700',
@@ -2764,6 +2764,21 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         + (carryNotLoaded(emp) ? '<span class="mt-0.5">' + carryPillHTML() + '</span>' : '') + '</span>';
     }
 
+    // رصيد الكارت: الاستحقاق السنوي زي ما هو، والمرحّل جنبه (مش مضاف عليه)
+    function balanceCardHTML(emp) {
+      const ent = entitlementOf(emp);
+      const carry = carryOf(emp);
+      return '<span class="inline-flex items-baseline gap-1 flex-wrap">'
+        + '<span class="font-extrabold text-slate-900">' + ent + ' يوم</span>'
+        + '<span class="text-[10px] font-bold text-slate-400">مرحّل ' + (carry === null ? 0 : carry) + '</span>'
+        + '</span>';
+    }
+
+    // اسم نوع الإجازة على الشاشة: السنوية بقت Vacation
+    function leaveTypeLabel(t) {
+      return String(t || '') === 'سنوية' ? 'Vacation' : String(t || '');
+    }
+
     function balanceDetailText(emp) {
       const b = balanceOf(emp);
       if (!b.started) {
@@ -2820,6 +2835,43 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const suffix = h >= 12 ? 'م' : 'ص';
       h = h % 12 || 12;
       return `${String(h).padStart(2, '0')}:${m} ${suffix}`;
+    }
+
+    // وقت الحضور بتاع يوم معيّن: الطابع الزمني المحفوظ (attAt)، وإلا وقت النهاردة القديم
+    function clockFromISO(iso) {
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        const parts = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Cairo' }).formatToParts(d);
+        const hh = parts.find(function (p) { return p.type === 'hour'; });
+        const mm = parts.find(function (p) { return p.type === 'minute'; });
+        if (!hh || !mm) return '';
+        let h = parseInt(hh.value, 10) % 24;
+        const suffix = h >= 12 ? 'م' : 'ص';
+        h = h % 12 || 12;
+        return String(h).padStart(2, '0') + ':' + mm.value + ' ' + suffix;
+      } catch (e) { return ''; }
+    }
+
+    function attClockOf(emp, date) {
+      const at = ((emp && emp.attAt) || {})[date];
+      if (at) {
+        const t = clockFromISO(at);
+        if (t) return t;
+      }
+      if (date === isoDate()) return (emp && emp.checkIn) || '—';
+      return '—';
+    }
+
+    function attClockCSV(emp) {
+      const t = attClockOf(emp, isoDate());
+      return t === '—' ? '' : t;
+    }
+
+    function setAttClock(emp, date, iso) {
+      if (!emp.attAt) emp.attAt = {};
+      if (iso) emp.attAt[date] = iso;
+      else delete emp.attAt[date];
     }
 
     function openModal(id) {
@@ -3324,7 +3376,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           <div class="mt-2 grid grid-cols-2 gap-2">
             <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
               <div class="text-[9px] font-bold text-slate-400">وقت الحضور</div>
-              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${emp.checkIn || '—'}</div>
+              <div class="text-xs font-extrabold text-slate-800 mt-0.5">${attClockOf(emp, isoDate())}</div>
             </div>
             <div class="rounded-xl bg-slate-50 px-2.5 py-1.5">
               <div class="text-[9px] font-bold text-slate-400">رصيد الإجازة</div>
@@ -3402,7 +3454,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               </span>
               ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'text-amber-700' : 'text-slate-400')} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'من الموقع — اتسجل متأخر' : 'بالإيد')}</span>` : ''}
             </td>
-            <td class="px-4 py-3 hidden md:table-cell font-bold text-slate-600">${emp.checkIn || '—'}</td>
+            <td class="px-4 py-3 font-bold text-slate-600">${attClockOf(emp, attDate)}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
             <td class="px-4 py-3">${controls}</td>
           </tr>
@@ -3611,7 +3663,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               <span class="px-2 py-0.5 rounded-lg bg-slate-100">${fmtLeaveDate(leave.from)}</span>
               <span class="text-slate-400">→</span>
               <span class="px-2 py-0.5 rounded-lg bg-slate-100">${fmtLeaveDate(leave.to)}</span>
-              <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">${nDays} يوم · ${leave.type}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">${nDays} يوم · ${leaveTypeLabel(leave.type)}</span>
             </div>
             ${leaveDaysLine(leave)}
             ${leave.reason ? `<p class="text-xs text-slate-500 bg-slate-50 rounded-xl px-3 py-2">${leave.reason}</p>` : ''}
@@ -4048,7 +4100,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const stWord = { pending: 'منتظر', approved: 'موافق', rejected: 'مرفوض' };
       listEl.innerHTML = mine.length ? mine.slice(-6).reverse().map(function (l) {
         const cls = l.status === 'approved' ? 'text-emerald-700' : (l.status === 'rejected' ? 'text-rose-600' : 'text-amber-600');
-        return '<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5"><span class="font-bold text-slate-700">' + l.from + ' ← ' + l.to + ' · ' + (l.type || '') + '</span><span class="text-[10px] font-extrabold ' + cls + '">' + (stWord[l.status] || l.status || '') + '</span></div>';
+        return '<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5"><span class="font-bold text-slate-700">' + l.from + ' ← ' + l.to + ' · ' + leaveTypeLabel(l.type) + '</span><span class="text-[10px] font-extrabold ' + cls + '">' + (stWord[l.status] || l.status || '') + '</span></div>';
       }).join('') : '<div class="text-[11px] text-slate-400 font-bold">مفيش طلبات لسه.</div>';
     }
     document.getElementById('myLeaveBtn').addEventListener('click', function () { populateLeaveEmpSelect(); openModal('leaveModal'); });
@@ -4281,15 +4333,18 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs mb-3">
               <div class="bg-slate-50 rounded-xl p-2">
-                <div class="text-[10px] text-slate-400 font-bold">رصيد الإجازة السنوية</div>
-                <div class="text-sm">${balanceCellHTML(emp)}</div>
+                <div class="text-[10px] font-extrabold text-amber-700">Dayoff</div>
+                <div class="text-sm">${restDaysHTML(emp)}</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2">
+                <div class="text-[10px] font-extrabold text-indigo-700">Vacation</div>
+                <div class="text-sm">${balanceCardHTML(emp)}</div>
               </div>
               ${(isManager && isOwnerEmp(emp)) ? `<div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2 col-span-2 flex items-center justify-between">
                 <div class="text-[10px] text-emerald-800 font-bold">أيام العمل في السنة<span class="block text-[9px] font-bold text-emerald-600">${workCountStarted() ? 'من 1 يناير 2027' : 'العد بيبدأ 1 يناير 2027'}</span></div>
                 <div class="font-extrabold text-emerald-700 text-sm">${workDaysOf(emp)} يوم</div>
               </div>` : ''}
             </div>
-            <div class="text-[11px] text-slate-500 mb-2">${balanceDetailText(emp)}</div>
             ${isManager ? `<div class="text-[10px] font-bold mb-1 ${empCodeInfo(emp.id) ? (empCodeInfo(emp.id).disabled ? 'text-rose-600' : (empCodeInfo(emp.id).len && empCodeInfo(emp.id).len < 4 ? 'text-amber-600' : 'text-emerald-700')) : 'text-slate-400'}">${empCodeLabel(emp.id)}</div>` : ''}
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
               <span class="text-slate-500 font-semibold dir-ltr">${emp.phone || 'بدون رقم'}</span>
@@ -4386,7 +4441,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       state.employees.forEach(e => {
         const label = (STATUS_META[displayStatus(e)] || {}).label || displayStatus(e);
         const bal = balanceOf(e);
-        lines.push([e.name, e.role, label, e.checkIn || '', bal.known ? String(bal.remaining) : 'غير محدد', String(bal.annualUsed), e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        lines.push([e.name, e.role, label, attClockCSV(e), bal.known ? String(bal.remaining) : 'غير محدد', String(bal.annualUsed), e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       });
       const csv = '\uFEFF' + lines.join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -4495,6 +4550,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           const onDay = attDate;
           setAttOn(emp, st, onDay);
           attSrcOf(emp)[onDay] = 'manual';
+          setAttClock(emp, onDay, st === 'present' ? new Date().toISOString() : null);
           if (onDay === isoDate()) emp.checkIn = (st === 'present') ? getNowTime() : '—';
           saveState();
           renderAll();
@@ -4573,6 +4629,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               const todayISO = isoDate();
               if (leave.from <= todayISO && leave.to >= todayISO) {
                 setAtt(emp, 'leave');
+                setAttClock(emp, todayISO, null);
                 emp.checkIn = '—';
               }
             }
@@ -4645,6 +4702,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         const cur = statusOn(e, onDay);
         if (cur !== 'leave' && cur !== 'off') {
           setAttOn(e, 'present', onDay);
+          setAttClock(e, onDay, new Date().toISOString());
           if (onDay === isoDate()) e.checkIn = now;
         }
       });
