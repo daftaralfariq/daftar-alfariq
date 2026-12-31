@@ -212,3 +212,9 @@
 - **Limit**: the وقت الحضور column is `hidden md:table-cell` — it does not appear on phone widths. Not changed (layout decision for the owner).
 - **Midnight**: `midnight.py` now strips `attAt` too, so no December times survive the reset.
 - Verified on `zz-time` (a copy of the team with two different sets of times injected): 31 Dec showed 01:37/02:37/03:37/04:37 م, 30 Dec showed 07:12/08:12/09:12/10:12 ص, no JS errors. Real team untouched, `zz-%` purged.
+
+## 31 Dec 2026, 16:00 — عمود وقت الحضور على الموبايل + جدول ١ يناير (build 20261231-160031)
+
+- **Column**: `وقت الحضور` lost its `hidden md:table-cell` (header and cell), so it shows at phone width. It stays manager-only because the attendance table itself is only rendered for the manager. The time and its ص/م suffix are joined with a non-breaking space so «03:46 م» never breaks over two lines (legacy `checkIn` values included).
+- **1 Jan roster** (week key `2026-12-27`, index 5 = Friday 1 Jan), written straight to `team_state` (no push, no announcement): M = Mohamed Hussin, Magdy Mohamed, Walid Hafez, Nada Salah; A = Esraa Hosny, Omar Moustafa, Malak Ibrahim; N = Mohamed Soliman, Mohamed Alaa; V = Mahmoud Galal (approved leave 1-4 Jan); OFF = Ali Waleed. The manager's own cell was left untouched. Walid had no `weeks` at all, so a week was created for him with 1 Jan = M.
+- Source: the owner's 1 Jan poster, plus his two additions (Nada → Morning, Malak → Evening). Poster says «Amr Mostafa»; the employee is «Omar Moustafa» and was treated as the same person. Magdy is normally M-B (minibar) but the poster lists him under Morning, so plain M was used. Both flagged to the owner.
