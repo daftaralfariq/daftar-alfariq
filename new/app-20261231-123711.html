@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>دَفتر الفريق — متابعة الموظفين والحضور والإجازات</title>
+  <title>Room Service</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- chart.js اتشال مع الشيفت شارت -->
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
@@ -129,7 +129,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
         </div>
         <div>
-          <h2 class="text-base font-extrabold text-slate-900 leading-tight">دَفتر الفريق</h2>
+          <h2 class="text-base font-extrabold text-slate-900 leading-tight">Room Service</h2>
           <p class="text-[11px] text-slate-500 leading-tight">الحضور والجدول وطلبات الإجازات</p>
         </div>
       </div>
@@ -165,7 +165,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" class="lucide lucide-users w-5 h-5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">دَفتر الفريق</h1>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">Room Service</h1>
           <p class="text-[11px] text-slate-500 hidden sm:block leading-tight">متابعة الحضور والجدول وطلبات الإجازات</p>
         </div>
       </div>
@@ -430,6 +430,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
             <button type="button" id="myLeaveBtn" class="px-2.5 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-bold">طلب إجازة</button>
           </div>
         </div>
+        <div id="myCarryNote" class="hidden mt-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[10px] font-extrabold text-amber-800 leading-relaxed">رصيد الإجازة لسه مش متحمّل — الأرقام مش نهائية.</div>
         <div id="myLeavesList" class="mt-3 space-y-1.5 text-xs"></div>
         <div id="mySwapsList" class="mt-2 space-y-1.5 text-xs"></div>
       </div>
@@ -1685,7 +1686,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261230-092119';
+    const BUILD_ID = '20261231-123711';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2579,6 +2580,33 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       return n;
     }
 
+    // أيام الراحة: 4 في الشهر و48 في السنة، وتنقص لما المدير يسجّل «راحة» لليوم (نفس att)
+    const REST_YEAR_TOTAL = 48;
+    const REST_MONTH_TOTAL = 4;
+    function restDaysUsed(emp, scope) {
+      const att = emp && emp.att ? emp.att : {};
+      const y = String(Math.max(cairoYear(), Number(WORK_COUNT_START.slice(0, 4))));
+      const m = isoDate().slice(0, 7);
+      let n = 0;
+      Object.keys(att).forEach(function (d) {
+        if (d < WORK_COUNT_START) return;
+        if (att[d] !== 'off') return;
+        if (scope === 'month') { if (d.slice(0, 7) !== m) return; }
+        else if (d.slice(0, 4) !== y) return;
+        n += 1;
+      });
+      return n;
+    }
+    function restDaysHTML(emp) {
+      const yr = Math.max(0, REST_YEAR_TOTAL - restDaysUsed(emp, 'year'));
+      const mo = Math.max(0, REST_MONTH_TOTAL - restDaysUsed(emp, 'month'));
+      const cy = yr > 0 ? 'text-emerald-700' : 'text-rose-600';
+      const cm = mo > 0 ? 'text-emerald-700' : 'text-rose-600';
+      return '<span class="font-extrabold ' + cy + '">' + yr + '/' + REST_YEAR_TOTAL + ' سنة</span>'
+        + '<span class="text-slate-300"> · </span>'
+        + '<span class="font-extrabold ' + cm + '">' + mo + '/' + REST_MONTH_TOTAL + ' شهر</span>';
+    }
+
     function balanceOf(emp) {
       const ent = entitlementOf(emp);
       const carry = carryOf(emp);
@@ -2594,7 +2622,10 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       };
     }
 
-    function carryNotLoaded(emp) { return carryOf(emp) === null; }
+    function carryNotLoaded(emp) {
+      const c = emp ? emp.carry : null;
+      return c === null || c === undefined || c === '';
+    }
     function carryPillHTML() {
       return '<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[9px] font-extrabold text-amber-700 align-middle whitespace-nowrap">لسه مش متحمّل</span>';
     }
@@ -2604,7 +2635,9 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       if (!b.started) {
         return '<span class="inline-flex flex-col leading-tight">'
           + '<span class="font-extrabold text-indigo-700">يبدأ 1 يناير</span>'
-          + '<span class="text-[10px] font-bold text-slate-500">' + b.base + ' يوم · مفيش خصم قبل كده</span></span>';
+          + '<span class="text-[10px] font-bold text-slate-500">' + b.base + ' يوم · مفيش خصم قبل كده</span>'
+          + (carryNotLoaded(emp) ? '<span class="mt-0.5">' + carryPillHTML() + '</span>' : '')
+          + '</span>';
       }
       if (!b.known) {
         return '<span class="inline-flex flex-col leading-tight"><span class="font-extrabold text-slate-400">لسه</span>'
@@ -2614,7 +2647,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
       const txt = '<span class="font-extrabold ' + cls + '">' + b.remaining + '</span>'
         + '<span class="text-[10px] text-slate-400 font-bold"> من ' + b.base + '</span>';
-      return compact ? txt : '<span class="inline-flex flex-col leading-tight">' + txt + '</span>';
+      return compact ? txt : '<span class="inline-flex flex-col leading-tight">' + txt
+        + (carryNotLoaded(emp) ? '<span class="mt-0.5">' + carryPillHTML() + '</span>' : '') + '</span>';
     }
 
     function balanceDetailText(emp) {
@@ -3411,7 +3445,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
                 <div class="w-6 h-6 rounded-full ${avatarCls} font-extrabold text-[9px] hidden sm:flex items-center justify-center shrink-0">${getInitials(emp.name)}</div>
                 <div class="min-w-0">
                   <div class="font-extrabold text-slate-900 text-[10px] leading-tight">${emp.name}</div>
-                  <div class="text-[9px] text-slate-500 leading-tight">${emp.dept}</div>
+                  <div class="text-[9px] leading-tight">${restDaysHTML(emp)}</div>
                 </div>
               </div>
             </td>
@@ -3570,7 +3604,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         if (sig && sig !== localStorage.getItem('alerts_notified_v1')) {
           localStorage.setItem('alerts_notified_v1', sig);
           if (window.Notification && Notification.permission === 'granted') {
-            new Notification('دفتر الفريق', { body: all[0].txt, tag: 'daftar-' + all[0].id });
+            new Notification('Room Service', { body: all[0].txt, tag: 'daftar-' + all[0].id });
           }
         }
       } catch (e) {}
@@ -3745,7 +3779,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       x.fillStyle = '#4f46e5'; x.fillRect(0, 0, W, 62);
       x.fillStyle = '#ffffff';
       x.font = 'bold 22px system-ui, -apple-system, sans-serif';
-      x.fillText('دفتر الفريق — تقرير ' + monthLabel(ym), W - 22, 32);
+      x.fillText('Room Service — تقرير ' + monthLabel(ym), W - 22, 32);
       const colX = { name: W - 22, work: 330, leave: 240, off: 150, total: 80 };
       x.fillStyle = '#334155';
       x.font = 'bold 15px system-ui, -apple-system, sans-serif';
@@ -3893,6 +3927,13 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const b = balanceOf(emp);
       balEl.textContent = b.known ? (b.remaining + ' يوم من ' + b.base) : 'لسه';
       detEl.textContent = b.known ? balanceDetailText(emp) : 'الرصيد الافتتاحي لسه مااتحددش — كلّم المدير.';
+      const carryNote = document.getElementById('myCarryNote');
+      if (carryNote) carryNote.classList.toggle('hidden', !carryNotLoaded(emp));
+      if (carryNotLoaded(emp)) {
+        balEl.innerHTML = balEl.textContent + ' ' + carryPillHTML();
+        detEl.textContent = detEl.textContent + ' · الرصيد لسه مش متحمّل — الرقم مش نهائي.';
+      }
+
       if (carryNotLoaded(emp)) {
         balEl.innerHTML = balEl.textContent + ' ' + carryPillHTML();
         detEl.textContent = detEl.textContent + ' · الرصيد لسه مش متحمّل — الرقم مش نهائي.';

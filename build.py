@@ -5237,6 +5237,47 @@ rep("""      return compact ? txt : '<span class="inline-flex flex-col leading-t
 
 import os, glob
 os.makedirs(os.path.join(ROOT, 'app'), exist_ok=True)
+# ================= اسم التطبيق بالإنجليزي + أيام الراحة بدل سطر القسم =================
+REST_HELPER = """    // أيام الراحة: 4 في الشهر و48 في السنة، وتنقص لما المدير يسجّل «راحة» لليوم (نفس att)
+    const REST_YEAR_TOTAL = 48;
+    const REST_MONTH_TOTAL = 4;
+    function restDaysUsed(emp, scope) {
+      const att = emp && emp.att ? emp.att : {};
+      const y = String(Math.max(cairoYear(), Number(WORK_COUNT_START.slice(0, 4))));
+      const m = isoDate().slice(0, 7);
+      let n = 0;
+      Object.keys(att).forEach(function (d) {
+        if (d < WORK_COUNT_START) return;
+        if (att[d] !== 'off') return;
+        if (scope === 'month') { if (d.slice(0, 7) !== m) return; }
+        else if (d.slice(0, 4) !== y) return;
+        n += 1;
+      });
+      return n;
+    }
+    function restDaysHTML(emp) {
+      const yr = Math.max(0, REST_YEAR_TOTAL - restDaysUsed(emp, 'year'));
+      const mo = Math.max(0, REST_MONTH_TOTAL - restDaysUsed(emp, 'month'));
+      const cy = yr > 0 ? 'text-emerald-700' : 'text-rose-600';
+      const cm = mo > 0 ? 'text-emerald-700' : 'text-rose-600';
+      return '<span class="font-extrabold ' + cy + '">' + yr + '/' + REST_YEAR_TOTAL + ' سنة</span>'
+        + '<span class="text-slate-300"> · </span>'
+        + '<span class="font-extrabold ' + cm + '">' + mo + '/' + REST_MONTH_TOTAL + ' شهر</span>';
+    }
+
+"""
+
+def swap1(old, new, label):
+    global out
+    assert out.count(old) == 1, label + ' count=' + str(out.count(old))
+    out = out.replace(old, new)
+
+swap1('          <h2 class="text-base font-extrabold text-slate-900 leading-tight">دَفتر الفريق</h2>', '          <h2 class="text-base font-extrabold text-slate-900 leading-tight">Room Service</h2>', 'login h2: Room Service')
+swap1("            new Notification('دفتر الفريق', { body: all[0].txt, tag: 'daftar-' + all[0].id });", "            new Notification('Room Service', { body: all[0].txt, tag: 'daftar-' + all[0].id });", 'notification: Room Service')
+swap1("      x.fillText('دفتر الفريق — تقرير ' + monthLabel(ym), W - 22, 32);", "      x.fillText('Room Service — تقرير ' + monthLabel(ym), W - 22, 32);", 'report header: Room Service')
+swap1('                  <div class="text-[9px] text-slate-500 leading-tight">${emp.dept}</div>', '                  <div class="text-[9px] leading-tight">${restDaysHTML(emp)}</div>', 'roster line: rest days instead of dept')
+swap1('    function balanceOf(emp) {', REST_HELPER + '    function balanceOf(emp) {', 'rest-days helper')
+
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
 NEWDIR = os.path.join(ROOT, 'new')
 APP_FILE = 'app-%s.html' % BUILD_ID
