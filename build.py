@@ -5434,6 +5434,85 @@ swap2("""    document.getElementById('backupBtn').addEventListener('click', func
     document.getElementById('installAllowBtn').addEventListener('click', function () { askPushPermission(); });
     document.getElementById('backupBtn').addEventListener('click', function () {""", 'install card buttons')
 
+# ================= شيل القسم من التطبيق كله =================
+DEPT_SWAPS = [
+    ('                <th class="px-4 py-3 hidden sm:table-cell">القسم</th>\n', '', 'attendance th: dept'),
+    ('            <td class="px-4 py-3 hidden sm:table-cell text-slate-600 font-semibold">${emp.dept}</td>\n', '', 'attendance td: dept'),
+    ("""              <div class="bg-slate-50 rounded-xl p-2">
+                <div class="text-[10px] text-slate-400 font-bold">القسم</div>
+                <div class="font-bold text-slate-700 truncate">${emp.dept}</div>
+              </div>
+""", '', 'employee modal: dept tile'),
+    ('                  <div class="text-xs text-slate-500 truncate">${emp.role}</div>\n', '', 'employee card: role line'),
+    ("${empDept ? empDept + ' · ' : ''}${empRole || '—'}", "${empRole || '—'}", 'presence list: dept prefix'),
+    ('            <label class="block text-xs font-bold text-slate-700 mb-1">القسم</label>\n', '', 'add form: dept label'),
+    ('            <input id="empDept" type="text" required="" placeholder="مثال: المالية" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">\n', '', 'add form: dept input'),
+    ('            <label class="block text-xs font-bold text-slate-700 mb-1">القسم / الشيفت</label>\n', '', 'edit form: dept label'),
+    ('            <input id="editDept" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">\n', '', 'edit form: dept input'),
+    ("      const dept = document.getElementById('empDept').value.trim();", "      const dept = '';", 'add emp: no dept read'),
+    ("      if (!name || !role || !dept) return;", "      if (!name || !role) return;", 'add emp: no dept required'),
+    ("      emp.dept = document.getElementById('editDept').value.trim();", "      ", 'edit emp: no dept write'),
+    ("      document.getElementById('editDept').value = emp.dept || '';", "      ", 'edit emp: no dept load'),
+    ('<option value="${e.id}">${e.name} (${e.dept})</option>', '<option value="${e.id}">${e.name}</option>', 'leave picker: no dept'),
+    ("lines.push([e.name, e.role, e.dept, label, e.checkIn || ''", "lines.push([e.name, e.role, label, e.checkIn || ''", 'csv: no dept column'),
+    ("push(['موظف', e.id, e.name, '', '', (e.role || '') + ' · ' + (e.dept || '')]);", "push(['موظف', e.id, e.name, '', '', (e.role || '')]);", 'share list: no dept'),
+    ("      const dept = document.getElementById('attDeptFilter').value;", "      const dept = 'all';", 'att filter: no dept read'),
+    ("    document.getElementById('attDeptFilter').addEventListener('change', renderAttendanceTable);", "", 'att filter: no listener'),
+    ("""      const depts = [...new Set(state.employees.map(e => e.dept))];
+      sel.innerHTML = '<option value="all">كل الأقسام</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+      if (depts.includes(current) || current === 'all') sel.value = current;""",
+     "      if (sel) sel.value = 'all';", 'att filter: no options'),
+    ("      const empDept = emp ? (emp.dept || '') : '';", "      const empDept = '';", 'presence: no dept'),
+]
+
+for old, new, label in DEPT_SWAPS:
+    if out.count(old) != 1:
+        raise SystemExit('DEPT patch failed: %s count=%d' % (label, out.count(old)))
+    out = out.replace(old, new)
+
+# فلتر القسم نفسه: نشيله من الشاشة
+import re as _re
+out = _re.sub(r'<select id="attDeptFilter".*?</select>', '', out, count=1, flags=_re.S)
+assert 'id="attDeptFilter"' not in out, 'attDeptFilter still present'
+# سطر الدور تحت اسم الموظف في كارت الموظف (كان بيبان كأنه القسم)
+ROLE_LINE = """<div class="text-[11px] text-slate-500 truncate">${empRole || '\u2014'}</div>"""
+if out.count(ROLE_LINE) == 1:
+    out = out.replace(ROLE_LINE, '')
+else:
+    raise SystemExit('employee card role line not found')
+
+# سطور الدور في الجدول والكارت (نفس شكل القسم)
+for _role_line in [
+    '<div class="text-[11px] text-slate-500 truncate">${emp.role}</div>',
+    '<div class="text-[10px] text-slate-500 truncate">${emp.role}</div>',
+    '<div class="text-[11px] text-slate-500">${emp.role}</div>',
+]:
+    if out.count(_role_line) != 1:
+        raise SystemExit('role line missing: ' + _role_line)
+    out = out.replace(_role_line, '')
+
+# خانة الدور في نموذج الإضافة والتعديل
+for _role_field in [
+    '            <label class="block text-xs font-bold text-slate-700 mb-1">الدور الوظيفي</label>\n',
+    '            <input id="empRole" type="text" required="" placeholder="مثال: محاسب" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">\n',
+    '            <input id="editRole" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">\n',
+]:
+    if out.count(_role_field) == 1:
+        out = out.replace(_role_field, '')
+
+if out.count("      const role = document.getElementById('empRole').value.trim();") == 1:
+    out = out.replace("      const role = document.getElementById('empRole').value.trim();", "      const role = '';")
+if out.count("      if (!name || !role) return;") == 1:
+    out = out.replace("      if (!name || !role) return;", "      if (!name) return;")
+if out.count("      document.getElementById('editRole').value = emp.role || '';") == 1:
+    out = out.replace("      document.getElementById('editRole').value = emp.role || '';", "      ")
+if out.count("      emp.role = document.getElementById('editRole').value.trim();") == 1:
+    out = out.replace("      emp.role = document.getElementById('editRole').value.trim();", "      ")
+
+# الدالة نفسها بقت بلا وظيفة (العنصر اتشال)
+out = _re.sub(r"    function renderDeptFilter\(\) \{.*?\n    \}\n", "    function renderDeptFilter() { }\n", out, count=1, flags=_re.S)
+assert 'attDeptFilter' not in out, 'attDeptFilter reference left'
+
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
 NEWDIR = os.path.join(ROOT, 'new')
 APP_FILE = 'app-%s.html' % BUILD_ID

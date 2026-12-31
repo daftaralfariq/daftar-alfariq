@@ -218,6 +218,28 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       </nav>
     </div>
   </header>
+  <!-- كارت التثبيت + الإشعارات (مرة واحدة لكل جهاز) -->
+  <div id="installCard" class="hidden max-w-7xl mx-auto px-3 sm:px-6 mt-3">
+    <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="text-sm font-extrabold text-slate-900">خلّي التطبيق على شاشة موبايلك</div>
+        <button id="installClose" type="button" class="text-slate-400 hover:text-slate-600 text-[11px] font-bold">إغلاق</button>
+      </div>
+      <div class="mt-2 text-[12px] text-slate-600 leading-relaxed space-y-1">
+        <div><span class="font-extrabold text-slate-800">1.</span> افتح اللينك في كروم.</div>
+        <div><span class="font-extrabold text-slate-800">2.</span> من زرار <span class="font-extrabold">⋮</span> فوق يمين اختار «إضافة إلى الشاشة الرئيسية».</div>
+        <div><span class="font-extrabold text-slate-800">3.</span> افتح التطبيق من الأيقونة اللي على الشاشة.</div>
+        <div><span class="font-extrabold text-slate-800">4.</span> اضغط «السماح» لما يطلب منك الإشعارات.</div>
+        <div class="text-slate-500">آيفون (سفاري): نفس الخطوات من زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</div>
+      </div>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <button id="installAllowBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">السماح بالإشعارات</button>
+        <button id="installLaterBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-[11px] font-bold">مش دلوقتي</button>
+      </div>
+      <div id="installNote" class="mt-1.5 text-[11px] text-slate-500 hidden leading-relaxed"></div>
+    </div>
+  </div>
+
 
   <!-- Role Banner -->
   <div id="roleNotice" class="bg-indigo-50 border-b border-indigo-100">
@@ -481,7 +503,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
             <input id="attSearch" type="text" placeholder="ابحث باسم الموظف..." class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
           </div>
-          <select id="attDeptFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"><option value="all">كل الأقسام</option><option value="التشغيل">التشغيل</option><option value="التسويق">التسويق</option><option value="المبيعات">المبيعات</option><option value="المالية">المالية</option><option value="الموارد البشرية">الموارد البشرية</option></select>
+          
           <select id="attStatusFilter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
             <option value="all">كل الحالات</option>
             <option value="present">شغل</option>
@@ -503,7 +525,6 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-600">
                 <th class="px-4 py-3">الموظف</th>
-                <th class="px-4 py-3 hidden sm:table-cell">القسم</th>
                 <th class="px-4 py-3">الحالة اليوم</th>
                 <th class="px-4 py-3 hidden md:table-cell">وقت الحضور</th>
                 <th class="px-4 py-3 hidden sm:table-cell">رصيد الإجازة السنوية</th>
@@ -1548,11 +1569,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي</label>
-            <input id="empRole" type="text" required="" placeholder="مثال: محاسب" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">القسم</label>
-            <input id="empDept" type="text" required="" placeholder="مثال: المالية" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
           </div>
         </div>
         <div>
@@ -1605,11 +1623,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي</label>
-            <input id="editRole" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">القسم / الشيفت</label>
-            <input id="editDept" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
           </div>
         </div>
         <div>
@@ -1686,7 +1701,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261231-123555';
+    const BUILD_ID = '20261231-125733';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1900,6 +1915,14 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           return;
         }
         if (res.updated_at) lastUpdatedAt = res.updated_at;
+        // جدول جديد؟ بلّغ الموظفين اللي مسموح لهم بالإشعارات
+        try {
+          if (patch.employees && patch.employees.length) {
+            const before = new Map(serverSnapshot.employees.map(function (e) { return [e.id, JSON.stringify(e.weeks || {})]; }));
+            const schedChanged = patch.employees.some(function (e) { return before.get(e.id) !== JSON.stringify(e.weeks || {}); });
+            if (schedChanged) apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'schedule', p_title: 'جدول جديد', p_body: 'المدير نزّل جدول الشيفتات. افتح التطبيق تشوفه.' });
+          }
+        } catch (e) {}
         takeSnapshot();
       } catch (err) {
         showToast('مفيش نت — التعديل لسه ما اتحفظش على السيرفر');
@@ -1961,6 +1984,92 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       window.addEventListener('online', function () { refreshFromServer(true); });
     }
 
+    // ====== التثبيت على الشاشة الرئيسية + إشعارات الموبايل ======
+    const VAPID_PUBLIC = 'BBBlJV-KGm0tEnMWHSFHpnMCwpqSOhbhuRwpH6UkLCIFgPCl9zog40-IGScorCvKKqjr1EgQ-LXi2x0vfgkYkXI';
+    const INSTALL_KEY = 'installCardV1';
+    let swReg = null;
+
+    function urlB64ToU8(base64) {
+      const pad = '='.repeat((4 - base64.length % 4) % 4);
+      const s = (base64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(s);
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+    function pushSupported() {
+      return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+    }
+    async function registerSW() {
+      if (!('serviceWorker' in navigator)) return null;
+      try { swReg = await navigator.serviceWorker.register('sw.js', { scope: './' }); }
+      catch (e) { swReg = null; }
+      return swReg;
+    }
+    function pushEmpId() {
+      return sessionEmp || geoWhoId() || (sessionRole === 'manager' ? 'manager' : '');
+    }
+    async function savePushSub(sub) {
+      try {
+        const res = await apiRpc('app_push_sub', { p_team: TEAM_ID, p_code: sessionCode, p_emp: pushEmpId() || null, p_sub: sub.toJSON() });
+        return !!(res && res.ok === true);
+      } catch (e) { return false; }
+    }
+    async function syncPushSub() {
+      if (!pushSupported() || !sessionCode) return false;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      const reg = swReg || await registerSW();
+      if (!reg) return false;
+      let sub = null;
+      try { sub = await reg.pushManager.getSubscription(); } catch (e) { sub = null; }
+      if (!sub) {
+        try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(VAPID_PUBLIC) }); }
+        catch (e) { return false; }
+      }
+      return await savePushSub(sub);
+    }
+    function installSay(msg) {
+      const n = document.getElementById('installNote');
+      if (n) { n.textContent = msg; n.classList.remove('hidden'); }
+    }
+    function installCardShow() {
+      const card = document.getElementById('installCard');
+      if (!card) return;
+      const empLike = (sessionRole !== 'manager');
+      const seen = localStorage.getItem(INSTALL_KEY) === '1';
+      const allowed = ('Notification' in window) && Notification.permission === 'granted';
+      if (!empLike || seen || allowed) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+    }
+    function installCardHide(remember) {
+      const card = document.getElementById('installCard');
+      if (card) card.classList.add('hidden');
+      if (remember) localStorage.setItem(INSTALL_KEY, '1');
+    }
+    async function askPushPermission() {
+      if (!pushSupported()) {
+        installSay('المتصفح ده مش بيدعم الإشعارات. على الآيفون لازم تضيف التطبيق للشاشة الرئيسية الأول (iOS 16.4 أو أحدث)، وعلى أندرويد استخدم كروم.');
+        return false;
+      }
+      let perm = Notification.permission;
+      if (perm === 'default') {
+        try { perm = await Notification.requestPermission(); } catch (e) { perm = 'denied'; }
+      }
+      if (perm !== 'granted') {
+        installSay('الإشعارات مقفولة من إعدادات المتصفح. تقدر تفتحها في أي وقت من إعدادات الموقع.');
+        return false;
+      }
+      const ok = await syncPushSub();
+      installSay(ok ? 'تم. إشعارات المدير هتوصلك على الموبايل.' : 'الإشعارات اتفتحت على الموبايل بس مش متسجلة على السيرفر — جرّب تاني.');
+      if (ok) installCardHide(true);
+      return ok;
+    }
+    function initInstallCard() {
+      registerSW();
+      syncPushSub();
+      installCardShow();
+    }
+
     function showAuth(msg) {
       document.body.classList.remove('authed');
       document.getElementById('authScreen').classList.remove('hidden');
@@ -1970,6 +2079,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     function hideAuth() {
       document.getElementById('authScreen').classList.add('hidden');
       document.body.classList.add('authed');
+      setTimeout(function () { initInstallCard(); }, 400);
     }
 
     function applySession() {
@@ -2580,6 +2690,36 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       return n;
     }
 
+    // أيام الراحة: 4 في الشهر و48 في السنة، وتنقص لما المدير يسجّل «راحة» لليوم (نفس att)
+    const REST_YEAR_TOTAL = 48;
+    const REST_MONTH_TOTAL = 4;
+    function restDaysUsed(emp, scope) {
+      const att = emp && emp.att ? emp.att : {};
+      const y = String(Math.max(cairoYear(), Number(WORK_COUNT_START.slice(0, 4))));
+      const m = isoDate().slice(0, 7);
+      let n = 0;
+      Object.keys(att).forEach(function (d) {
+        if (d < WORK_COUNT_START) return;
+        if (att[d] !== 'off') return;
+        if (scope === 'month') { if (d.slice(0, 7) !== m) return; }
+        else if (d.slice(0, 4) !== y) return;
+        n += 1;
+      });
+      return n;
+    }
+    function restDaysHTML(emp) {
+      const yr = Math.max(0, REST_YEAR_TOTAL - restDaysUsed(emp, 'year'));
+      const mo = Math.max(0, REST_MONTH_TOTAL - restDaysUsed(emp, 'month'));
+      const cy = yr > 0 ? 'text-emerald-700' : 'text-rose-600';
+      const cm = mo > 0 ? 'text-emerald-700' : 'text-rose-600';
+      return '<span class="inline-flex flex-col leading-tight">'
+        + '<span class="whitespace-nowrap font-extrabold ' + cy + '">' + yr + '/' + REST_YEAR_TOTAL
+        + '<span class="text-[8px] font-bold text-slate-400"> سنة</span></span>'
+        + '<span class="whitespace-nowrap font-extrabold ' + cm + '">' + mo + '/' + REST_MONTH_TOTAL
+        + '<span class="text-[8px] font-bold text-slate-400"> شهر</span></span>'
+        + '</span>';
+    }
+
     function balanceOf(emp) {
       const ent = entitlementOf(emp);
       const carry = carryOf(emp);
@@ -2601,16 +2741,6 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     }
     function carryPillHTML() {
       return '<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[9px] font-extrabold text-amber-700 align-middle whitespace-nowrap">لسه مش متحمّل</span>';
-    }
-
-    // سطر الرصيد تحت اسم الموظف في الجدول: الرصيد السنوي ناقص اللي اتاخد (نفس balanceOf)
-    function rosterDaysHTML(emp) {
-      const b = balanceOf(emp);
-      if (!b.started) return '<span class="font-extrabold text-indigo-700">' + b.base + ' يوم</span>';
-      if (!b.known) return '<span class="font-extrabold text-slate-400">لسه</span>';
-      const cls = b.remaining > 0 ? 'text-emerald-700' : (b.remaining === 0 ? 'text-amber-600' : 'text-rose-600');
-      return '<span class="font-extrabold ' + cls + '">' + b.remaining + '</span>'
-        + '<span class="text-[9px] text-slate-400 font-bold"> من ' + b.base + '</span>';
     }
 
     function balanceCellHTML(emp, compact) {
@@ -3129,7 +3259,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               <div class="w-8 h-8 rounded-full ${avatarCls} font-extrabold text-xs flex items-center justify-center shrink-0">${getInitials(emp.name)}</div>
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-slate-900 truncate">${emp.name}</div>
-                <div class="text-[11px] text-slate-500 truncate">${emp.role}</div>
+                
               </div>
             </div>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badge} shrink-0">${meta.label}</span>
@@ -3150,13 +3280,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       leavesEl.innerHTML = recent.map(renderLeaveCardHTML).join('');
     }
 
-    function renderDeptFilter() {
-      const sel = document.getElementById('attDeptFilter');
-      const current = sel.value || 'all';
-      const depts = [...new Set(state.employees.map(e => e.dept))];
-      sel.innerHTML = '<option value="all">كل الأقسام</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
-      if (depts.includes(current) || current === 'all') sel.value = current;
-    }
+    function renderDeptFilter() { }
 
     function myBalanceHTML(emp) {
       const b = balanceOf(emp);
@@ -3190,7 +3314,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
               ${avatarHTML(emp, idx < 0 ? 0 : idx, 'w-8 h-8', 'rounded-full', 'text-xs')}
               <div class="min-w-0">
                 <div class="text-sm font-extrabold text-slate-900 truncate">${emp.name}</div>
-                <div class="text-[10px] text-slate-500 truncate">${emp.role}</div>
+                
               </div>
             </div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${meta.badge} shrink-0">
@@ -3224,7 +3348,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       if (tableCard) tableCard.classList.remove('hidden');
       if (dayCard) { dayCard.classList.add('hidden'); dayCard.innerHTML = ''; }
       const q = (document.getElementById('attSearch').value || '').trim().toLowerCase();
-      const dept = document.getElementById('attDeptFilter').value;
+      const dept = 'all';
       const st = document.getElementById('attStatusFilter').value;
       const isManager = state.role === 'manager';
 
@@ -3267,11 +3391,10 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
                 ${avatarHTML(emp, idx, 'w-8 h-8', 'rounded-full', 'text-xs')}
                 <div>
                   <div class="font-extrabold text-slate-900">${emp.name}</div>
-                  <div class="text-[11px] text-slate-500">${emp.role}</div>
+                  
                 </div>
               </div>
             </td>
-            <td class="px-4 py-3 hidden sm:table-cell text-slate-600 font-semibold">${emp.dept}</td>
             <td class="px-4 py-3">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${meta.badge}">
                 <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
@@ -3428,7 +3551,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
                 <div class="w-6 h-6 rounded-full ${avatarCls} font-extrabold text-[9px] hidden sm:flex items-center justify-center shrink-0">${getInitials(emp.name)}</div>
                 <div class="min-w-0">
                   <div class="font-extrabold text-slate-900 text-[10px] leading-tight">${emp.name}</div>
-                  <div class="text-[9px] leading-tight">${rosterDaysHTML(emp)}</div>
+                  <div class="text-[9px] leading-tight">${restDaysHTML(emp)}</div>
                 </div>
               </div>
             </td>
@@ -3448,7 +3571,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const emp = getEmp(leave.empId);
       const empName = emp ? emp.name : 'موظف مش موجود في القائمة';
       const empRole = emp ? emp.role : '';
-      const empDept = emp ? (emp.dept || '') : '';
+      const empDept = '';
       const empIdx = emp ? state.employees.findIndex(function (e) { return e.id === emp.id; }) : 0;
       const nDays = leaveCalendarDays(leave);
       const statusMap = {
@@ -3479,7 +3602,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
                 ${who}
                 <div class="min-w-0">
                   <div class="text-sm font-extrabold text-slate-900 truncate">${empName}</div>
-                  <div class="text-[11px] text-slate-500 truncate">${empDept ? empDept + ' · ' : ''}${empRole || '—'}</div>
+                  
                 </div>
               </div>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${st.cls} shrink-0">${st.label}</span>
@@ -3623,7 +3746,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       push(['النوع', 'الموظف', 'الاسم', 'التاريخ', 'الحالة', 'ملاحظات']);
       const emps = ((p.state || {}).employees) || [];
       emps.forEach(function (e) {
-        push(['موظف', e.id, e.name, '', '', (e.role || '') + ' · ' + (e.dept || '')]);
+        push(['موظف', e.id, e.name, '', '', (e.role || '')]);
         Object.keys(e.att || {}).forEach(function (d) { push(['حضور', e.id, e.name, d, (STATUS_META[e.att[d]] || {}).label || e.att[d], ((e.attSrc || {})[d] === 'geo-late') ? 'اتسجل متأخر' : ((e.attSrc || {})[d] === 'geo' ? 'من الموقع' : '')]); });
         const weeks = e.weeks || {};
         Object.keys(weeks).forEach(function (w) { push(['جدول', e.id, e.name, w, (weeks[w] || []).join(' '), 'أسبوع يبدأ ' + w]); });
@@ -3949,8 +4072,12 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         document.getElementById('noteBody').value = '';
         await fetchNotes();
         showToast('الملاحظة اتبعتت');
+        try { apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'note', p_title: 'رسالة جديدة من المدير', p_body: body.slice(0, 120) }); } catch (e) {}
       } catch (e) { showToast('مفيش نت — الملاحظة مااتبعتتش'); }
     });
+    document.getElementById('installClose').addEventListener('click', function () { installCardHide(true); });
+    document.getElementById('installLaterBtn').addEventListener('click', function () { installCardHide(true); });
+    document.getElementById('installAllowBtn').addEventListener('click', function () { askPushPermission(); });
     document.getElementById('backupBtn').addEventListener('click', function () {
       openModal('backupModal');
       loadBackups();
@@ -4148,16 +4275,11 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
                 ${avatarHTML(emp, idx, 'w-11 h-11', 'rounded-2xl', 'text-sm')}
                 <div class="min-w-0">
                   <div class="text-sm font-extrabold text-slate-900 truncate">${emp.name}</div>
-                  <div class="text-xs text-slate-500 truncate">${emp.role}</div>
                 </div>
               </div>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badge} shrink-0">${meta.label}</span>
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs mb-3">
-              <div class="bg-slate-50 rounded-xl p-2">
-                <div class="text-[10px] text-slate-400 font-bold">القسم</div>
-                <div class="font-bold text-slate-700 truncate">${emp.dept}</div>
-              </div>
               <div class="bg-slate-50 rounded-xl p-2">
                 <div class="text-[10px] text-slate-400 font-bold">رصيد الإجازة السنوية</div>
                 <div class="text-sm">${balanceCellHTML(emp)}</div>
@@ -4183,8 +4305,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       if (!emp) return;
       currentEditEmp = empId;
       document.getElementById('editName').value = emp.name || '';
-      document.getElementById('editRole').value = emp.role || '';
-      document.getElementById('editDept').value = emp.dept || '';
+      
+      
       document.getElementById('editPhone').value = emp.phone || '';
       document.getElementById('editEnt').value = entitlementOf(emp);
       const c = carryOf(emp);
@@ -4216,7 +4338,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       }
       sel.disabled = false;
       const cur = sel.value;
-      sel.innerHTML = '<option value="">— اختار الموظف —</option>' + state.employees.map(e => `<option value="${e.id}">${e.name} (${e.dept})</option>`).join('');
+      sel.innerHTML = '<option value="">— اختار الموظف —</option>' + state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
       sel.value = state.employees.some(function (e) { return e.id === cur; }) ? cur : '';
     }
 
@@ -4264,7 +4386,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       state.employees.forEach(e => {
         const label = (STATUS_META[displayStatus(e)] || {}).label || displayStatus(e);
         const bal = balanceOf(e);
-        lines.push([e.name, e.role, e.dept, label, e.checkIn || '', bal.known ? String(bal.remaining) : 'غير محدد', String(bal.annualUsed), e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        lines.push([e.name, e.role, label, e.checkIn || '', bal.known ? String(bal.remaining) : 'غير محدد', String(bal.annualUsed), e.phone || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
       });
       const csv = '\uFEFF' + lines.join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -4507,7 +4629,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     });
 
     document.getElementById('attSearch').addEventListener('input', renderAttendanceTable);
-    document.getElementById('attDeptFilter').addEventListener('change', renderAttendanceTable);
+
     document.getElementById('attStatusFilter').addEventListener('change', renderAttendanceTable);
 
     document.getElementById('attPrevDay').addEventListener('click', function () { shiftAttDate(-1); });
@@ -4586,10 +4708,10 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     document.getElementById('empForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('empName').value.trim();
-      const role = document.getElementById('empRole').value.trim();
-      const dept = document.getElementById('empDept').value.trim();
+      const role = '';
+      const dept = '';
       const phone = document.getElementById('empPhone').value.trim();
-      if (!name || !role || !dept) return;
+      if (!name) return;
       const entRaw = Number(document.getElementById('empEnt').value);
       const carryRaw = document.getElementById('empCarry').value.trim();
       state.employees.push({
@@ -4713,8 +4835,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       const name = document.getElementById('editName').value.trim();
       if (!name) { showToast('الاسم مطلوب'); return; }
       emp.name = name;
-      emp.role = document.getElementById('editRole').value.trim();
-      emp.dept = document.getElementById('editDept').value.trim();
+      
+      
       emp.phone = document.getElementById('editPhone').value.trim();
       const ent = Number(document.getElementById('editEnt').value);
       emp.ent = Number.isFinite(ent) && ent >= 0 ? ent : DEFAULT_ENTITLEMENT;
