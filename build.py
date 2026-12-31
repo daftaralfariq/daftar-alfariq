@@ -5281,6 +5281,159 @@ swap1("      x.fillText('دفتر الفريق — تقرير ' + monthLabel(ym)
 swap1('                  <div class="text-[9px] text-slate-500 leading-tight">${emp.dept}</div>', '                  <div class="text-[9px] leading-tight">${restDaysHTML(emp)}</div>', 'roster line: rest days instead of dept')
 swap1('    function balanceOf(emp) {', REST_HELPER + '    function balanceOf(emp) {', 'rest-days helper')
 
+# ================= كارت التثبيت على الشاشة الرئيسية + إشعارات الموبايل =================
+VAPID_PUBLIC = 'BBBlJV-KGm0tEnMWHSFHpnMCwpqSOhbhuRwpH6UkLCIFgPCl9zog40-IGScorCvKKqjr1EgQ-LXi2x0vfgkYkXI'
+
+CARD_HTML = """
+  <!-- كارت التثبيت + الإشعارات (مرة واحدة لكل جهاز) -->
+  <div id="installCard" class="hidden max-w-7xl mx-auto px-3 sm:px-6 mt-3">
+    <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="text-sm font-extrabold text-slate-900">خلّي التطبيق على شاشة موبايلك</div>
+        <button id="installClose" type="button" class="text-slate-400 hover:text-slate-600 text-[11px] font-bold">إغلاق</button>
+      </div>
+      <div class="mt-2 text-[12px] text-slate-600 leading-relaxed space-y-1">
+        <div><span class="font-extrabold text-slate-800">1.</span> افتح اللينك في كروم.</div>
+        <div><span class="font-extrabold text-slate-800">2.</span> من زرار <span class="font-extrabold">⋮</span> فوق يمين اختار «إضافة إلى الشاشة الرئيسية».</div>
+        <div><span class="font-extrabold text-slate-800">3.</span> افتح التطبيق من الأيقونة اللي على الشاشة.</div>
+        <div><span class="font-extrabold text-slate-800">4.</span> اضغط «السماح» لما يطلب منك الإشعارات.</div>
+        <div class="text-slate-500">آيفون (سفاري): نفس الخطوات من زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</div>
+      </div>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <button id="installAllowBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">السماح بالإشعارات</button>
+        <button id="installLaterBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-[11px] font-bold">مش دلوقتي</button>
+      </div>
+      <div id="installNote" class="mt-1.5 text-[11px] text-slate-500 hidden leading-relaxed"></div>
+    </div>
+  </div>
+"""
+
+PUSH_JS = """    // ====== التثبيت على الشاشة الرئيسية + إشعارات الموبايل ======
+    const VAPID_PUBLIC = '__VAPID__';
+    const INSTALL_KEY = 'installCardV1';
+    let swReg = null;
+
+    function urlB64ToU8(base64) {
+      const pad = '='.repeat((4 - base64.length % 4) % 4);
+      const s = (base64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = atob(s);
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+    function pushSupported() {
+      return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+    }
+    async function registerSW() {
+      if (!('serviceWorker' in navigator)) return null;
+      try { swReg = await navigator.serviceWorker.register('sw.js', { scope: './' }); }
+      catch (e) { swReg = null; }
+      return swReg;
+    }
+    function pushEmpId() {
+      return sessionEmp || geoWhoId() || (sessionRole === 'manager' ? 'manager' : '');
+    }
+    async function savePushSub(sub) {
+      try {
+        const res = await apiRpc('app_push_sub', { p_team: TEAM_ID, p_code: sessionCode, p_emp: pushEmpId() || null, p_sub: sub.toJSON() });
+        return !!(res && res.ok === true);
+      } catch (e) { return false; }
+    }
+    async function syncPushSub() {
+      if (!pushSupported() || !sessionCode) return false;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      const reg = swReg || await registerSW();
+      if (!reg) return false;
+      let sub = null;
+      try { sub = await reg.pushManager.getSubscription(); } catch (e) { sub = null; }
+      if (!sub) {
+        try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(VAPID_PUBLIC) }); }
+        catch (e) { return false; }
+      }
+      return await savePushSub(sub);
+    }
+    function installSay(msg) {
+      const n = document.getElementById('installNote');
+      if (n) { n.textContent = msg; n.classList.remove('hidden'); }
+    }
+    function installCardShow() {
+      const card = document.getElementById('installCard');
+      if (!card) return;
+      const empLike = (sessionRole !== 'manager');
+      const seen = localStorage.getItem(INSTALL_KEY) === '1';
+      const allowed = ('Notification' in window) && Notification.permission === 'granted';
+      if (!empLike || seen || allowed) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+    }
+    function installCardHide(remember) {
+      const card = document.getElementById('installCard');
+      if (card) card.classList.add('hidden');
+      if (remember) localStorage.setItem(INSTALL_KEY, '1');
+    }
+    async function askPushPermission() {
+      if (!pushSupported()) {
+        installSay('المتصفح ده مش بيدعم الإشعارات. على الآيفون لازم تضيف التطبيق للشاشة الرئيسية الأول (iOS 16.4 أو أحدث)، وعلى أندرويد استخدم كروم.');
+        return false;
+      }
+      let perm = Notification.permission;
+      if (perm === 'default') {
+        try { perm = await Notification.requestPermission(); } catch (e) { perm = 'denied'; }
+      }
+      if (perm !== 'granted') {
+        installSay('الإشعارات مقفولة من إعدادات المتصفح. تقدر تفتحها في أي وقت من إعدادات الموقع.');
+        return false;
+      }
+      const ok = await syncPushSub();
+      installSay(ok ? 'تم. إشعارات المدير هتوصلك على الموبايل.' : 'الإشعارات اتفتحت على الموبايل بس مش متسجلة على السيرفر — جرّب تاني.');
+      if (ok) installCardHide(true);
+      return ok;
+    }
+    function initInstallCard() {
+      registerSW();
+      syncPushSub();
+      installCardShow();
+    }
+
+"""
+def swap2(old, new, label):
+    global out
+    assert out.count(old) == 1, label + ' count=' + str(out.count(old))
+    out = out.replace(old, new)
+
+swap2('</header>', '</header>' + CARD_HTML, 'install card markup')
+swap2('    function showAuth(msg) {', PUSH_JS.replace('__VAPID__', VAPID_PUBLIC) + '    function showAuth(msg) {', 'push helpers')
+swap2("""    function hideAuth() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.body.classList.add('authed');
+    }""",
+"""    function hideAuth() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.body.classList.add('authed');
+      setTimeout(function () { initInstallCard(); }, 400);
+    }""", 'hideAuth hook')
+swap2("""        if (res.updated_at) lastUpdatedAt = res.updated_at;
+        takeSnapshot();""",
+"""        if (res.updated_at) lastUpdatedAt = res.updated_at;
+        // جدول جديد؟ بلّغ الموظفين اللي مسموح لهم بالإشعارات
+        try {
+          if (patch.employees && patch.employees.length) {
+            const before = new Map(serverSnapshot.employees.map(function (e) { return [e.id, JSON.stringify(e.weeks || {})]; }));
+            const schedChanged = patch.employees.some(function (e) { return before.get(e.id) !== JSON.stringify(e.weeks || {}); });
+            if (schedChanged) apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'schedule', p_title: 'جدول جديد', p_body: 'المدير نزّل جدول الشيفتات. افتح التطبيق تشوفه.' });
+          }
+        } catch (e) {}
+        takeSnapshot();""", 'enqueue on schedule publish')
+swap2("""        showToast('الملاحظة اتبعتت');""",
+"""        showToast('الملاحظة اتبعتت');
+        try { apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'note', p_title: 'رسالة جديدة من المدير', p_body: body.slice(0, 120) }); } catch (e) {}""", 'enqueue on note')
+
+# events for the card buttons: hook after an existing DOMContentLoaded-independent listener block
+swap2("""    document.getElementById('backupBtn').addEventListener('click', function () {""",
+"""    document.getElementById('installClose').addEventListener('click', function () { installCardHide(true); });
+    document.getElementById('installLaterBtn').addEventListener('click', function () { installCardHide(true); });
+    document.getElementById('installAllowBtn').addEventListener('click', function () { askPushPermission(); });
+    document.getElementById('backupBtn').addEventListener('click', function () {""", 'install card buttons')
+
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
 NEWDIR = os.path.join(ROOT, 'new')
 APP_FILE = 'app-%s.html' % BUILD_ID
