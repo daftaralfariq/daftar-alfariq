@@ -202,3 +202,13 @@
 - **Durability**: `geo_attendance.sql`, `auth_security.sql`, `locks.sql` (both overloads) and `offline.sql` carry the new bodies plus `_cairo_clock`.
 - Verified on a throwaway team `zz-att`: online geo → checkIn 03:49 م and attAt set; a mark sent with a 40-minute-old `p_at` → checkIn 03:09 م, src `geo-late`. Real team untouched; every `zz-%` row purged.
 - **Still open**: `emp.checkIn` is one value per employee, not per date, so the time column shows today's time while the manager browses another day. Fixing that needs an app build (read `attAt[attDate]` when present).
+
+## 31 Dec 2026, 15:53 — وقت الحضور بقى لكل يوم لوحده (build 20261231-155318)
+
+- **Symptom**: flipping to an older date in الحضور showed today's time, because `emp.checkIn` is one string per employee, not per date.
+- **Fix (app)**: new helpers `clockFromISO` / `attClockOf(emp, date)` / `setAttClock`. The وقت الحضور cell reads `attAt[attDate]` (exact instant, Cairo 12-hour format matching the app's «03:46 م»), falls back to `emp.checkIn` only for today, and shows «—» otherwise. The employee card uses the same helper for today.
+- **Writing the time**: tapping a status, «تحضير الكل», and the location functions all store `attAt[date]`; clearing a status or approving a leave deletes it for that date.
+- **Limit**: marks made before 15:50 today have no `attAt`, so those dates show «—». December is wiped at midnight, so from 1 Jan every mark carries its own time.
+- **Limit**: the وقت الحضور column is `hidden md:table-cell` — it does not appear on phone widths. Not changed (layout decision for the owner).
+- **Midnight**: `midnight.py` now strips `attAt` too, so no December times survive the reset.
+- Verified on `zz-time` (a copy of the team with two different sets of times injected): 31 Dec showed 01:37/02:37/03:37/04:37 م, 30 Dec showed 07:12/08:12/09:12/10:12 ص, no JS errors. Real team untouched, `zz-%` purged.
