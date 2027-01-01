@@ -1946,7 +1946,7 @@ rep("""    function leaveDaysLine(leave) {
         if (leave.status === 'approved') {
           txt = 'بعد الخصم: يفضل له ' + b.remaining + ' من ' + b.base + ' (' + d + ' يوم من الرصيد)';
         } else if (leave.status === 'pending') {
-          txt = 'لو اتوافق: يفضل له ' + (b.remaining - d) + ' من ' + b.base + ' (' + d + ' يوم من الرصيد)';
+          txt = 'لو Vacation: يفضل له ' + (b.remaining - d) + ' من ' + b.base + ' · لو راحة: الرصيد زي ما هو ' + b.remaining;
         } else {
           txt = 'مرفوض — الرصيد زي ما هو: ' + b.remaining + ' من ' + b.base;
         }
@@ -5739,6 +5739,98 @@ rep("        geoSetLine('من غير إذن الموقع مش هنقدر نسج�
 rep("        geoSetLine('الموبايل ده مش بيدعم تحديد المكان — سجّل الحضور مع المدير.');\n        return;", "        geoSetLine('الموبايل ده مش بيدعم تحديد المكان — سجّل الحضور مع المدير.');\n        notifyGate(null);\n        return;", 'notify: geo gate 2')
 rep('        const d = geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG);\n        const t = isoDate();', '        const d = geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG);\n        notifyGate(d <= GEO_RADIUS);\n        const t = isoDate();', 'notify: geo gate 3')
 rep("      }, function (err) {\n        if (err && err.code === 1) geoStore(GEO_PERM_KEY, 'denied');", "      }, function (err) {\n        notifyGate(null);\n        if (err && err.code === 1) geoStore(GEO_PERM_KEY, 'denied');", 'notify: geo gate 4')
+
+# ================= 1 Jan 2027: الموافقة بنوعين (Vacation / راحة) + إشعار المدير بالطلب =================
+# قرار صاحب العمل 1 يناير: «التطبيق يقولي الطلب وصل، وأنا أقرر إجازة ولا راحة»، والحضور بيسجله هو بنفسه كل يوم.
+rep("    const LEAVE_ANNUAL = 'سنوية';",
+    "    const LEAVE_ANNUAL = 'سنوية';\n    const LEAVE_DAYOFF = 'راحة';",
+    'leave: dayoff type constant')
+
+rep("      return String(t || '') === 'سنوية' ? 'Vacation' : String(t || '');",
+    "      const s = String(t || '');\n      if (s === 'سنوية') return 'Vacation';\n      if (s === 'راحة') return 'راحة (بدون خصم)';\n      return s;",
+    'leave: label for dayoff')
+
+rep("""          <div class="flex items-center gap-2 pt-3 border-t border-slate-100 mt-3">
+            <button type="button" data-leave-action="approved" data-leave-id="${leave.id}" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">موافقة</button>
+            <button type="button" data-leave-action="rejected" data-leave-id="${leave.id}" class="flex-1 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">رفض</button>
+          </div>""",
+"""          <div class="pt-3 border-t border-slate-100 mt-3 space-y-2">
+            <div class="text-[11px] font-bold text-slate-500">وافق عليه إيه؟ اختار النوع بنفسك</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-leave-action="approved" data-leave-kind="annual" data-leave-id="${leave.id}" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold leading-tight transition">موافقة · Vacation<span class="block text-[9px] font-bold opacity-80">يخصم من الـ 21</span></button>
+              <button type="button" data-leave-action="approved" data-leave-kind="dayoff" data-leave-id="${leave.id}" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold leading-tight transition">موافقة · راحة<span class="block text-[9px] font-bold opacity-80">من غير خصم</span></button>
+            </div>
+            <button type="button" data-leave-action="rejected" data-leave-id="${leave.id}" class="w-full py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">رفض</button>
+          </div>""",
+    'leave: two-choice approve buttons')
+
+rep("""          if (leaveAction.dataset.leaveAction === 'approved' && leave.type === LEAVE_ANNUAL) {
+            const empBal = getEmp(leave.empId);
+            if (empBal) {
+              const b = balanceOf(empBal);
+              const d = daysInYear(leave, empBal);
+              if (b.started && b.known && d > b.remaining) {
+                const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + empBal.name + ' ' + b.remaining + ' يوم بس.\\nتحب توافق برضه؟');
+                if (!go) return;
+              }
+            }
+          }
+          leave.status = leaveAction.dataset.leaveAction;
+          if (leave.status === 'approved') {
+            const emp = getEmp(leave.empId);
+            if (emp) {
+              const todayISO = isoDate();
+              if (leave.from <= todayISO && leave.to >= todayISO) {
+                setAtt(emp, 'leave');
+                setAttClock(emp, todayISO, null);
+                emp.checkIn = '—';
+              }
+            }
+          }
+          saveState();
+          renderAll();
+          showToast(leave.status === 'approved' ? 'تمت الموافقة على طلب الإجازة' : 'تم رفض طلب الإجازة');""",
+"""          const act = leaveAction.dataset.leaveAction;
+          if (act === 'rejected') {
+            leave.status = 'rejected';
+            saveState();
+            renderAll();
+            showToast('تم رفض الطلب');
+            return;
+          }
+          // نوع الموافقة بيختاره المدير: Vacation (خصم من الـ 21) أو راحة (بدون خصم)
+          const kind = leaveAction.dataset.leaveKind === 'dayoff' ? LEAVE_DAYOFF : LEAVE_ANNUAL;
+          const emp = getEmp(leave.empId);
+          if (kind === LEAVE_ANNUAL && emp) {
+            const b = balanceOf(emp);
+            const d = daysInYear(leave, emp);
+            if (b.started && b.known && d > b.remaining) {
+              const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + emp.name + ' ' + b.remaining + ' يوم بس.\\nتحب توافق برضه؟');
+              if (!go) return;
+            }
+          }
+          leave.status = 'approved';
+          leave.type = kind;
+          // الحضور مش بيتلمس هنا: المدير بيسجله كل يوم بنفسه، والطلب مش بيسجل غياب ولا إجازة لوحده
+          saveState();
+          renderAll();
+          showToast(kind === LEAVE_ANNUAL ? 'اتوافق — Vacation، هيتخصم من الـ 21' : 'اتوافق — راحة، من غير خصم');""",
+    'leave: approve writes no attendance')
+
+rep("""      Notification.requestPermission().then(function (p) {
+        showToast(p === 'granted' ? 'التنبيهات اتفعّلت على الموبايل' : 'التنبيهات متقفلة من إعدادات المتصفح');
+      }).catch(function () { showToast('التنبيهات مش متاحة'); });""",
+"""      Notification.requestPermission().then(function (p) {
+        if (p !== 'granted') { showToast('التنبيهات متقفلة من إعدادات المتصفح'); return; }
+        syncPushSub().then(function (ok) {
+          showToast(ok ? 'إشعارات المدير اتفعّلت على الموبايل ده' : 'الإشعارات اتفتحت بس مش متسجلة — جرّب تاني');
+        });
+      }).catch(function () { showToast('التنبيهات مش متاحة'); });""",
+    'notify: manager subscribes too')
+
+rep("        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب إجازة من ' + (emp ? emp.name : 'موظف') + ' — من ' + l.from + ' لـ ' + l.to };",
+    "        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب إجازة من ' + (emp ? emp.name : 'موظف') + ' — من ' + l.from + ' لـ ' + l.to + ' · ' + leaveTypeLabel(l.type) };",
+    'leave: alert shows who and days')
 
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
 NEWDIR = os.path.join(ROOT, 'new')
