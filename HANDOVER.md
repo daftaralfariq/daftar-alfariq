@@ -225,3 +225,14 @@
 - Result verified against the live database: `meta.staffCodeOn = false`; all 12 employees have empty `att` / `attSrc` / `attAt`, `checkIn` «—», status `none`, `ent` 21, `carry` 0; leaves 0; `app_day_locks`, `app_notes`, `app_logins`, `presence`, `app_swaps`, `auth_throttle`, `auth_device_throttle` all 0; 12 employees (Kirollos and Ehab were already removed on 31 Dec at 12:32, so the removal step removed nobody); 11 personal codes, none disabled; the 1 Jan column of `weeks['2026-12-27']` untouched.
 - Export at midnight was empty (`/workspace/exports/leavers-dec-record-midnight-20270101-000617.json`); the real leaver record is `leavers-dec-record-final-20261230-172848.json`.
 - Known consequence: Mahmoud Galal's approved leave 1-4 Jan was deleted with the other leave requests, so only 1 Jan still shows V (it is in the roster itself). Re-enter the leave if it should be tracked.
+
+## 1 Jan 2027, 03:05 — تنبيه الإشعارات للموظفين في الشغل (build 20270101-030523)
+
+- **What**: the old dismissible install card is replaced by a loud amber prompt at the top of the page, for staff only, shown on every open until notifications are actually on.
+- **Gate** (`notifyCardNeeded`): role is not manager; the session has an employee id; NOT (Notification.permission === 'granted' AND `pushSubOk`); and `notifyInside !== false`.
+- **`notifyInside`** is set from `geoMaybe`: `true` inside `GEO_RADIUS`, `false` outside, `null` when location is denied/unsupported/pending (so the prompt still shows when we cannot rule the hotel in or out). `notifyGate(v)` re-renders the card.
+- **No dismissal for staff**: the إغلاق and مش دلوقتي buttons are gone (their listeners are null-guarded), and the old `installCardV1` localStorage dismissal is no longer read.
+- **Does not block anything**: it sits in the page flow at the top, not as an overlay. Attendance/geo marking still runs underneath (verified: the geo line recorded «شغل» with the prompt on screen).
+- **When it goes away**: as soon as permission is granted AND the subscription is saved (`pushSubOk = true` from `syncPushSub`), the card hides itself without a reload. Granted-but-not-subscribed (the iPhone case) keeps it visible, with the install steps.
+- Verified on `zz-notify` at 430 px: employee inside → shown (302 px tall); employee outside → hidden; manager → hidden; granted+subscribed → `notifyCardNeeded()` false and the card hidden; granted without a subscription → still needed. No JS errors. Real team untouched; `zz-%` purged.
+- **Web limits (unchanged)**: the permission dialog only opens from a tap; iOS needs the app on the Home Screen (16.4+) first; a person who once tapped «لا تسمح» must re-enable it in the browser's site settings — the app cannot re-prompt.
