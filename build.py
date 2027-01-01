@@ -4993,6 +4993,58 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 assert out.count('</head>') == 1, 'head marker'
 out = out.replace('</head>', NAVY_PALETTE + '</head>', 1)
 
+# ================= design pass: نظام تصميم واحد (1 Jan 2027) =================
+DESIGN_PASS = """<style id="design-pass">
+/* ===== توكنز: مصدر واحد للألوان والمسافات والحواف ===== */
+:root{
+  --ds-ink:#1F2933; --ds-ink2:#4E5B68; --ds-ink3:#8B96A1;
+  --ds-line:#E1E7ED; --ds-line2:#EDF1F5;
+  --ds-navy:#16324F; --ds-navy2:#0F2438; --ds-gold:#B08D3F;
+  --ds-r:14px; --ds-r-sm:10px;
+  --ds-shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 20px -12px rgba(16,24,40,.18);
+  --ds-shadow-2:0 2px 4px rgba(16,24,40,.06), 0 18px 40px -20px rgba(16,24,40,.28);
+}
+/* 4) typography: مقياس واحد، وأرقام بعرض ثابت عشان الأوقات تتراص */
+body{ line-height:1.62; }
+[class*="text-[10px]"]{ font-size:11px !important; line-height:1.45 !important; }
+[class*="text-[11px]"]{ font-size:12px !important; line-height:1.5 !important; }
+.text-2xl{ font-size:1.55rem !important; line-height:1.25 !important; }
+.text-sm{ font-size:.9rem !important; }
+td, th, .font-extrabold, .font-bold{ font-variant-numeric:tabular-nums; }
+/* 6+7) design system: حافة واحدة، ظل واحد، حدود واحدة */
+.rounded-2xl{ border-radius:var(--ds-r) !important; }
+.rounded-xl{ border-radius:12px !important; }
+.rounded-lg{ border-radius:var(--ds-r-sm) !important; }
+.shadow-sm{ box-shadow:var(--ds-shadow) !important; }
+.shadow-xl{ box-shadow:var(--ds-shadow-2) !important; }
+.border-slate-200{ border-color:var(--ds-line) !important; }
+/* 3) بدون glassmorphism: الهيدر صلب */
+.backdrop-blur, [class*="backdrop-blur"]{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+header.sticky{ background:#FFFFFF !important; box-shadow:0 1px 0 var(--ds-line); }
+/* 9) أيقونات التابات بحجم وسمك واحد */
+.tab-btn svg{ width:18px; height:18px; stroke-width:1.9; }
+/* 13+14) مساحات لمس أكبر + حلقة تركيز واضحة */
+.tab-btn{ min-height:38px; }
+[data-set-status]{ min-height:32px; padding-left:10px !important; padding-right:10px !important; }
+input, select, textarea{ min-height:44px; }
+:focus-visible{ outline:2px solid var(--ds-navy); outline-offset:2px; border-radius:6px; }
+/* 11+12) تفاعل خفيف بدل الأنيميشن */
+button{ transition:transform .12s ease, background-color .12s ease, border-color .12s ease, color .12s ease; }
+button:active{ transform:scale(.985); }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+/* 8) الجدول يتنفس */
+tbody tr{ height:54px; }
+/* 5) هرمية بصرية: الكارت الرئيسي أهدى من التفاصيل */
+#attTableCard{ box-shadow:var(--ds-shadow); }
+</style>"""
+out = out.replace('</head>', DESIGN_PASS + '</head>', 1)
+
+rep('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">',
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">' + chr(10) +
+    '  <link rel="preconnect" href="https://fwsyhjtuippyvfoyvxen.supabase.co" crossorigin="">' + chr(10) +
+    '  <meta name="theme-color" content="#16324F">', 'head: theme-color + supabase preconnect')
+
+
 
 # ================= 29 Dec: الكود الشخصي 4 أرقام (قرار صاحب العمل: «لكل موظف 4») =================
 rep("""      if (!/^[0-9]+$/.test(v)) { showToast('الكود أرقام بس'); return; }
