@@ -251,3 +251,13 @@
 - **Size**: 310,587 → 313,336 chars (+2.7 KB). No new library, no new font, no image added.
 - **Deliberately not changed**: gradients (the only `gradient` strings in the file are unused Tailwind variables — nothing is painted), generic templates (there are none), the roster layout, the Arabic-first labels, and every flow. The conversion-rate point is skipped: a 12-person staff app has no funnel to convert.
 - Verified on `zz-design` (a copy of the team) at 430 px: attendance screen and employee card before/after; the notification prompt still appears for a staff member inside the hotel; personal-code login and the manager code both work; no JS errors. Real team untouched (12 employees, 11 codes, the 1 Jan column and Mahmoud's V on 1 Jan intact); all `zz-%` rows purged.
+
+## 1 Jan 2027, 12:41 — الموافقة بنوعين + إشعار المدير بكل طلب (build 20270101-124121)
+
+- **قرار صاحب العمل (1 يناير، 12:39)**: «التطبيق يقولي الطلب وصل، وأنا أقرر إجازة ولا راحة»، والحضور بيسجله هو كل يوم بنفسه. الراوستر خطة بس، ومفيش أي رقم بيتحسب منه.
+- **مفيش كتابة حضور عند الموافقة**: البلوك اللي كان بيكتب «إجازة» في حضور النهارده اتشال بالكامل. الموافقة بتغيّر الطلب وبس.
+- **اختيار النوع**: زرارين واضحين في كارت الطلب — «موافقة · Vacation (يخصم من الـ 21)» و«موافقة · راحة (بدون خصم)» — واللي يختاره هو اللي بيتسجل في `leave.type`، مش نوع الطلب الأصلي. `LEAVE_DAYOFF = 'راحة'`. تحذير تجاوز الرصيد بقى بيظهر على اختيار Vacation بس، والكارت بيقول النتيجتين قبل ما يدوس.
+- **إشعار الطلب**: `app_leave_request` بقى بيعمل `_push_queue` لـ `emp_id='manager'` بعنوان «طلب إجازة جديد» ونص «الاسم — من … لـ …». في التطبيق: الكارت في «محتاج مراجعتك» + بادج على تاب طلبات الإجازات، والنص بيقول الموظف والأيام ونوع الطلب.
+- **اشتراك المدير**: زرار «تنبيهات الموبايل» عند المدير بقى بينادي `syncPushSub()` بعد الإذن، فاشتراكه بيتسجل بـ `emp_id='manager'`. قبل كده كان بيطلب الإذن ومش بيحفظ. لحد ما يدوسه مرة، الإشعار داخل التطبيق هو اللي بيوصله.
+- **مش عملت pre-fill**: أيام الطلب المعتمد مش بتتحول لحضور ولا بتتكتب لوحدها. لو طلب pre-fill في المستقبل: تشيب «طلب معتمد» جنب الموظف، مش علامة حضور.
+- **اتجرب على `zz-approve`**: طلب معلّق لـ m1، الموافقة بـ«راحة» → `status=approved`, `type=راحة`, والحضور زي ما هو؛ صف `push_queue` اتعمل باسم المدير؛ صفر أخطاء JS. الـ `zz-%` اتمسح من كل الجداول (بما فيها push) والفريق الحقيقي زي ما هو: 12 موظف، 12 علامة (9 شغل + 3 راحة)، 0 طلبات، 11 كود.
