@@ -236,3 +236,18 @@
 - **When it goes away**: as soon as permission is granted AND the subscription is saved (`pushSubOk = true` from `syncPushSub`), the card hides itself without a reload. Granted-but-not-subscribed (the iPhone case) keeps it visible, with the install steps.
 - Verified on `zz-notify` at 430 px: employee inside → shown (302 px tall); employee outside → hidden; manager → hidden; granted+subscribed → `notifyCardNeeded()` false and the card hidden; granted without a subscription → still needed. No JS errors. Real team untouched; `zz-%` purged.
 - **Web limits (unchanged)**: the permission dialog only opens from a tap; iOS needs the app on the Home Screen (16.4+) first; a person who once tapped «لا تسمح» must re-enable it in the browser's site settings — the app cannot re-prompt.
+
+## 1 Jan 2027, 03:49 — design pass على التطبيق كله (build 20270101-034808)
+
+- **Scope**: look only. One injected block, `<style id="design-pass">`, placed right after `<style id="palette-navy">` in `build.py`. No behaviour, data, label or roster change. Outside that block the only edit is two `<head>` lines.
+- **Tokens (`:root`)**: ink `#1F2933` / `#4E5B68` / `#8B96A1`, lines `#E1E7ED` / `#EDF1F5`, navy `#16324F`, gold `#B08D3F`, radii 14 / 10 px, two shadows. Every `rounded-*`, `shadow-*` and `border-slate-200` utility now resolves to them, so radius and elevation are the same everywhere.
+- **Typography**: body `line-height:1.62`; `text-[10px]` → 11 px, `text-[11px]` → 12 px, `.text-sm` 0.9 rem, `.text-2xl` 1.55 rem; `tabular-nums` on `td`/`th`/bold so the attendance times line up in the column.
+- **Glassmorphism**: all `backdrop-filter` neutralised (16 blur utilities, all in the header); `header.sticky` is now solid white with a 1 px hairline.
+- **Icons**: tab SVGs normalised to 18 px / stroke 1.9. The set itself was not redrawn.
+- **Touch + a11y**: `input`/`select`/`textarea` min-height 44 px; `[data-set-status]` min-height 32 px with 10 px side padding; `.tab-btn` min-height 38 px; `:focus-visible` 2 px navy ring, 2 px offset.
+- **Motion**: 120 ms transitions, `button:active` scale .985, `prefers-reduced-motion` zeroes transitions and animations. There are no keyframes in the app.
+- **Table**: `tbody tr` min-height 54 px; `#attTableCard` carries the single quiet shadow.
+- **Head**: `preconnect` to `https://fwsyhjtuippyvfoyvxen.supabase.co` (saves a DNS+TLS round trip before the first data call) and `<meta name="theme-color" content="#16324F">`.
+- **Size**: 310,587 → 313,336 chars (+2.7 KB). No new library, no new font, no image added.
+- **Deliberately not changed**: gradients (the only `gradient` strings in the file are unused Tailwind variables — nothing is painted), generic templates (there are none), the roster layout, the Arabic-first labels, and every flow. The conversion-rate point is skipped: a 12-person staff app has no funnel to convert.
+- Verified on `zz-design` (a copy of the team) at 430 px: attendance screen and employee card before/after; the notification prompt still appears for a staff member inside the hotel; personal-code login and the manager code both work; no JS errors. Real team untouched (12 employees, 11 codes, the 1 Jan column and Mahmoud's V on 1 Jan intact); all `zz-%` rows purged.
