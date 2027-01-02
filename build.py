@@ -89,6 +89,9 @@ CORE = r'''    // ====== الاتصال بالسيرفر (Supabase) ======
     let serverSnapshot = { employees: [], leaves: [] };
     let syncTimer = null;
     let saveTimer = null;
+    // «جدول جديد» بيتبعت بس لما المدير يعدّل خانة في الجدول، مش لما الحفظ يمرّر أسابيع جديدة من السيرفر
+    let rosterEdited = false;
+    let lastSchedulePushAt = 0;
 
     async function apiRpc(fn, body) {
       const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
@@ -125,7 +128,18 @@ CORE = r'''    // ====== الاتصال بالسيرفر (Supabase) ======
       const changed = [];
       state.employees.forEach(function (e) {
         const old = prevEmps.get(e.id);
-        if (!old || JSON.stringify(old) !== JSON.stringify(e)) changed.push(e);
+        if (!old) { changed.push(e); return; }
+        if (JSON.stringify(old) === JSON.stringify(e)) return;
+        // بنبعت المفاتيح اللي اتغيّرت بس: حفظ الحضور مايبعتش الأسابيع، فمايمسحش جدول اتكتب من برّه التطبيق
+        const delta = { id: e.id };
+        Object.keys(e).forEach(function (k) {
+          if (k === 'id') return;
+          if (JSON.stringify(e[k]) !== JSON.stringify(old[k])) delta[k] = e[k];
+        });
+        Object.keys(old).forEach(function (k) {
+          if (k !== 'id' && !(k in e)) delta[k] = null;
+        });
+        changed.push(delta);
       });
       const deleted = Array.from(prevEmps.keys()).filter(function (id) { return !nowEmps.has(id); });
       if (changed.length) patch.employees = changed;
@@ -1845,7 +1859,10 @@ rep("""    function renderSchedule() {
       if (!currentShiftEdit) return;
       const emp = getEmp(currentShiftEdit.empId);
       if (!emp) { currentShiftEdit = null; return; }
+      const beforeCode = codeAt(emp, currentShiftEdit.weekStart, currentShiftEdit.dayIdx);
       setCodeAt(emp, currentShiftEdit.weekStart, currentShiftEdit.dayIdx, code);
+      // العلم بيتحرّك بس لو الخانة اتغيّرت فعلاً — التمرير العادي مش تغيير جدول
+      if (String(beforeCode || '') !== String(code || '')) rosterEdited = true;
       saveState();
       renderSchedule();
       closeModal('shiftModal');
@@ -5573,14 +5590,17 @@ swap2("""    function hideAuth() {
 swap2("""        if (res.updated_at) lastUpdatedAt = res.updated_at;
         takeSnapshot();""",
 """        if (res.updated_at) lastUpdatedAt = res.updated_at;
-        // جدول جديد؟ بلّغ الموظفين اللي مسموح لهم بالإشعارات
+        // جدول جديد؟ بلّغ الموظفين بس لو المدير عدّل خانة في الجدول بنفسه
         try {
-          if (patch.employees && patch.employees.length) {
-            const before = new Map(serverSnapshot.employees.map(function (e) { return [e.id, JSON.stringify(e.weeks || {})]; }));
-            const schedChanged = patch.employees.some(function (e) { return before.get(e.id) !== JSON.stringify(e.weeks || {}); });
-            if (schedChanged) apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'schedule', p_title: 'جدول جديد', p_body: 'المدير نزّل جدول الشيفتات. افتح التطبيق تشوفه.' });
+          if (rosterEdited && patch.employees && patch.employees.length) {
+            const nowMs = Date.now();
+            if (nowMs - lastSchedulePushAt > 60000) {
+              lastSchedulePushAt = nowMs;
+              apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'schedule', p_title: 'جدول جديد', p_body: 'المدير نزّل جدول الشيفتات. افتح التطبيق تشوفه.' });
+            }
           }
         } catch (e) {}
+        rosterEdited = false;
         takeSnapshot();""", 'enqueue on schedule publish')
 swap2("""        showToast('الملاحظة اتبعتت');""",
 """        showToast('الملاحظة اتبعتت');

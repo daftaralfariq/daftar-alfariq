@@ -230,6 +230,9 @@ header.sticky{ border-bottom:2px solid var(--grn) !important; }
 .bg-sky-100{ background-color:var(--lb-t2) !important; }
 .text-sky-600, .text-sky-700{ color:var(--lb-d) !important; }
 .border-sky-200{ border-color:#BFDCF1 !important; }
+.bg-teal-50{ background-color:var(--lb-t2) !important; }
+.text-teal-700{ color:var(--lb-d) !important; }
+.border-teal-200{ border-color:#BFDCF1 !important; }
 .bg-violet-50, .bg-purple-50, .bg-purple-100{ background-color:var(--lb-t) !important; }
 .text-violet-700, .text-violet-900{ color:var(--lb-d) !important; }
 .text-purple-700{ color:var(--lb-d) !important; }
@@ -905,11 +908,11 @@ input, select, textarea{ min-height:44px !important; }
         <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
           <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">M صباحي</span>
           <span class="px-2 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200">M-B ميني بار</span>
-          <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">A أفترنون</span>
-          <span class="px-2 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200">N نايت</span>
+          <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">A أفترنون</span>
+          <span class="px-2 py-1 rounded-lg bg-slate-800 text-white border border-slate-700">N نايت</span>
           <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">B-A باتلر</span>
-          <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">OFF Dayoff</span>
-          <span class="px-2 py-1 rounded-lg bg-indigo-600 text-white border border-indigo-700">V Vacation</span>
+          <span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">OFF Dayoff</span>
+          <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">V Vacation</span>
         </div>
       </div>
 
@@ -1849,7 +1852,7 @@ input, select, textarea{ min-height:44px !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20270102-062927';
+    const BUILD_ID = '20270102-084746';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -1886,13 +1889,13 @@ input, select, textarea{ min-height:44px !important; }
     const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     const ROSTER_CODES = ['M', 'M-B', 'A', 'N', 'B-A', 'B-M', 'M7-7', 'M-B7', 'N7-7', 'B-M5', '12-08 PM', 'THE', 'END', 'V', 'OFF'];
     const SHIFT_TYPES = {
-      morning: { label: 'صباحي M',      cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-      minibar: { label: 'ميني بار M-B', cls: 'bg-teal-50 text-teal-700 border-teal-200' },
-      evening: { label: 'أفترنون A',    cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+      morning: { label: 'صباحي M',      cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      minibar: { label: 'ميني بار M-B', cls: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+      evening: { label: 'أفترنون A',    cls: 'bg-sky-50 text-sky-700 border-sky-200' },
       night:   { label: 'نايت N',       cls: 'bg-slate-800 text-white border-slate-700' },
-      off:     { label: 'Dayoff OFF',    cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      off:     { label: 'Dayoff OFF',    cls: 'bg-slate-100 text-slate-600 border-slate-200' },
       vacation:{ label: 'إجازة V',      cls: 'bg-rose-50 text-rose-700 border-rose-200' },
-      butler:  { label: 'باتلر B',      cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+      butler:  { label: 'باتلر B',      cls: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
       none:    { label: '—',            cls: 'bg-slate-50 text-slate-300 border-slate-100' },
     };
     const STATUS_META = {
@@ -1981,6 +1984,9 @@ input, select, textarea{ min-height:44px !important; }
     let serverSnapshot = { employees: [], leaves: [] };
     let syncTimer = null;
     let saveTimer = null;
+    // «جدول جديد» بيتبعت بس لما المدير يعدّل خانة في الجدول، مش لما الحفظ يمرّر أسابيع جديدة من السيرفر
+    let rosterEdited = false;
+    let lastSchedulePushAt = 0;
 
     function deviceId() {
       try {
@@ -2063,14 +2069,17 @@ input, select, textarea{ min-height:44px !important; }
           return;
         }
         if (res.updated_at) lastUpdatedAt = res.updated_at;
-        // جدول جديد؟ بلّغ الموظفين اللي مسموح لهم بالإشعارات
+        // جدول جديد؟ بلّغ الموظفين بس لو المدير عدّل خانة في الجدول بنفسه
         try {
-          if (patch.employees && patch.employees.length) {
-            const before = new Map(serverSnapshot.employees.map(function (e) { return [e.id, JSON.stringify(e.weeks || {})]; }));
-            const schedChanged = patch.employees.some(function (e) { return before.get(e.id) !== JSON.stringify(e.weeks || {}); });
-            if (schedChanged) apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'schedule', p_title: 'جدول جديد', p_body: 'المدير نزّل جدول الشيفتات. افتح التطبيق تشوفه.' });
+          if (rosterEdited && patch.employees && patch.employees.length) {
+            const nowMs = Date.now();
+            if (nowMs - lastSchedulePushAt > 60000) {
+              lastSchedulePushAt = nowMs;
+              apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'schedule', p_title: 'جدول جديد', p_body: 'المدير نزّل جدول الشيفتات. افتح التطبيق تشوفه.' });
+            }
           }
         } catch (e) {}
+        rosterEdited = false;
         takeSnapshot();
       } catch (err) {
         showToast('مفيش نت — التعديل لسه ما اتحفظش على السيرفر');
@@ -3706,13 +3715,13 @@ input, select, textarea{ min-height:44px !important; }
     function rosterCodeCls(code) {
       if (!code) return 'bg-slate-50 text-slate-300 border-slate-100';
       const c = String(code).toUpperCase();
-      if (c === 'OFF') return 'bg-rose-50 text-rose-700 border-rose-200';
-      if (c === 'V') return 'bg-rose-600 text-white border-rose-700';
+      if (c === 'OFF') return 'bg-slate-100 text-slate-600 border-slate-200';
+      if (c === 'V') return 'bg-rose-50 text-rose-700 border-rose-200';
       if (c === 'THE' || c === 'END') return 'bg-stone-100 text-stone-600 border-stone-200';
       if (c.indexOf('M') === 0) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      if (c.indexOf('A') === 0) return 'bg-amber-50 text-amber-700 border-amber-200';
-      if (c.indexOf('N') === 0) return 'bg-violet-50 text-violet-700 border-violet-200';
-      if (c.indexOf('B') === 0) return 'bg-sky-50 text-sky-700 border-sky-200';
+      if (c.indexOf('A') === 0) return 'bg-sky-50 text-sky-700 border-sky-200';
+      if (c.indexOf('N') === 0) return 'bg-slate-800 text-white border-slate-700';
+      if (c.indexOf('B') === 0) return 'bg-indigo-100 text-indigo-800 border-indigo-200';
       return 'bg-slate-50 text-slate-600 border-slate-200';
     }
 
@@ -3725,7 +3734,10 @@ input, select, textarea{ min-height:44px !important; }
       if (!currentShiftEdit) return;
       const emp = getEmp(currentShiftEdit.empId);
       if (!emp) { currentShiftEdit = null; return; }
+      const beforeCode = codeAt(emp, currentShiftEdit.weekStart, currentShiftEdit.dayIdx);
       setCodeAt(emp, currentShiftEdit.weekStart, currentShiftEdit.dayIdx, code);
+      // العلم بيتحرّك بس لو الخانة اتغيّرت فعلاً — التمرير العادي مش تغيير جدول
+      if (String(beforeCode || '') !== String(code || '')) rosterEdited = true;
       saveState();
       renderSchedule();
       closeModal('shiftModal');
