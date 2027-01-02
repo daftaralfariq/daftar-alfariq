@@ -5962,6 +5962,8 @@ rep("        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب
 # تقرير الحضور جوه التطبيق: ورقة A4 عرضية واحدة بنفس تصميم التقرير المعتمد
 from patch_report import patch_report as _patch_report
 _patch_report(rep)
+from patch_follow import patch_follow as _patch_follow
+_patch_follow(rep)
 
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
 NEWDIR = os.path.join(ROOT, 'new')
