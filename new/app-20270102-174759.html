@@ -969,7 +969,7 @@ input, select, textarea{ min-height:44px !important; }
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex items-center justify-between gap-2">
+      <div id="weekNavCard" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex items-center justify-between gap-2">
         <button type="button" data-week-nav="-1" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-extrabold text-sm">‹</button>
         <div class="text-center min-w-0">
           <div id="scheduleWeekLabel" class="font-extrabold text-slate-900 text-xs sm:text-sm truncate">—</div>
@@ -1954,7 +1954,7 @@ input, select, textarea{ min-height:44px !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20270102-155740';
+    const BUILD_ID = '20270102-174759';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -3700,6 +3700,11 @@ input, select, textarea{ min-height:44px !important; }
       } catch (e) { return ''; }
     }
 
+    function followHM(ts) {
+      if (!ts) return '';
+      try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    }
+
     function renderFollow() {
       const box = document.getElementById('followList');
       if (!box) return;
@@ -3741,9 +3746,9 @@ input, select, textarea{ min-height:44px !important; }
           const attLbl = r.att === 'present' ? 'حاضر' : (r.att === 'off' ? 'راحة' : (r.att === 'leave' ? 'إجازة' : (r.att || '')));
           const attSrc = r.att_src === 'geo' ? 'بالموقع' : (r.att_src === 'geo-late' ? 'بالموقع (متأخر)' : 'بالإيد');
           const attLine = r.att
-            ? ('الحضور النهارده: ' + attLbl + ' · ' + attSrc + (r.att_at ? ' ' + followClock(r.att_at) : ''))
+            ? ('الحضور النهارده: ' + attLbl + ' · ' + attSrc + (r.att_at ? ' · ' + followHM(r.att_at) : ''))
             : 'مفيش علامة حضور النهارده';
-          const geoLine = r.in_at ? ('فتح من الفندق ' + followClock(r.in_at)) : 'مفيش فتح من الموقع النهارده';
+          const geoLine = r.in_at ? ('فتح من الفندق ' + followHM(r.in_at)) : 'مفيش فتح من الموقع النهارده';
           return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">'
             + '<div class="min-w-0">'
             + '<div class="font-extrabold text-[12px] text-slate-900 truncate">' + rpEsc(r.name || r.id) + '</div>'
@@ -3977,6 +3982,40 @@ input, select, textarea{ min-height:44px !important; }
         </div>`;
     }
 
+    // ====== «فتح من الفندق» في تاب الحضور ======
+    // نفس مصدر المتابعة بالظبط: presence جوه النطاق النهارده. مفيش تخمين.
+    let geoOpenMap = null;      // { empId: in_at } لنهارده
+    let geoOpenAt = 0;
+    let geoOpenBusy = false;
+
+    function geoOpenToday() { return (typeof cairoToday === 'function') ? cairoToday() : isoDate(); }
+
+    // then(loaded) — loaded=true بس لما البيانات تيجي من السيرفر فعلاً.
+    // (النداء بـtrue كل مرة كان بيعمل لوب: الرسم بينادي التحميل، والتحميل بينادي الرسم)
+    function loadGeoOpen(then) {
+      const fresh = geoOpenMap && (Date.now() - geoOpenAt < 60000);
+      if (fresh) { if (then) then(false); return; }
+      if (geoOpenBusy || sessionRole !== 'manager' || !sessionCode) return;
+      geoOpenBusy = true;
+      apiRpc('app_sched_reach', { p_team: TEAM_ID, p_code: sessionCode, p_week: weekStartForRender() }).then(function (res) {
+        const map = {};
+        if (res && res.ok && res.rows) res.rows.forEach(function (r) { if (r.in_at) map[r.id] = r.in_at; });
+        geoOpenMap = map; geoOpenAt = Date.now(); geoOpenBusy = false;
+        if (then) then(true);
+      }).catch(function () { geoOpenBusy = false; geoOpenMap = {}; geoOpenAt = Date.now(); });
+    }
+
+    function geoOpenLine(empId) {
+      if (sessionRole !== 'manager') return '';
+      if (attDate !== geoOpenToday()) return '';
+      if (!geoOpenMap) { loadGeoOpen(function (loaded) { if (loaded) { try { renderAttendanceTable(); } catch (e) {} } }); return ''; }
+      const ts = geoOpenMap[empId];
+      if (!ts) return '<span class="block text-[9px] font-bold text-slate-400 mt-0.5 whitespace-nowrap">مفيش فتح</span>';
+      let hm = '';
+      try { hm = new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { hm = ''; }
+      return '<span class="block text-[9px] font-bold text-emerald-700 mt-0.5 whitespace-nowrap">من الفندق ' + hm + '</span>';
+    }
+
     function renderAttendanceTable() {
       const isMgrNow = state.role === 'manager';
       const tableCard = document.getElementById('attTableCard');
@@ -4007,6 +4046,7 @@ input, select, textarea{ min-height:44px !important; }
         return;
       }
 
+      loadGeoOpen(function (loaded) { if (loaded) { try { renderAttendanceTable(); } catch (e) {} } });
       tbody.innerHTML = rows.map(emp => {
         const idx = state.employees.findIndex(e => e.id === emp.id);
         const vStat = statusOn(emp, attDate);
@@ -4043,6 +4083,7 @@ input, select, textarea{ min-height:44px !important; }
                 ${meta.label}
               </span>
               ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'text-amber-700' : 'text-slate-400')} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'من الموقع — اتسجل متأخر' : 'بالإيد')}</span>` : ''}
+              ${geoOpenLine(emp.id)}
             </td>
             <td class="px-4 py-3 font-bold text-slate-600">${attClockOf(emp, attDate)}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
@@ -4067,12 +4108,31 @@ input, select, textarea{ min-height:44px !important; }
 
     function currentWeekStart() { return sundayOf(isoDate()); }
 
+    // أحدث أسبوع فيه شيفتات فعلاً — ده اللي الموظف بيشوفه، وبيتغيّر لوحده أول ما جدول جديد ينزل
+    function newestWeekStart() {
+      let best = '';
+      const list = (state.teamSchedule && state.teamSchedule.length) ? state.teamSchedule : (state.employees || []);
+      list.forEach(function (e) {
+        const w = (e && e.weeks) ? e.weeks : {};
+        Object.keys(w).forEach(function (k) {
+          const arr = w[k] || [];
+          const has = arr.some(function (c) { return String(c == null ? '' : c).trim() !== ''; });
+          if (has && String(k) > best) best = String(k);
+        });
+      });
+      return best || currentWeekStart();
+    }
+
+    function isManagerView() { return sessionRole === 'manager'; }
+
     function weekStartForRender() {
+      if (sessionRole && sessionRole !== 'manager') return newestWeekStart();
       if (!rosterWeekStart) rosterWeekStart = currentWeekStart();
       return rosterWeekStart;
     }
 
     function shiftWeek(delta) {
+      if (sessionRole && sessionRole !== 'manager') { renderSchedule(); return; }
       if (delta === 0) { rosterWeekStart = currentWeekStart(); }
       else {
         const d = new Date(weekStartForRender() + 'T00:00:00');
@@ -4158,6 +4218,8 @@ input, select, textarea{ min-height:44px !important; }
       const start = weekStartForRender();
       const dates = weekDates(start);
       const todayIso = isoDate();
+      const navCard = document.getElementById('weekNavCard');
+      if (navCard) navCard.classList.toggle('hidden', !isManagerView());
       const label = document.getElementById('scheduleWeekLabel');
       if (label) {
         const a = new Date(start + 'T00:00:00');
