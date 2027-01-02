@@ -466,11 +466,11 @@ rep("""      morning: { label: 'صباحي 9-5', cls: 'bg-indigo-50 text-indigo-
       evening: { label: 'مسائي 1-9', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
       remote:  { label: 'أونلاين',   cls: 'bg-sky-50 text-sky-700 border-sky-200' },
       off:     { label: 'إجازة',     cls: 'bg-amber-50 text-amber-700 border-amber-200' },""",
-"""      morning: { label: 'صباحي M',      cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-      minibar: { label: 'ميني بار M-B', cls: 'bg-teal-50 text-teal-700 border-teal-200' },
-      evening: { label: 'أفترنون A',    cls: 'bg-purple-50 text-purple-700 border-purple-200' },
+"""      morning: { label: 'صباحي M',      cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      minibar: { label: 'ميني بار M-B', cls: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+      evening: { label: 'أفترنون A',    cls: 'bg-sky-50 text-sky-700 border-sky-200' },
       night:   { label: 'نايت N',       cls: 'bg-slate-800 text-white border-slate-700' },
-      off:     { label: 'إجازة',        cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+      off:     { label: 'إجازة',        cls: 'bg-slate-100 text-slate-600 border-slate-200' },
       none:    { label: '—',            cls: 'bg-slate-50 text-slate-300 border-slate-100' },""",
  'shift types')
 
@@ -1062,10 +1062,10 @@ rep("""              const d = daysInYear(leave);""",
 # ================= الحضور والانصراف هو مصدر الحقيقة لحالة اليوم =================
 # الجدول الأسبوعي خطة بس: مابيغيّرش حالة اليوم ومابيخصمش من الرصيد.
 
-rep("""      off:     { label: 'إجازة',        cls: 'bg-amber-50 text-amber-700 border-amber-200' },""",
-"""      off:     { label: 'راحة OFF',     cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+rep("""      off:     { label: 'إجازة',        cls: 'bg-slate-100 text-slate-600 border-slate-200' },""",
+"""      off:     { label: 'راحة OFF',     cls: 'bg-slate-100 text-slate-600 border-slate-200' },
       vacation:{ label: 'إجازة V',      cls: 'bg-rose-50 text-rose-700 border-rose-200' },
-      butler:  { label: 'باتلر B',      cls: 'bg-sky-50 text-sky-700 border-sky-200' },""",
+      butler:  { label: 'باتلر B',      cls: 'bg-indigo-100 text-indigo-800 border-indigo-200' },""",
  'shift vacation type')
 
 rep("""          <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">إجازة</span>""",
@@ -1714,13 +1714,13 @@ rep("""    function renderSchedule() {""",
     function rosterCodeCls(code) {
       if (!code) return 'bg-slate-50 text-slate-300 border-slate-100';
       const c = String(code).toUpperCase();
-      if (c === 'OFF') return 'bg-rose-50 text-rose-700 border-rose-200';
-      if (c === 'V') return 'bg-rose-600 text-white border-rose-700';
+      if (c === 'OFF') return 'bg-slate-100 text-slate-600 border-slate-200';
+      if (c === 'V') return 'bg-rose-50 text-rose-700 border-rose-200';
       if (c === 'THE' || c === 'END') return 'bg-stone-100 text-stone-600 border-stone-200';
       if (c.indexOf('M') === 0) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      if (c.indexOf('A') === 0) return 'bg-amber-50 text-amber-700 border-amber-200';
-      if (c.indexOf('N') === 0) return 'bg-violet-50 text-violet-700 border-violet-200';
-      if (c.indexOf('B') === 0) return 'bg-sky-50 text-sky-700 border-sky-200';
+      if (c.indexOf('A') === 0) return 'bg-sky-50 text-sky-700 border-sky-200';
+      if (c.indexOf('N') === 0) return 'bg-slate-800 text-white border-slate-700';
+      if (c.indexOf('B') === 0) return 'bg-indigo-100 text-indigo-800 border-indigo-200';
       return 'bg-slate-50 text-slate-600 border-slate-200';
     }
 
@@ -1873,8 +1873,8 @@ rep("""          <span class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 
           <span class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">إجازة سنوية V</span>""",
 """          <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">M صباحي</span>
           <span class="px-2 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200">M-B ميني بار</span>
-          <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">A أفترنون</span>
-          <span class="px-2 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200">N نايت</span>
+          <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">A أفترنون</span>
+          <span class="px-2 py-1 rounded-lg bg-slate-800 text-white border border-slate-700">N نايت</span>
           <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">B-A باتلر</span>
           <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">OFF راحة</span>
           <span class="px-2 py-1 rounded-lg bg-rose-600 text-white border border-rose-700">V إجازة</span>""", 'roster legend')
@@ -5042,7 +5042,114 @@ out = out.replace('</head>', DESIGN_PASS + '</head>', 1)
 rep('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">',
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">' + chr(10) +
     '  <link rel="preconnect" href="https://fwsyhjtuippyvfoyvxen.supabase.co" crossorigin="">' + chr(10) +
-    '  <meta name="theme-color" content="#16324F">', 'head: theme-color + supabase preconnect')
+    '  <meta name="theme-color" content="#2E90D1">', 'head: theme-color + supabase preconnect')
+
+# ================= 2 Jan 2027: ألوان صاحب العمل (أزرق فاتح أساسي + أسود + أحمر + أخضر) =================
+COLOUR_PASS = """<style id="palette-lightblue">
+/* ===== أزرق فاتح أساسي، نص أسود، أحمر للتأكيد، أخضر بيفصل الأقسام ===== */
+:root{
+  --lb:#2E90D1; --lb-d:#1F76B0; --lb-t:#E8F3FB; --lb-t2:#D3E9F8;
+  --ink:#0B0B0B; --red:#C62828; --red-t:#FBEDEC;
+  --grn:#2E8B57; --grn-d:#1E6B44; --grn-t:#E8F3EC;
+  --ds-navy:#2E90D1; --ds-navy2:#1F76B0;
+}
+
+/* 1) النص أسود */
+body{ color:var(--ink) !important; }
+.text-slate-900{ color:#0B0B0B !important; }
+.text-slate-800{ color:#141414 !important; }
+.text-slate-700{ color:#1F1F1F !important; }
+.text-slate-600{ color:#2E2E2E !important; }
+.text-slate-500{ color:#4A4A4A !important; }
+.text-slate-400{ color:#6B6B6B !important; }
+.text-slate-300{ color:#9A9A9A !important; }
+
+/* 2) الأزرق الفاتح: اللون الأساسي بدل الكحلي */
+.bg-indigo-600{ background-color:var(--lb) !important; }
+.hover\\:bg-indigo-700:hover{ background-color:var(--lb-d) !important; }
+.bg-indigo-50{ background-color:var(--lb-t) !important; }
+.bg-indigo-100{ background-color:var(--lb-t2) !important; }
+.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900{ color:var(--lb-d) !important; }
+.border-indigo-100{ border-color:var(--lb-t2) !important; }
+.border-indigo-200{ border-color:#BFDCF1 !important; }
+.focus\\:border-indigo-500:focus{ border-color:var(--lb) !important; }
+.focus\\:ring-indigo-500\\/30:focus{ --tw-ring-color:rgba(46,144,209,.30) !important; }
+.tab-btn.active{ background-color:var(--lb) !important; }
+.tab-btn.active, .tab-btn.active *{ color:#FFFFFF !important; }
+
+/* 4) الأخضر: بيفصل الأقسام (مش صبغة على كل حاجة) */
+header.sticky{ border-bottom:2px solid var(--grn) !important; }
+.tab-btn.active{ box-shadow:0 2px 8px rgba(46,144,209,.28), inset 0 -3px 0 var(--grn) !important; }
+.tab-panel{ border-top:3px solid var(--grn) !important; padding-top:12px; }
+.tab-panel h2{ color:var(--grn-d) !important; }
+
+/* حاضر = أخضر */
+.bg-emerald-500, .bg-emerald-600{ background-color:var(--grn) !important; }
+.hover\\:bg-emerald-700:hover{ background-color:var(--grn-d) !important; }
+.hover\\:bg-emerald-100:hover{ background-color:#D9EBDD !important; }
+.bg-emerald-50{ background-color:var(--grn-t) !important; }
+.bg-emerald-100{ background-color:#D9EBDD !important; }
+.text-emerald-400, .text-emerald-600, .text-emerald-700, .text-emerald-800{ color:var(--grn-d) !important; }
+.border-emerald-100{ border-color:#D5EADB !important; }
+.border-emerald-200{ border-color:#BFDEC8 !important; }
+
+/* أحمر للتأكيد: غايب / متأخر / عدّاد الطلبات / تاريخ النهارده */
+.bg-rose-500{ background-color:var(--red) !important; }
+.bg-rose-50, .bg-rose-100{ background-color:var(--red-t) !important; }
+.text-rose-500, .text-rose-600, .text-rose-700{ color:var(--red) !important; }
+.hover\\:text-rose-700:hover{ color:#8E1F1F !important; }
+.border-rose-100, .border-rose-200{ border-color:#F0CFCC !important; }
+.bg-amber-500{ background-color:var(--red) !important; }
+.bg-amber-50{ background-color:var(--red-t) !important; }
+.bg-amber-100{ background-color:#F9E0DD !important; }
+.text-amber-600, .text-amber-700, .text-amber-800{ color:#A62020 !important; }
+.border-amber-100, .border-amber-200, .border-amber-300{ border-color:#F0CFCC !important; }
+#pendingLeaveBadge{ background-color:var(--red) !important; }
+#todayDateLabel{ color:var(--red) !important; }
+
+/* إجازة = أزرق فاتح */
+.bg-sky-500{ background-color:var(--lb) !important; }
+.bg-sky-50{ background-color:var(--lb-t) !important; }
+.bg-sky-100{ background-color:var(--lb-t2) !important; }
+.text-sky-600, .text-sky-700{ color:var(--lb-d) !important; }
+.border-sky-200{ border-color:#BFDCF1 !important; }
+.bg-teal-50{ background-color:var(--lb-t2) !important; }
+.text-teal-700{ color:var(--lb-d) !important; }
+.border-teal-200{ border-color:#BFDCF1 !important; }
+.bg-violet-50, .bg-purple-50, .bg-purple-100{ background-color:var(--lb-t) !important; }
+.text-violet-700, .text-violet-900{ color:var(--lb-d) !important; }
+.text-purple-700{ color:var(--lb-d) !important; }
+.border-violet-200, .border-purple-200{ border-color:#BFDCF1 !important; }
+
+/* باقي درجات الأزرق القديم (روابط وحواف وشفافيات) */
+.bg-indigo-500, .bg-indigo-700{ background-color:var(--lb) !important; }
+.bg-indigo-50\\/40{ background-color:rgba(46,144,209,.14) !important; }
+.bg-indigo-50\\/60{ background-color:rgba(46,144,209,.20) !important; }
+.border-indigo-500, .border-indigo-700{ border-color:var(--lb) !important; }
+.bg-emerald-50\\/70{ background-color:rgba(46,139,87,.14) !important; }
+.border-emerald-300{ border-color:#A9D3B8 !important; }
+.text-emerald-900{ color:#14512F !important; }
+.bg-rose-600{ background-color:var(--red) !important; }
+.bg-rose-50\\/70{ background-color:rgba(198,40,40,.10) !important; }
+.text-amber-900{ color:#7E1A1A !important; }
+
+/* 3) خطوة أصغر في حجم الخط — من غير ما تصغّر أهداف اللمس */
+.text-xs{ font-size:.71rem !important; line-height:1.12rem !important; }
+.text-sm{ font-size:.82rem !important; line-height:1.22rem !important; }
+.sm\\:text-sm{ font-size:.82rem !important; }
+.text-base{ font-size:.94rem !important; }
+.sm\\:text-base{ font-size:.94rem !important; }
+.sm\\:text-lg{ font-size:1.02rem !important; }
+.text-2xl{ font-size:1.42rem !important; line-height:1.82rem !important; }
+.sm\\:text-3xl{ font-size:1.72rem !important; line-height:2rem !important; }
+[class*="text-[10px]"]{ font-size:9.5px !important; }
+[class*="text-[11px]"]{ font-size:10.5px !important; }
+td, th{ font-size:.8rem !important; }
+.tab-btn{ min-height:38px !important; }
+[data-set-status]{ min-height:32px !important; }
+input, select, textarea{ min-height:44px !important; }
+</style>"""
+out = out.replace('</head>', COLOUR_PASS + '</head>', 1)
 
 
 
@@ -5614,11 +5721,11 @@ LABEL_SWAPS = [
     ('<option value="leave">إجازة</option>', '<option value="leave">Vacation</option>', 'select: Vacation'),
     ('<option value="off">راحة</option>', '<option value="off">Dayoff</option>', 'select: Dayoff'),
     ('<span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">OFF راحة</span>',
-     '<span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">OFF Dayoff</span>', 'legend: Dayoff'),
+     '<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">OFF Dayoff</span>', 'legend: Dayoff'),
     ('<span class="px-2 py-1 rounded-lg bg-rose-600 text-white border border-rose-700">V إجازة</span>',
-     '<span class="px-2 py-1 rounded-lg bg-indigo-600 text-white border border-indigo-700">V Vacation</span>', 'legend: Vacation'),
-    ("off:     { label: 'راحة OFF',     cls: 'bg-amber-50 text-amber-700 border-amber-200' },",
-     "off:     { label: 'Dayoff OFF',    cls: 'bg-amber-50 text-amber-700 border-amber-200' },", 'family label: Dayoff'),
+     '<span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">V Vacation</span>', 'legend: Vacation'),
+    ("off:     { label: 'راحة OFF',     cls: 'bg-slate-100 text-slate-600 border-slate-200' },",
+     "off:     { label: 'Dayoff OFF',    cls: 'bg-slate-100 text-slate-600 border-slate-200' },", 'family label: Dayoff'),
 ]
 for old, new, label in LABEL_SWAPS:
     if out.count(old) != 1:

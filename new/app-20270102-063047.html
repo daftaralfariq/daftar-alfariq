@@ -12,6 +12,8 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link rel="preconnect" href="https://fwsyhjtuippyvfoyvxen.supabase.co" crossorigin="">
+  <meta name="theme-color" content="#2E90D1">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -118,6 +120,151 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 .bg-violet-50 { background-color:#F1F4F8 !important; }
 .text-violet-900 { color:#1F3A56 !important; }
 .border-violet-200 { border-color:#DCE4EC !important; }
+</style><style id="design-pass">
+/* ===== توكنز: مصدر واحد للألوان والمسافات والحواف ===== */
+:root{
+  --ds-ink:#1F2933; --ds-ink2:#4E5B68; --ds-ink3:#8B96A1;
+  --ds-line:#E1E7ED; --ds-line2:#EDF1F5;
+  --ds-navy:#16324F; --ds-navy2:#0F2438; --ds-gold:#B08D3F;
+  --ds-r:14px; --ds-r-sm:10px;
+  --ds-shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 20px -12px rgba(16,24,40,.18);
+  --ds-shadow-2:0 2px 4px rgba(16,24,40,.06), 0 18px 40px -20px rgba(16,24,40,.28);
+}
+/* 4) typography: مقياس واحد، وأرقام بعرض ثابت عشان الأوقات تتراص */
+body{ line-height:1.62; }
+[class*="text-[10px]"]{ font-size:11px !important; line-height:1.45 !important; }
+[class*="text-[11px]"]{ font-size:12px !important; line-height:1.5 !important; }
+.text-2xl{ font-size:1.55rem !important; line-height:1.25 !important; }
+.text-sm{ font-size:.9rem !important; }
+td, th, .font-extrabold, .font-bold{ font-variant-numeric:tabular-nums; }
+/* 6+7) design system: حافة واحدة، ظل واحد، حدود واحدة */
+.rounded-2xl{ border-radius:var(--ds-r) !important; }
+.rounded-xl{ border-radius:12px !important; }
+.rounded-lg{ border-radius:var(--ds-r-sm) !important; }
+.shadow-sm{ box-shadow:var(--ds-shadow) !important; }
+.shadow-xl{ box-shadow:var(--ds-shadow-2) !important; }
+.border-slate-200{ border-color:var(--ds-line) !important; }
+/* 3) بدون glassmorphism: الهيدر صلب */
+.backdrop-blur, [class*="backdrop-blur"]{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+header.sticky{ background:#FFFFFF !important; box-shadow:0 1px 0 var(--ds-line); }
+/* 9) أيقونات التابات بحجم وسمك واحد */
+.tab-btn svg{ width:18px; height:18px; stroke-width:1.9; }
+/* 13+14) مساحات لمس أكبر + حلقة تركيز واضحة */
+.tab-btn{ min-height:38px; }
+[data-set-status]{ min-height:32px; padding-left:10px !important; padding-right:10px !important; }
+input, select, textarea{ min-height:44px; }
+:focus-visible{ outline:2px solid var(--ds-navy); outline-offset:2px; border-radius:6px; }
+/* 11+12) تفاعل خفيف بدل الأنيميشن */
+button{ transition:transform .12s ease, background-color .12s ease, border-color .12s ease, color .12s ease; }
+button:active{ transform:scale(.985); }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+/* 8) الجدول يتنفس */
+tbody tr{ height:54px; }
+/* 5) هرمية بصرية: الكارت الرئيسي أهدى من التفاصيل */
+#attTableCard{ box-shadow:var(--ds-shadow); }
+</style><style id="palette-lightblue">
+/* ===== أزرق فاتح أساسي، نص أسود، أحمر للتأكيد، أخضر بيفصل الأقسام ===== */
+:root{
+  --lb:#2E90D1; --lb-d:#1F76B0; --lb-t:#E8F3FB; --lb-t2:#D3E9F8;
+  --ink:#0B0B0B; --red:#C62828; --red-t:#FBEDEC;
+  --grn:#2E8B57; --grn-d:#1E6B44; --grn-t:#E8F3EC;
+  --ds-navy:#2E90D1; --ds-navy2:#1F76B0;
+}
+
+/* 1) النص أسود */
+body{ color:var(--ink) !important; }
+.text-slate-900{ color:#0B0B0B !important; }
+.text-slate-800{ color:#141414 !important; }
+.text-slate-700{ color:#1F1F1F !important; }
+.text-slate-600{ color:#2E2E2E !important; }
+.text-slate-500{ color:#4A4A4A !important; }
+.text-slate-400{ color:#6B6B6B !important; }
+.text-slate-300{ color:#9A9A9A !important; }
+
+/* 2) الأزرق الفاتح: اللون الأساسي بدل الكحلي */
+.bg-indigo-600{ background-color:var(--lb) !important; }
+.hover\:bg-indigo-700:hover{ background-color:var(--lb-d) !important; }
+.bg-indigo-50{ background-color:var(--lb-t) !important; }
+.bg-indigo-100{ background-color:var(--lb-t2) !important; }
+.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900{ color:var(--lb-d) !important; }
+.border-indigo-100{ border-color:var(--lb-t2) !important; }
+.border-indigo-200{ border-color:#BFDCF1 !important; }
+.focus\:border-indigo-500:focus{ border-color:var(--lb) !important; }
+.focus\:ring-indigo-500\/30:focus{ --tw-ring-color:rgba(46,144,209,.30) !important; }
+.tab-btn.active{ background-color:var(--lb) !important; }
+.tab-btn.active, .tab-btn.active *{ color:#FFFFFF !important; }
+
+/* 4) الأخضر: بيفصل الأقسام (مش صبغة على كل حاجة) */
+header.sticky{ border-bottom:2px solid var(--grn) !important; }
+.tab-btn.active{ box-shadow:0 2px 8px rgba(46,144,209,.28), inset 0 -3px 0 var(--grn) !important; }
+.tab-panel{ border-top:3px solid var(--grn) !important; padding-top:12px; }
+.tab-panel h2{ color:var(--grn-d) !important; }
+
+/* حاضر = أخضر */
+.bg-emerald-500, .bg-emerald-600{ background-color:var(--grn) !important; }
+.hover\:bg-emerald-700:hover{ background-color:var(--grn-d) !important; }
+.hover\:bg-emerald-100:hover{ background-color:#D9EBDD !important; }
+.bg-emerald-50{ background-color:var(--grn-t) !important; }
+.bg-emerald-100{ background-color:#D9EBDD !important; }
+.text-emerald-400, .text-emerald-600, .text-emerald-700, .text-emerald-800{ color:var(--grn-d) !important; }
+.border-emerald-100{ border-color:#D5EADB !important; }
+.border-emerald-200{ border-color:#BFDEC8 !important; }
+
+/* أحمر للتأكيد: غايب / متأخر / عدّاد الطلبات / تاريخ النهارده */
+.bg-rose-500{ background-color:var(--red) !important; }
+.bg-rose-50, .bg-rose-100{ background-color:var(--red-t) !important; }
+.text-rose-500, .text-rose-600, .text-rose-700{ color:var(--red) !important; }
+.hover\:text-rose-700:hover{ color:#8E1F1F !important; }
+.border-rose-100, .border-rose-200{ border-color:#F0CFCC !important; }
+.bg-amber-500{ background-color:var(--red) !important; }
+.bg-amber-50{ background-color:var(--red-t) !important; }
+.bg-amber-100{ background-color:#F9E0DD !important; }
+.text-amber-600, .text-amber-700, .text-amber-800{ color:#A62020 !important; }
+.border-amber-100, .border-amber-200, .border-amber-300{ border-color:#F0CFCC !important; }
+#pendingLeaveBadge{ background-color:var(--red) !important; }
+#todayDateLabel{ color:var(--red) !important; }
+
+/* إجازة = أزرق فاتح */
+.bg-sky-500{ background-color:var(--lb) !important; }
+.bg-sky-50{ background-color:var(--lb-t) !important; }
+.bg-sky-100{ background-color:var(--lb-t2) !important; }
+.text-sky-600, .text-sky-700{ color:var(--lb-d) !important; }
+.border-sky-200{ border-color:#BFDCF1 !important; }
+.bg-teal-50{ background-color:var(--lb-t2) !important; }
+.text-teal-700{ color:var(--lb-d) !important; }
+.border-teal-200{ border-color:#BFDCF1 !important; }
+.bg-violet-50, .bg-purple-50, .bg-purple-100{ background-color:var(--lb-t) !important; }
+.text-violet-700, .text-violet-900{ color:var(--lb-d) !important; }
+.text-purple-700{ color:var(--lb-d) !important; }
+.border-violet-200, .border-purple-200{ border-color:#BFDCF1 !important; }
+
+/* باقي درجات الأزرق القديم (روابط وحواف وشفافيات) */
+.bg-indigo-500, .bg-indigo-700{ background-color:var(--lb) !important; }
+.bg-indigo-50\/40{ background-color:rgba(46,144,209,.14) !important; }
+.bg-indigo-50\/60{ background-color:rgba(46,144,209,.20) !important; }
+.border-indigo-500, .border-indigo-700{ border-color:var(--lb) !important; }
+.bg-emerald-50\/70{ background-color:rgba(46,139,87,.14) !important; }
+.border-emerald-300{ border-color:#A9D3B8 !important; }
+.text-emerald-900{ color:#14512F !important; }
+.bg-rose-600{ background-color:var(--red) !important; }
+.bg-rose-50\/70{ background-color:rgba(198,40,40,.10) !important; }
+.text-amber-900{ color:#7E1A1A !important; }
+
+/* 3) خطوة أصغر في حجم الخط — من غير ما تصغّر أهداف اللمس */
+.text-xs{ font-size:.71rem !important; line-height:1.12rem !important; }
+.text-sm{ font-size:.82rem !important; line-height:1.22rem !important; }
+.sm\:text-sm{ font-size:.82rem !important; }
+.text-base{ font-size:.94rem !important; }
+.sm\:text-base{ font-size:.94rem !important; }
+.sm\:text-lg{ font-size:1.02rem !important; }
+.text-2xl{ font-size:1.42rem !important; line-height:1.82rem !important; }
+.sm\:text-3xl{ font-size:1.72rem !important; line-height:2rem !important; }
+[class*="text-[10px]"]{ font-size:9.5px !important; }
+[class*="text-[11px]"]{ font-size:10.5px !important; }
+td, th{ font-size:.8rem !important; }
+.tab-btn{ min-height:38px !important; }
+[data-set-status]{ min-height:32px !important; }
+input, select, textarea{ min-height:44px !important; }
 </style></head>
 <body class="min-h-screen flex flex-col">
 
@@ -218,25 +365,29 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       </nav>
     </div>
   </header>
-  <!-- كارت التثبيت + الإشعارات (مرة واحدة لكل جهاز) -->
+  <!-- تنبيه الإشعارات للموظفين: يظهر كل مرة يفتحوا التطبيق في الشغل لحد ما يفعّلوها -->
   <div id="installCard" class="hidden max-w-7xl mx-auto px-3 sm:px-6 mt-3">
-    <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-3">
-      <div class="flex items-start justify-between gap-2">
-        <div class="text-sm font-extrabold text-slate-900">خلّي التطبيق على شاشة موبايلك</div>
-        <button id="installClose" type="button" class="text-slate-400 hover:text-slate-600 text-[11px] font-bold">إغلاق</button>
+    <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 shadow-sm p-3.5">
+      <div class="flex items-start gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[15px] font-extrabold text-amber-900 leading-tight">فعّل إشعارات الموبايل — من غيرها مش هيوصلك حاجة</div>
+          <div class="text-[12px] font-bold text-amber-800 mt-1 leading-relaxed">انت في الشغل. عشان يوصلك إشعار لما المدير يطلب منك حاجة أو زميل يطلب تبديل شيفت، فعّل الإشعارات مرة واحدة.</div>
+        </div>
       </div>
-      <div class="mt-2 text-[12px] text-slate-600 leading-relaxed space-y-1">
-        <div><span class="font-extrabold text-slate-800">1.</span> افتح اللينك في كروم.</div>
-        <div><span class="font-extrabold text-slate-800">2.</span> من زرار <span class="font-extrabold">⋮</span> فوق يمين اختار «إضافة إلى الشاشة الرئيسية».</div>
-        <div><span class="font-extrabold text-slate-800">3.</span> افتح التطبيق من الأيقونة اللي على الشاشة.</div>
-        <div><span class="font-extrabold text-slate-800">4.</span> اضغط «السماح» لما يطلب منك الإشعارات.</div>
-        <div class="text-slate-500">آيفون (سفاري): نفس الخطوات من زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</div>
+      <div class="mt-2.5 text-[12px] text-amber-900 leading-relaxed space-y-1 bg-white/80 rounded-xl p-2.5">
+        <div><span class="font-extrabold">1.</span> من زرار <span class="font-extrabold">⋮</span> فوق يمين في كروم اختار «إضافة إلى الشاشة الرئيسية».</div>
+        <div><span class="font-extrabold">2.</span> افتح التطبيق من الأيقونة اللي على شاشة الموبايل.</div>
+        <div><span class="font-extrabold">3.</span> اضغط «السماح» لما يطلب منك الإشعارات.</div>
+        <div class="text-amber-700">آيفون (سفاري): من زرار المشاركة ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتح من الأيقونة.</div>
       </div>
-      <div class="mt-2 flex flex-wrap gap-2">
-        <button id="installAllowBtn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold">السماح بالإشعارات</button>
-        <button id="installLaterBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-[11px] font-bold">مش دلوقتي</button>
+      <div class="mt-2.5 flex flex-wrap items-center gap-2">
+        <button id="installAllowBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[13px] font-extrabold shadow-sm">السماح بالإشعارات</button>
+        <span class="text-[11px] font-bold text-amber-700">التنبيه ده بيفضل ظاهر لحد ما تفعّلها.</span>
       </div>
-      <div id="installNote" class="mt-1.5 text-[11px] text-slate-500 hidden leading-relaxed"></div>
+      <div id="installNote" class="mt-1.5 text-[11px] font-bold text-amber-800 hidden leading-relaxed"></div>
     </div>
   </div>
 
@@ -1701,7 +1852,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20261231-160031';
+    const BUILD_ID = '20270102-063047';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2026,25 +2177,39 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToU8(VAPID_PUBLIC) }); }
         catch (e) { return false; }
       }
-      return await savePushSub(sub);
+      const okSub = await savePushSub(sub);
+      pushSubOk = okSub;
+      return okSub;
     }
     function installSay(msg) {
       const n = document.getElementById('installNote');
       if (n) { n.textContent = msg; n.classList.remove('hidden'); }
     }
+    let pushSubOk = false;      // الاشتراك متسجل على السيرفر؟
+    let notifyInside = null;    // true = جوه نطاق الفندق، false = برّه، null = لسه مش عارفين
+
+    function notifyGate(v) { notifyInside = v; installCardShow(); }
+
+    function notifyCardNeeded() {
+      if (sessionRole === 'manager') return false;      // المدير مش بنزنقه
+      if (!pushEmpId()) return false;                    // لسه مختارش اسمه
+      const allowed = ('Notification' in window) && Notification.permission === 'granted';
+      if (allowed && pushSubOk) return false;            // اتفتحت واتسجلت خلاص
+      if (notifyInside === false) return false;          // برّه الشغل
+      return true;
+    }
     function installCardShow() {
       const card = document.getElementById('installCard');
       if (!card) return;
-      const empLike = (sessionRole !== 'manager');
-      const seen = localStorage.getItem(INSTALL_KEY) === '1';
-      const allowed = ('Notification' in window) && Notification.permission === 'granted';
-      if (!empLike || seen || allowed) { card.classList.add('hidden'); return; }
+      if (!notifyCardNeeded()) { card.classList.add('hidden'); return; }
       card.classList.remove('hidden');
+      if (('Notification' in window) && Notification.permission === 'denied') {
+        installSay('الإشعارات مقفولة من إعدادات المتصفح على الموبايل ده. افتحها من إعدادات الموقع ← الإشعارات ← السماح، وبعدين افتح التطبيق تاني.');
+      }
     }
     function installCardHide(remember) {
       const card = document.getElementById('installCard');
       if (card) card.classList.add('hidden');
-      if (remember) localStorage.setItem(INSTALL_KEY, '1');
     }
     async function askPushPermission() {
       if (!pushSupported()) {
@@ -2060,13 +2225,16 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         return false;
       }
       const ok = await syncPushSub();
-      installSay(ok ? 'تم. إشعارات المدير هتوصلك على الموبايل.' : 'الإشعارات اتفتحت على الموبايل بس مش متسجلة على السيرفر — جرّب تاني.');
-      if (ok) installCardHide(true);
+      pushSubOk = ok;
+      installSay(ok ? 'تم. الإشعارات اتفعّلت على الموبايل ده وهتوصلك.' : 'الإشعارات اتفتحت على الموبايل بس مش متسجلة على السيرفر — جرّب تاني.');
+      installCardShow();
       return ok;
     }
     function initInstallCard() {
-      registerSW();
-      syncPushSub();
+      registerSW()
+        .then(function () { return syncPushSub(); })
+        .then(function (ok) { pushSubOk = !!ok; installCardShow(); })
+        .catch(function () { installCardShow(); });
       installCardShow();
     }
 
@@ -2519,21 +2687,24 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     function geoMaybe() {
       if (state.role === 'manager') return;
       const empId = geoWhoId();
-      if (!empId) { geoSetLine('اختار اسمك فوق عشان الحضور يتسجل لوحده من مكان الشغل.'); return; }
+      if (!empId) { geoSetLine('اختار اسمك فوق عشان الحضور يتسجل لوحده من مكان الشغل.'); notifyGate(null); return; }
       const emp = getEmp(empId);
       if (!emp) return;
       if (geoLoad(GEO_PERM_KEY) === 'denied') {
         geoSetLine('من غير إذن الموقع مش هنقدر نسجل الحضور لوحده. سجّله مع المدير من شاشة الحضور.');
+        notifyGate(null);
         return;
       }
       if (!navigator.geolocation) {
         geoSetLine('الموبايل ده مش بيدعم تحديد المكان — سجّل الحضور مع المدير.');
+        notifyGate(null);
         return;
       }
       geoSetLine('بنتأكد من مكانك…');
       navigator.geolocation.getCurrentPosition(async function (pos) {
         geoStore(GEO_PERM_KEY, 'granted');
         const d = geoMeters(pos.coords.latitude, pos.coords.longitude, GEO_LAT, GEO_LNG);
+        notifyGate(d <= GEO_RADIUS);
         const t = isoDate();
         const cur = (emp.att || {})[t] || 'none';
         if (d > GEO_RADIUS) {
@@ -2573,6 +2744,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
           geoSetLine('مفيش نت — حفظنا حضورك على الموبايل وهيتسجل لوحده لما النت يرجع.');
         }
       }, function (err) {
+        notifyGate(null);
         if (err && err.code === 1) geoStore(GEO_PERM_KEY, 'denied');
         geoSetLine('من غير إذن الموقع مش هنقدر نسجل الحضور لوحده. سجّله مع المدير من شاشة الحضور.');
       }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
@@ -2619,6 +2791,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
     // ====== رصيد الإجازات ======
     const LEAVE_ANNUAL = 'سنوية';
+    const LEAVE_DAYOFF = 'راحة';
     const DEFAULT_ENTITLEMENT = 21;
     let currentBalanceEmp = null;
     let currentEditEmp = null;
@@ -2776,7 +2949,10 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
     // اسم نوع الإجازة على الشاشة: السنوية بقت Vacation
     function leaveTypeLabel(t) {
-      return String(t || '') === 'سنوية' ? 'Vacation' : String(t || '');
+      const s = String(t || '');
+      if (s === 'سنوية') return 'Vacation';
+      if (s === 'راحة') return 'راحة (بدون خصم)';
+      return s;
     }
 
     function balanceDetailText(emp) {
@@ -2817,7 +2993,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         if (leave.status === 'approved') {
           txt = 'بعد الخصم: يفضل له ' + b.remaining + ' من ' + b.base + ' (' + d + ' يوم من الرصيد)';
         } else if (leave.status === 'pending') {
-          txt = 'لو اتوافق: يفضل له ' + (b.remaining - d) + ' من ' + b.base + ' (' + d + ' يوم من الرصيد)';
+          txt = 'لو Vacation: يفضل له ' + (b.remaining - d) + ' من ' + b.base + ' · لو راحة: الرصيد زي ما هو ' + b.remaining;
         } else {
           txt = 'مرفوض — الرصيد زي ما هو: ' + b.remaining + ' من ' + b.base;
         }
@@ -3636,9 +3812,13 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
 
       const actions = (isManager && leave.status === 'pending')
         ? `
-          <div class="flex items-center gap-2 pt-3 border-t border-slate-100 mt-3">
-            <button type="button" data-leave-action="approved" data-leave-id="${leave.id}" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">موافقة</button>
-            <button type="button" data-leave-action="rejected" data-leave-id="${leave.id}" class="flex-1 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">رفض</button>
+          <div class="pt-3 border-t border-slate-100 mt-3 space-y-2">
+            <div class="text-[11px] font-bold text-slate-500">وافق عليه إيه؟ اختار النوع بنفسك</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-leave-action="approved" data-leave-kind="annual" data-leave-id="${leave.id}" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold leading-tight transition">موافقة · Vacation<span class="block text-[9px] font-bold opacity-80">يخصم من الـ 21</span></button>
+              <button type="button" data-leave-action="approved" data-leave-kind="dayoff" data-leave-id="${leave.id}" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold leading-tight transition">موافقة · راحة<span class="block text-[9px] font-bold opacity-80">من غير خصم</span></button>
+            </div>
+            <button type="button" data-leave-action="rejected" data-leave-id="${leave.id}" class="w-full py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">رفض</button>
           </div>`
         : '';
 
@@ -3710,7 +3890,7 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     function pendingLeaveAlerts() {
       return (state.leaves || []).filter(function (l) { return l.status === 'pending'; }).map(function (l) {
         const emp = getEmp(l.empId);
-        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب إجازة من ' + (emp ? emp.name : 'موظف') + ' — من ' + l.from + ' لـ ' + l.to };
+        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب إجازة من ' + (emp ? emp.name : 'موظف') + ' — من ' + l.from + ' لـ ' + l.to + ' · ' + leaveTypeLabel(l.type) };
       });
     }
     function renderMgrAlerts() {
@@ -4127,8 +4307,8 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
         try { apiRpc('app_push_enqueue', { p_team: TEAM_ID, p_code: sessionCode, p_kind: 'note', p_title: 'رسالة جديدة من المدير', p_body: body.slice(0, 120) }); } catch (e) {}
       } catch (e) { showToast('مفيش نت — الملاحظة مااتبعتتش'); }
     });
-    document.getElementById('installClose').addEventListener('click', function () { installCardHide(true); });
-    document.getElementById('installLaterBtn').addEventListener('click', function () { installCardHide(true); });
+    (function () { var c = document.getElementById('installClose'); if (c) c.addEventListener('click', function () { installCardHide(true); }); })();
+    (function () { var l = document.getElementById('installLaterBtn'); if (l) l.addEventListener('click', function () { installCardHide(true); }); })();
     document.getElementById('installAllowBtn').addEventListener('click', function () { askPushPermission(); });
     document.getElementById('backupBtn').addEventListener('click', function () {
       openModal('backupModal');
@@ -4257,7 +4437,10 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
     document.getElementById('notifyBtn').addEventListener('click', function () {
       if (!window.Notification) { showToast('المتصفح ده مش بيدعم التنبيهات'); return; }
       Notification.requestPermission().then(function (p) {
-        showToast(p === 'granted' ? 'التنبيهات اتفعّلت على الموبايل' : 'التنبيهات متقفلة من إعدادات المتصفح');
+        if (p !== 'granted') { showToast('التنبيهات متقفلة من إعدادات المتصفح'); return; }
+        syncPushSub().then(function (ok) {
+          showToast(ok ? 'إشعارات المدير اتفعّلت على الموبايل ده' : 'الإشعارات اتفتحت بس مش متسجلة — جرّب تاني');
+        });
       }).catch(function () { showToast('التنبيهات مش متاحة'); });
     });
     function renderLeaves() {
@@ -4611,32 +4794,31 @@ body { background-color:#FFFFFF !important; color:#1F2933 !important; }
       if (leaveAction && state.role === 'manager') {
         const leave = state.leaves.find(l => l.id === leaveAction.dataset.leaveId);
         if (leave) {
-          if (leaveAction.dataset.leaveAction === 'approved' && leave.type === LEAVE_ANNUAL) {
-            const empBal = getEmp(leave.empId);
-            if (empBal) {
-              const b = balanceOf(empBal);
-              const d = daysInYear(leave, empBal);
-              if (b.started && b.known && d > b.remaining) {
-                const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + empBal.name + ' ' + b.remaining + ' يوم بس.\nتحب توافق برضه؟');
-                if (!go) return;
-              }
+          const act = leaveAction.dataset.leaveAction;
+          if (act === 'rejected') {
+            leave.status = 'rejected';
+            saveState();
+            renderAll();
+            showToast('تم رفض الطلب');
+            return;
+          }
+          // نوع الموافقة بيختاره المدير: Vacation (خصم من الـ 21) أو راحة (بدون خصم)
+          const kind = leaveAction.dataset.leaveKind === 'dayoff' ? LEAVE_DAYOFF : LEAVE_ANNUAL;
+          const emp = getEmp(leave.empId);
+          if (kind === LEAVE_ANNUAL && emp) {
+            const b = balanceOf(emp);
+            const d = daysInYear(leave, emp);
+            if (b.started && b.known && d > b.remaining) {
+              const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + emp.name + ' ' + b.remaining + ' يوم بس.\nتحب توافق برضه؟');
+              if (!go) return;
             }
           }
-          leave.status = leaveAction.dataset.leaveAction;
-          if (leave.status === 'approved') {
-            const emp = getEmp(leave.empId);
-            if (emp) {
-              const todayISO = isoDate();
-              if (leave.from <= todayISO && leave.to >= todayISO) {
-                setAtt(emp, 'leave');
-                setAttClock(emp, todayISO, null);
-                emp.checkIn = '—';
-              }
-            }
-          }
+          leave.status = 'approved';
+          leave.type = kind;
+          // الحضور مش بيتلمس هنا: المدير بيسجله كل يوم بنفسه، والطلب مش بيسجل غياب ولا إجازة لوحده
           saveState();
           renderAll();
-          showToast(leave.status === 'approved' ? 'تمت الموافقة على طلب الإجازة' : 'تم رفض طلب الإجازة');
+          showToast(kind === LEAVE_ANNUAL ? 'اتوافق — Vacation، هيتخصم من الـ 21' : 'اتوافق — راحة، من غير خصم');
         }
         return;
       }

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link rel="preconnect" href="https://fwsyhjtuippyvfoyvxen.supabase.co" crossorigin="">
-  <meta name="theme-color" content="#16324F">
+  <meta name="theme-color" content="#2E90D1">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -162,6 +162,106 @@ button:active{ transform:scale(.985); }
 tbody tr{ height:54px; }
 /* 5) هرمية بصرية: الكارت الرئيسي أهدى من التفاصيل */
 #attTableCard{ box-shadow:var(--ds-shadow); }
+</style><style id="palette-lightblue">
+/* ===== أزرق فاتح أساسي، نص أسود، أحمر للتأكيد، أخضر بيفصل الأقسام ===== */
+:root{
+  --lb:#2E90D1; --lb-d:#1F76B0; --lb-t:#E8F3FB; --lb-t2:#D3E9F8;
+  --ink:#0B0B0B; --red:#C62828; --red-t:#FBEDEC;
+  --grn:#2E8B57; --grn-d:#1E6B44; --grn-t:#E8F3EC;
+  --ds-navy:#2E90D1; --ds-navy2:#1F76B0;
+}
+
+/* 1) النص أسود */
+body{ color:var(--ink) !important; }
+.text-slate-900{ color:#0B0B0B !important; }
+.text-slate-800{ color:#141414 !important; }
+.text-slate-700{ color:#1F1F1F !important; }
+.text-slate-600{ color:#2E2E2E !important; }
+.text-slate-500{ color:#4A4A4A !important; }
+.text-slate-400{ color:#6B6B6B !important; }
+.text-slate-300{ color:#9A9A9A !important; }
+
+/* 2) الأزرق الفاتح: اللون الأساسي بدل الكحلي */
+.bg-indigo-600{ background-color:var(--lb) !important; }
+.hover\:bg-indigo-700:hover{ background-color:var(--lb-d) !important; }
+.bg-indigo-50{ background-color:var(--lb-t) !important; }
+.bg-indigo-100{ background-color:var(--lb-t2) !important; }
+.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900{ color:var(--lb-d) !important; }
+.border-indigo-100{ border-color:var(--lb-t2) !important; }
+.border-indigo-200{ border-color:#BFDCF1 !important; }
+.focus\:border-indigo-500:focus{ border-color:var(--lb) !important; }
+.focus\:ring-indigo-500\/30:focus{ --tw-ring-color:rgba(46,144,209,.30) !important; }
+.tab-btn.active{ background-color:var(--lb) !important; }
+.tab-btn.active, .tab-btn.active *{ color:#FFFFFF !important; }
+
+/* 4) الأخضر: بيفصل الأقسام (مش صبغة على كل حاجة) */
+header.sticky{ border-bottom:2px solid var(--grn) !important; }
+.tab-btn.active{ box-shadow:0 2px 8px rgba(46,144,209,.28), inset 0 -3px 0 var(--grn) !important; }
+.tab-panel{ border-top:3px solid var(--grn) !important; padding-top:12px; }
+.tab-panel h2{ color:var(--grn-d) !important; }
+
+/* حاضر = أخضر */
+.bg-emerald-500, .bg-emerald-600{ background-color:var(--grn) !important; }
+.hover\:bg-emerald-700:hover{ background-color:var(--grn-d) !important; }
+.hover\:bg-emerald-100:hover{ background-color:#D9EBDD !important; }
+.bg-emerald-50{ background-color:var(--grn-t) !important; }
+.bg-emerald-100{ background-color:#D9EBDD !important; }
+.text-emerald-400, .text-emerald-600, .text-emerald-700, .text-emerald-800{ color:var(--grn-d) !important; }
+.border-emerald-100{ border-color:#D5EADB !important; }
+.border-emerald-200{ border-color:#BFDEC8 !important; }
+
+/* أحمر للتأكيد: غايب / متأخر / عدّاد الطلبات / تاريخ النهارده */
+.bg-rose-500{ background-color:var(--red) !important; }
+.bg-rose-50, .bg-rose-100{ background-color:var(--red-t) !important; }
+.text-rose-500, .text-rose-600, .text-rose-700{ color:var(--red) !important; }
+.hover\:text-rose-700:hover{ color:#8E1F1F !important; }
+.border-rose-100, .border-rose-200{ border-color:#F0CFCC !important; }
+.bg-amber-500{ background-color:var(--red) !important; }
+.bg-amber-50{ background-color:var(--red-t) !important; }
+.bg-amber-100{ background-color:#F9E0DD !important; }
+.text-amber-600, .text-amber-700, .text-amber-800{ color:#A62020 !important; }
+.border-amber-100, .border-amber-200, .border-amber-300{ border-color:#F0CFCC !important; }
+#pendingLeaveBadge{ background-color:var(--red) !important; }
+#todayDateLabel{ color:var(--red) !important; }
+
+/* إجازة = أزرق فاتح */
+.bg-sky-500{ background-color:var(--lb) !important; }
+.bg-sky-50{ background-color:var(--lb-t) !important; }
+.bg-sky-100{ background-color:var(--lb-t2) !important; }
+.text-sky-600, .text-sky-700{ color:var(--lb-d) !important; }
+.border-sky-200{ border-color:#BFDCF1 !important; }
+.bg-violet-50, .bg-purple-50, .bg-purple-100{ background-color:var(--lb-t) !important; }
+.text-violet-700, .text-violet-900{ color:var(--lb-d) !important; }
+.text-purple-700{ color:var(--lb-d) !important; }
+.border-violet-200, .border-purple-200{ border-color:#BFDCF1 !important; }
+
+/* باقي درجات الأزرق القديم (روابط وحواف وشفافيات) */
+.bg-indigo-500, .bg-indigo-700{ background-color:var(--lb) !important; }
+.bg-indigo-50\/40{ background-color:rgba(46,144,209,.14) !important; }
+.bg-indigo-50\/60{ background-color:rgba(46,144,209,.20) !important; }
+.border-indigo-500, .border-indigo-700{ border-color:var(--lb) !important; }
+.bg-emerald-50\/70{ background-color:rgba(46,139,87,.14) !important; }
+.border-emerald-300{ border-color:#A9D3B8 !important; }
+.text-emerald-900{ color:#14512F !important; }
+.bg-rose-600{ background-color:var(--red) !important; }
+.bg-rose-50\/70{ background-color:rgba(198,40,40,.10) !important; }
+.text-amber-900{ color:#7E1A1A !important; }
+
+/* 3) خطوة أصغر في حجم الخط — من غير ما تصغّر أهداف اللمس */
+.text-xs{ font-size:.71rem !important; line-height:1.12rem !important; }
+.text-sm{ font-size:.82rem !important; line-height:1.22rem !important; }
+.sm\:text-sm{ font-size:.82rem !important; }
+.text-base{ font-size:.94rem !important; }
+.sm\:text-base{ font-size:.94rem !important; }
+.sm\:text-lg{ font-size:1.02rem !important; }
+.text-2xl{ font-size:1.42rem !important; line-height:1.82rem !important; }
+.sm\:text-3xl{ font-size:1.72rem !important; line-height:2rem !important; }
+[class*="text-[10px]"]{ font-size:9.5px !important; }
+[class*="text-[11px]"]{ font-size:10.5px !important; }
+td, th{ font-size:.8rem !important; }
+.tab-btn{ min-height:38px !important; }
+[data-set-status]{ min-height:32px !important; }
+input, select, textarea{ min-height:44px !important; }
 </style></head>
 <body class="min-h-screen flex flex-col">
 
@@ -1749,7 +1849,7 @@ tbody tr{ height:54px; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20270101-034808';
+    const BUILD_ID = '20270102-062927';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -2688,6 +2788,7 @@ tbody tr{ height:54px; }
 
     // ====== رصيد الإجازات ======
     const LEAVE_ANNUAL = 'سنوية';
+    const LEAVE_DAYOFF = 'راحة';
     const DEFAULT_ENTITLEMENT = 21;
     let currentBalanceEmp = null;
     let currentEditEmp = null;
@@ -2845,7 +2946,10 @@ tbody tr{ height:54px; }
 
     // اسم نوع الإجازة على الشاشة: السنوية بقت Vacation
     function leaveTypeLabel(t) {
-      return String(t || '') === 'سنوية' ? 'Vacation' : String(t || '');
+      const s = String(t || '');
+      if (s === 'سنوية') return 'Vacation';
+      if (s === 'راحة') return 'راحة (بدون خصم)';
+      return s;
     }
 
     function balanceDetailText(emp) {
@@ -2886,7 +2990,7 @@ tbody tr{ height:54px; }
         if (leave.status === 'approved') {
           txt = 'بعد الخصم: يفضل له ' + b.remaining + ' من ' + b.base + ' (' + d + ' يوم من الرصيد)';
         } else if (leave.status === 'pending') {
-          txt = 'لو اتوافق: يفضل له ' + (b.remaining - d) + ' من ' + b.base + ' (' + d + ' يوم من الرصيد)';
+          txt = 'لو Vacation: يفضل له ' + (b.remaining - d) + ' من ' + b.base + ' · لو راحة: الرصيد زي ما هو ' + b.remaining;
         } else {
           txt = 'مرفوض — الرصيد زي ما هو: ' + b.remaining + ' من ' + b.base;
         }
@@ -3705,9 +3809,13 @@ tbody tr{ height:54px; }
 
       const actions = (isManager && leave.status === 'pending')
         ? `
-          <div class="flex items-center gap-2 pt-3 border-t border-slate-100 mt-3">
-            <button type="button" data-leave-action="approved" data-leave-id="${leave.id}" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">موافقة</button>
-            <button type="button" data-leave-action="rejected" data-leave-id="${leave.id}" class="flex-1 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">رفض</button>
+          <div class="pt-3 border-t border-slate-100 mt-3 space-y-2">
+            <div class="text-[11px] font-bold text-slate-500">وافق عليه إيه؟ اختار النوع بنفسك</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-leave-action="approved" data-leave-kind="annual" data-leave-id="${leave.id}" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold leading-tight transition">موافقة · Vacation<span class="block text-[9px] font-bold opacity-80">يخصم من الـ 21</span></button>
+              <button type="button" data-leave-action="approved" data-leave-kind="dayoff" data-leave-id="${leave.id}" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold leading-tight transition">موافقة · راحة<span class="block text-[9px] font-bold opacity-80">من غير خصم</span></button>
+            </div>
+            <button type="button" data-leave-action="rejected" data-leave-id="${leave.id}" class="w-full py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">رفض</button>
           </div>`
         : '';
 
@@ -3779,7 +3887,7 @@ tbody tr{ height:54px; }
     function pendingLeaveAlerts() {
       return (state.leaves || []).filter(function (l) { return l.status === 'pending'; }).map(function (l) {
         const emp = getEmp(l.empId);
-        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب إجازة من ' + (emp ? emp.name : 'موظف') + ' — من ' + l.from + ' لـ ' + l.to };
+        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب إجازة من ' + (emp ? emp.name : 'موظف') + ' — من ' + l.from + ' لـ ' + l.to + ' · ' + leaveTypeLabel(l.type) };
       });
     }
     function renderMgrAlerts() {
@@ -4326,7 +4434,10 @@ tbody tr{ height:54px; }
     document.getElementById('notifyBtn').addEventListener('click', function () {
       if (!window.Notification) { showToast('المتصفح ده مش بيدعم التنبيهات'); return; }
       Notification.requestPermission().then(function (p) {
-        showToast(p === 'granted' ? 'التنبيهات اتفعّلت على الموبايل' : 'التنبيهات متقفلة من إعدادات المتصفح');
+        if (p !== 'granted') { showToast('التنبيهات متقفلة من إعدادات المتصفح'); return; }
+        syncPushSub().then(function (ok) {
+          showToast(ok ? 'إشعارات المدير اتفعّلت على الموبايل ده' : 'الإشعارات اتفتحت بس مش متسجلة — جرّب تاني');
+        });
       }).catch(function () { showToast('التنبيهات مش متاحة'); });
     });
     function renderLeaves() {
@@ -4680,32 +4791,31 @@ tbody tr{ height:54px; }
       if (leaveAction && state.role === 'manager') {
         const leave = state.leaves.find(l => l.id === leaveAction.dataset.leaveId);
         if (leave) {
-          if (leaveAction.dataset.leaveAction === 'approved' && leave.type === LEAVE_ANNUAL) {
-            const empBal = getEmp(leave.empId);
-            if (empBal) {
-              const b = balanceOf(empBal);
-              const d = daysInYear(leave, empBal);
-              if (b.started && b.known && d > b.remaining) {
-                const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + empBal.name + ' ' + b.remaining + ' يوم بس.\nتحب توافق برضه؟');
-                if (!go) return;
-              }
+          const act = leaveAction.dataset.leaveAction;
+          if (act === 'rejected') {
+            leave.status = 'rejected';
+            saveState();
+            renderAll();
+            showToast('تم رفض الطلب');
+            return;
+          }
+          // نوع الموافقة بيختاره المدير: Vacation (خصم من الـ 21) أو راحة (بدون خصم)
+          const kind = leaveAction.dataset.leaveKind === 'dayoff' ? LEAVE_DAYOFF : LEAVE_ANNUAL;
+          const emp = getEmp(leave.empId);
+          if (kind === LEAVE_ANNUAL && emp) {
+            const b = balanceOf(emp);
+            const d = daysInYear(leave, emp);
+            if (b.started && b.known && d > b.remaining) {
+              const go = confirm('الطلب ' + d + ' يوم، والمتبقي لـ' + emp.name + ' ' + b.remaining + ' يوم بس.\nتحب توافق برضه؟');
+              if (!go) return;
             }
           }
-          leave.status = leaveAction.dataset.leaveAction;
-          if (leave.status === 'approved') {
-            const emp = getEmp(leave.empId);
-            if (emp) {
-              const todayISO = isoDate();
-              if (leave.from <= todayISO && leave.to >= todayISO) {
-                setAtt(emp, 'leave');
-                setAttClock(emp, todayISO, null);
-                emp.checkIn = '—';
-              }
-            }
-          }
+          leave.status = 'approved';
+          leave.type = kind;
+          // الحضور مش بيتلمس هنا: المدير بيسجله كل يوم بنفسه، والطلب مش بيسجل غياب ولا إجازة لوحده
           saveState();
           renderAll();
-          showToast(leave.status === 'approved' ? 'تمت الموافقة على طلب الإجازة' : 'تم رفض طلب الإجازة');
+          showToast(kind === LEAVE_ANNUAL ? 'اتوافق — Vacation، هيتخصم من الـ 21' : 'اتوافق — راحة، من غير خصم');
         }
         return;
       }
