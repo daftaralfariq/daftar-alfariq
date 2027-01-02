@@ -6,3 +6,5 @@ root_redirect.html
 .vapid_priv
 .vapid_pub
 .sb_pub
+
+__pycache__/

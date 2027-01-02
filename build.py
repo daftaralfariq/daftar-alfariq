@@ -5959,6 +5959,10 @@ rep("        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب
     "        return { id: 'leave:' + l.id, kind: 'leave', leave: l, txt: 'طلب إجازة من ' + (emp ? emp.name : 'موظف') + ' — من ' + l.from + ' لـ ' + l.to + ' · ' + leaveTypeLabel(l.type) };",
     'leave: alert shows who and days')
 
+# تقرير الحضور جوه التطبيق: ورقة A4 عرضية واحدة بنفس تصميم التقرير المعتمد
+from patch_report import patch_report as _patch_report
+_patch_report(rep)
+
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
 NEWDIR = os.path.join(ROOT, 'new')
 APP_FILE = 'app-%s.html' % BUILD_ID
