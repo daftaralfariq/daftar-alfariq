@@ -71,6 +71,11 @@ FOLLOW_JS = r"""    // ====== متابعة الجدول: مين وصله ومي�
       } catch (e) { return ''; }
     }
 
+    function followHM(ts) {
+      if (!ts) return '';
+      try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    }
+
     function renderFollow() {
       const box = document.getElementById('followList');
       if (!box) return;
@@ -109,11 +114,19 @@ FOLLOW_JS = r"""    // ====== متابعة الجدول: مين وصله ومي�
             ? ((r.in_at ? 'دخل ' + followClock(r.in_at) : '') + (r.out_at ? ' \u00b7 خرج ' + followClock(r.out_at) : ''))
             : 'مفيش دخول/خروج مسجل النهارده';
           const recv = r.recv_at ? 'الإشعار اتعرض على جهازه ' + followClock(r.recv_at) : 'مفيش تأكيد إن الإشعار اتعرض';
+          const attLbl = r.att === 'present' ? 'حاضر' : (r.att === 'off' ? 'راحة' : (r.att === 'leave' ? 'إجازة' : (r.att || '')));
+          const attSrc = r.att_src === 'geo' ? 'بالموقع' : (r.att_src === 'geo-late' ? 'بالموقع (متأخر)' : 'بالإيد');
+          const attLine = r.att
+            ? ('الحضور النهارده: ' + attLbl + ' · ' + attSrc + (r.att_at ? ' · ' + followHM(r.att_at) : ''))
+            : 'مفيش علامة حضور النهارده';
+          const geoLine = r.in_at ? ('فتح من الفندق ' + followHM(r.in_at)) : 'مفيش فتح من الموقع النهارده';
           return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">'
             + '<div class="min-w-0">'
             + '<div class="font-extrabold text-[12px] text-slate-900 truncate">' + rpEsc(r.name || r.id) + '</div>'
             + '<div class="text-[10px] font-bold text-slate-500 mt-0.5">' + tail + '</div>'
             + '<div class="text-[10px] font-bold text-slate-500">' + inOut + '</div>'
+            + '<div class="text-[10px] font-bold ' + (r.att_src === 'geo' || r.att_src === 'geo-late' ? 'text-sky-700' : 'text-slate-500') + '">' + attLine + '</div>'
+            + '<div class="text-[10px] font-bold ' + (r.in_at ? 'text-emerald-700' : 'text-slate-400') + '">' + geoLine + '</div>'
             + '<div class="text-[10px] font-bold text-slate-400">آخر فتح للتطبيق: ' + (r.last_open ? followClock(r.last_open) : 'مفيش سجل') + '</div>'
             + '<div class="text-[10px] font-bold text-slate-400">' + recv + '</div>'
             + '</div>'

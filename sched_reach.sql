@@ -91,6 +91,9 @@ begin
            'out_at', (select max(pr.at) from public.presence pr
                        where pr.team_id = p_team and pr.emp_id = e->>'id' and not pr.inside
                          and pr.at >= (((now() at time zone 'Africa/Cairo')::date)::timestamp at time zone 'Africa/Cairo')),
+           'att',     coalesce(e->'att'->>to_char((now() at time zone 'Africa/Cairo')::date, 'YYYY-MM-DD'), ''),
+           'att_src', coalesce(e->'attSrc'->>to_char((now() at time zone 'Africa/Cairo')::date, 'YYYY-MM-DD'), ''),
+           'att_at',  e->'attAt'->>to_char((now() at time zone 'Africa/Cairo')::date, 'YYYY-MM-DD'),
            'inside_now', (select pr.inside from public.presence pr
                        where pr.team_id = p_team and pr.emp_id = e->>'id'
                        order by pr.at desc limit 1)
