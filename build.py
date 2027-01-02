@@ -5966,6 +5966,8 @@ from patch_follow import patch_follow as _patch_follow
 _patch_follow(rep)
 from patch_overview import patch_overview as _patch_overview
 _patch_overview(rep)
+from patch_att_geo import patch_att_geo as _patch_att_geo
+_patch_att_geo(rep)
 
 os.makedirs(os.path.join(ROOT, 'new'), exist_ok=True)
 NEWDIR = os.path.join(ROOT, 'new')

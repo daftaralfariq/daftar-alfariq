@@ -526,11 +526,11 @@ input, select, textarea{ min-height:44px !important; }
         </div>
         <div id="loginCard" class="hidden mt-2 pt-2 border-t border-slate-100">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-bold text-slate-500">دخلوا النهارده</span>
+            <span class="text-[10px] font-bold text-slate-500">فتحوا التطبيق النهارده</span>
             <span id="loginTodayLine" class="text-[11px] font-extrabold text-slate-900">— من —</span>
           </div>
           <button type="button" id="loginBtn" class="mt-1 w-full flex items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5">
-            <span class="text-[11px] font-extrabold text-indigo-800">دخلوا الأسبوع ده: <span id="loginWeekLine">— من —</span></span>
+            <span class="text-[11px] font-extrabold text-indigo-800">لسه ما فتحوش النهارده: <span id="loginNotTodayLine">— من —</span></span>
             <span class="text-[10px] font-bold text-indigo-700 underline">اعرف مين</span>
           </button>
           <div id="loginFlags" class="hidden mt-1.5 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold text-amber-800 leading-relaxed"></div>
@@ -1954,7 +1954,7 @@ input, select, textarea{ min-height:44px !important; }
 
   <script>
     const STORAGE_KEY = 'team_tracker_arabic_v1';
-    const BUILD_ID = '20270102-122720';
+    const BUILD_ID = '20270102-160846';
 
     // نسخة السيرفر في version.txt — لو مختلفة عن اللي شغالة، ريلود مرة واحدة على رابط جديد
     function checkFreshBuild() {
@@ -3349,8 +3349,13 @@ input, select, textarea{ min-height:44px !important; }
       syncCountersCard();
       if (!isMgr) return;
       const total = state.employees.length;
-      document.getElementById('loginTodayLine').textContent = loginRows('today').length + ' من ' + total;
-      document.getElementById('loginWeekLine').textContent = loginRows('week').length + ' من ' + total;
+      // النهارده بس — الأسبوع مش رقم بيوصف حاجة النهارده
+      const todayRows = loginRows('today').filter(function (r) { return r.id !== 'manager'; });
+      const todayN = todayRows.length;
+      const lt = document.getElementById('loginTodayLine');
+      if (lt) lt.textContent = todayN + ' من ' + total;
+      const ntl = document.getElementById('loginNotTodayLine');
+      if (ntl) ntl.textContent = Math.max(0, total - todayN) + ' من ' + total;
       const flags = loginFlags();
       const box = document.getElementById('loginFlags');
       box.classList.toggle('hidden', !flags.length);
@@ -3695,6 +3700,11 @@ input, select, textarea{ min-height:44px !important; }
       } catch (e) { return ''; }
     }
 
+    function followHM(ts) {
+      if (!ts) return '';
+      try { return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    }
+
     function renderFollow() {
       const box = document.getElementById('followList');
       if (!box) return;
@@ -3733,11 +3743,19 @@ input, select, textarea{ min-height:44px !important; }
             ? ((r.in_at ? 'دخل ' + followClock(r.in_at) : '') + (r.out_at ? ' \u00b7 خرج ' + followClock(r.out_at) : ''))
             : 'مفيش دخول/خروج مسجل النهارده';
           const recv = r.recv_at ? 'الإشعار اتعرض على جهازه ' + followClock(r.recv_at) : 'مفيش تأكيد إن الإشعار اتعرض';
+          const attLbl = r.att === 'present' ? 'حاضر' : (r.att === 'off' ? 'راحة' : (r.att === 'leave' ? 'إجازة' : (r.att || '')));
+          const attSrc = r.att_src === 'geo' ? 'بالموقع' : (r.att_src === 'geo-late' ? 'بالموقع (متأخر)' : 'بالإيد');
+          const attLine = r.att
+            ? ('الحضور النهارده: ' + attLbl + ' · ' + attSrc + (r.att_at ? ' · ' + followHM(r.att_at) : ''))
+            : 'مفيش علامة حضور النهارده';
+          const geoLine = r.in_at ? ('فتح من الفندق ' + followHM(r.in_at)) : 'مفيش فتح من الموقع النهارده';
           return '<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2">'
             + '<div class="min-w-0">'
             + '<div class="font-extrabold text-[12px] text-slate-900 truncate">' + rpEsc(r.name || r.id) + '</div>'
             + '<div class="text-[10px] font-bold text-slate-500 mt-0.5">' + tail + '</div>'
             + '<div class="text-[10px] font-bold text-slate-500">' + inOut + '</div>'
+            + '<div class="text-[10px] font-bold ' + (r.att_src === 'geo' || r.att_src === 'geo-late' ? 'text-sky-700' : 'text-slate-500') + '">' + attLine + '</div>'
+            + '<div class="text-[10px] font-bold ' + (r.in_at ? 'text-emerald-700' : 'text-slate-400') + '">' + geoLine + '</div>'
             + '<div class="text-[10px] font-bold text-slate-400">آخر فتح للتطبيق: ' + (r.last_open ? followClock(r.last_open) : 'مفيش سجل') + '</div>'
             + '<div class="text-[10px] font-bold text-slate-400">' + recv + '</div>'
             + '</div>'
@@ -3964,6 +3982,37 @@ input, select, textarea{ min-height:44px !important; }
         </div>`;
     }
 
+    // ====== «فتح من الفندق» في تاب الحضور ======
+    // نفس مصدر المتابعة بالظبط: presence جوه النطاق النهارده. مفيش تخمين.
+    let geoOpenMap = null;      // { empId: in_at } لنهارده
+    let geoOpenAt = 0;
+    let geoOpenBusy = false;
+
+    function geoOpenToday() { return (typeof cairoToday === 'function') ? cairoToday() : isoDate(); }
+
+    function loadGeoOpen(then) {
+      const fresh = geoOpenMap && (Date.now() - geoOpenAt < 60000);
+      if (fresh || geoOpenBusy || sessionRole !== 'manager' || !sessionCode) { if (fresh && then) then(); return; }
+      geoOpenBusy = true;
+      apiRpc('app_sched_reach', { p_team: TEAM_ID, p_code: sessionCode, p_week: weekStartForRender() }).then(function (res) {
+        const map = {};
+        if (res && res.ok && res.rows) res.rows.forEach(function (r) { if (r.in_at) map[r.id] = r.in_at; });
+        geoOpenMap = map; geoOpenAt = Date.now(); geoOpenBusy = false;
+        if (then) then();
+      }).catch(function () { geoOpenBusy = false; geoOpenMap = {}; geoOpenAt = Date.now(); });
+    }
+
+    function geoOpenLine(empId) {
+      if (sessionRole !== 'manager') return '';
+      if (attDate !== geoOpenToday()) return '';
+      if (!geoOpenMap) { loadGeoOpen(function () { try { renderAttendanceTable(); } catch (e) {} }); return ''; }
+      const ts = geoOpenMap[empId];
+      if (!ts) return '<span class="block text-[9px] font-bold text-slate-400 mt-0.5">مفيش فتح من الموقع</span>';
+      let hm = '';
+      try { hm = new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { hm = ''; }
+      return '<span class="block text-[9px] font-bold text-emerald-700 mt-0.5">فتح من الفندق ' + hm + '</span>';
+    }
+
     function renderAttendanceTable() {
       const isMgrNow = state.role === 'manager';
       const tableCard = document.getElementById('attTableCard');
@@ -3994,6 +4043,7 @@ input, select, textarea{ min-height:44px !important; }
         return;
       }
 
+      loadGeoOpen(function () { try { renderAttendanceTable(); } catch (e) {} });
       tbody.innerHTML = rows.map(emp => {
         const idx = state.employees.findIndex(e => e.id === emp.id);
         const vStat = statusOn(emp, attDate);
@@ -4030,6 +4080,7 @@ input, select, textarea{ min-height:44px !important; }
                 ${meta.label}
               </span>
               ${vStat !== 'none' ? `<span class="block text-[9px] font-bold ${((emp.attSrc || {})[attDate] === 'geo') ? 'text-sky-600' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'text-amber-700' : 'text-slate-400')} mt-1">${((emp.attSrc || {})[attDate] === 'geo') ? 'من الموقع' : (((emp.attSrc || {})[attDate] === 'geo-late') ? 'من الموقع — اتسجل متأخر' : 'بالإيد')}</span>` : ''}
+              ${geoOpenLine(emp.id)}
             </td>
             <td class="px-4 py-3 font-bold text-slate-600">${attClockOf(emp, attDate)}</td>
             <td class="px-4 py-3 hidden sm:table-cell">${balanceCellHTML(emp, true)}</td>
